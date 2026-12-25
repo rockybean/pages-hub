@@ -1,0 +1,5 @@
+﻿# Tencent Cloud EdgeOne
+.edgeone/
+.env
+.tef_dist/
+
