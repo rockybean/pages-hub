@@ -1,0 +1,28 @@
+#app .control-station{border:0;border-block:2px solid #6187a5;background:#102037}
+#app .control-station>.station-heading{display:flex;position:sticky;inset-block-start:0;z-index:4;padding:6px 12px;background:#223d53;border:0}
+#app .control-station .settings-layout{min-height:0}
+#app .control-station .settings-layout>nav{display:grid;align-content:start;gap:5px;padding:9px;background:#142239;border-inline-end:2px solid #385c79}
+#app .control-station .settings-layout>nav button{min-height:46px;color:#c3d7e5;background:#1a334c;border-inline-start:2px solid #395b7a;text-align:start}
+#app .control-station .settings-layout>nav button[aria-pressed=true]{background:#24475e;border-color:#70e5cd;color:#a8f2de}
+#app .control-station .settings-body{padding:10px 12px;overscroll-behavior:contain}
+#app .control-station .setting{min-height:44px;border-block-end:1px solid #3a566e}
+#app .control-station input[type=range]{appearance:none;height:24px;min-width:45px;background:transparent;cursor:pointer}
+#app .control-station input[type=range]::-webkit-slider-runnable-track{height:8px;background:repeating-linear-gradient(90deg,#579499 0 7%,#19354e 7% 10%);border:1px solid #507d96}
+#app .control-station input[type=range]::-moz-range-track{height:8px;background:repeating-linear-gradient(90deg,#579499 0 7%,#19354e 7% 10%);border:1px solid #507d96}
+#app .control-station input[type=range]::-webkit-slider-thumb{appearance:none;width:15px;height:16px;margin-top:-5px;background:#b9f4e3;border:2px solid #396b86;clip-path:var(--flight-cut)}
+#app .control-station input[type=range]::-moz-range-thumb{width:15px;height:16px;background:#b9f4e3;border-radius:0;border:2px solid #396b86;clip-path:var(--flight-cut)}
+#app .control-station select,#app .control-station input[type=search]{background:#101f32;border-color:#547792;color:#eef8ff;padding:5px 8px;min-height:44px}
+#app .control-station input[type=checkbox]{width:34px;height:18px;appearance:none;display:inline-grid;align-items:center;border:1px solid #557b99;background:#1e3047;position:relative;cursor:pointer}
+#app .control-station input[type=checkbox]::before{content:"";position:absolute;inset-inline-start:2px;width:12px;height:12px;background:#8da6bf;transition:inset-inline-start .12s}
+#app .control-station input[type=checkbox]:checked{background:#24564e;border-color:#59c9b8}
+#app .control-station input[type=checkbox]:checked::before{inset-inline-start:18px;background:#9cf2dc}
+.station-mixer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-block:9px}
+.mix-strip{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px 7px;padding:6px 8px;background:linear-gradient(#203b54,#142d45);border-inline-start:2px solid #58aaba;min-height:58px}
+.mix-strip .pixel-icon{width:22px;height:22px}
+.mix-strip input{grid-column:1/-1;width:100%}
+.mix-strip output{font:700 .82rem var(--mono);color:#a3f4da}
+.stick-workbench{display:grid;grid-template-columns:minmax(120px,1fr) minmax(170px,1fr);gap:9px;margin-block:10px}
+.stick-preview{position:relative;min-height:130px;border:2px solid #527e99;background:linear-gradient(#101c3233,#10132655),url(/RuleWars/assets/rebirth/scenes/campaign.webp) center/cover;image-rendering:pixelated}
+.stick-preview i,.stick-preview span{position:absolute;left:calc(26px + (100% - 53px)*var(--stick-x,.12));bottom:calc(26px + (100% - 53px)*var(--stick-y,.16));width:var(--stick-size,61px);height:var(--stick-size,61px);translate:-50% 50%;opacity:var(--stick-alpha,.8);clip-path:polygon(23% 0,77% 0,100% 23%,100% 77%,77% 100%,23% 100%,0 77%,0 23%);background:#63cbb8aa;border:3px solid #b9fcf1}
+.stick-preview span{scale:.41;background:#9bead975}
+@media(max-width:600px){#app .control-station .settings-layout>nav{display:flex;overflow:auto;align-content:start;border:0}.station-mixer,.stick-workbench{grid-template-columns:1fr}}

@@ -1,0 +1,27 @@
+#app .cargo-station{max-width:var(--flight-width);--cargo-hue:#65c9f0;margin-inline:auto}
+#app .cargo-vault{--cargo-hue:#c494ff}
+#app .cargo-heading{border-block-end:2px solid var(--cargo-hue);background:linear-gradient(95deg,#102c42,#192842 60%,#101629);padding:7px 10px;min-height:54px}
+#app .cargo-heading>div:first-child{display:flex;gap:8px;align-items:center}
+#app .cargo-heading h1{font-size:clamp(20px,2.35vw,31px)}
+.cargo-heading .square .pixel-icon{width:24px;height:24px}
+#app .cargo-station .gallery-nav{display:flex;flex-wrap:wrap;gap:6px;margin:5px 0}
+#app .cargo-station .gallery-nav button{min-height:44px;flex:1;background:#182e46;border-block-end:3px solid #355674}
+#app .cargo-station .gallery-nav button.active{border-color:var(--cargo-hue);color:var(--cargo-hue);background:#253b57}
+#app .cargo-bay{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(260px,1fr);gap:11px}
+#app .cargo-bay .vault-platform{display:grid;position:relative;min-height:clamp(205px,40vh,400px);overflow:hidden;background:#101e39 url(/RuleWars/assets/rebirth/scenes/shop.webp) center/cover;image-rendering:pixelated;border-block:3px solid #71558c}
+#app .cargo-bay .vault-platform canvas{width:100%;height:100%;max-height:500px;object-fit:contain;image-rendering:pixelated}
+#app .cargo-bay .stage-caption{align-self:end;position:absolute;inset-inline:8px;bottom:9px;padding:4px 9px;background:#111b32ec;color:#ddc9f5;text-align:center}
+#app .cargo-station .gallery-detail{background:linear-gradient(#212943,#142438);border:0;border-inline-start:3px solid var(--cargo-hue)}
+.cargo-station .grade{display:inline-flex;align-items:center;gap:3px;line-height:1.1}
+.cargo-station .grade .pixel-icon,.reveal-info .grade .pixel-icon{width:16px;height:16px}
+#app .cargo-station .skin-card{background:linear-gradient(157deg,#1a3551 0 20%,#102236 20%);border-block-start:2px solid #406a91;min-height:110px;padding:5px;clip-path:var(--flight-cut)}
+#app .cargo-station .skin-card.selected{border-color:var(--cargo-hue);background:linear-gradient(155deg,#225577,#16334d)}
+#app .cargo-station .skin-card:has(.rare){border-block-end:2px solid #79529e}
+#app .cargo-station .skin-card:has(.uncommon){border-block-end:2px solid #467c73}
+#app .cargo-station .skin-card .finish-thumb{min-height:42px}
+#app .cargo-station .skin-pages button{min-height:44px;min-width:44px}
+#app .cargo-station .collection-filters input[type=search]{width:100%;min-width:0}
+#app .cargo-station .chest-log article{display:grid;grid-template-columns:40px minmax(90px,1.2fr) minmax(70px,.8fr) minmax(80px,1fr) max-content;gap:8px;min-height:56px;align-items:center;padding:5px 8px;border-inline-start:3px solid #7292a9;background:#132a41}
+.chest-log article img{max-width:36px}.chest-log article>div{display:grid;gap:3px}.chest-log time{color:#adbed3;font-size:.82rem}.cargo-cost{white-space:nowrap;color:#f0ce8f}
+.fusion-meter span i{background:#161b37!important;display:grid;place-items:center;overflow:hidden}.fusion-meter span i img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated;opacity:.27}.fusion-meter span i.charged img{opacity:1}
+@media(max-width:695px){#app .cargo-bay{grid-template-columns:1fr}.cargo-bay .vault-platform{max-height:245px}#app .cargo-station .chest-log article{grid-template-columns:29px minmax(0,1.3fr) auto}.chest-log article img{max-width:27px}.chest-log time{grid-column:2}.cargo-cost{grid-column:3}}

@@ -1,0 +1,144 @@
+body.account-home #app>#screen:has(.command-deck){display:block;padding:0;overflow:auto;min-height:0;max-width:var(--flight-width,1400px);margin:auto;width:100%}
+#app .command-deck{display:grid;grid-template-rows:minmax(230px,1.08fr) minmax(205px,1fr);gap:clamp(7px,1vw,14px);min-height:100%;padding:12px 18px 7px;overflow:visible;color:var(--flight-copy);background:#0a1425}
+.bridge-main{position:relative;display:grid;grid-template-columns:minmax(270px,.85fr) minmax(0,1.8fr);min-height:0;background:#12283d;border-block:2px solid #537e99;box-shadow:inset 0 -4px #081422}
+.bridge-console{position:relative;z-index:2;display:grid;align-content:center;gap:clamp(7px,1.9vh,20px);padding:clamp(12px,1.7vw,26px);background:repeating-linear-gradient(90deg,transparent 0 29px,#6698b30c 29px 30px),linear-gradient(120deg,#253e54,#14283e 65%,#0c192d);box-shadow:inset 5px 0 #304b62,inset -3px 0 #294a62}
+.bridge-console::after{content:"";position:absolute;block-size:3px;inset-inline:14px;inset-block-end:4px;background:repeating-linear-gradient(90deg,#57d4bc 0 6px,#132b3d 6px 11px);opacity:.55}
+.bridge-title{min-width:0}
+#app .bridge-title h1{font-size:clamp(31px,4.15vw,63px);font-weight:940;color:#e8f7ff;line-height:1.06;letter-spacing:.025em;overflow-wrap:break-word;text-shadow:0 2px #91b0c5,0 4px #426985,0 6px #142c48,2px 8px #091a30}
+#app .bridge-title small{display:block;margin-block-start:8px;color:#aaf3e4;font:900 clamp(12px,1.48vw,17px) var(--mono);letter-spacing:.38em}
+.bridge-chapter{padding:7px 0 2px;display:grid;gap:5px;color:var(--flight-muted)}
+.bridge-chapter header{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:800;color:var(--flight-copy)}
+.bridge-chapter small{font-size:.78rem;line-height:1.25}
+body #app .bridge-console .pixel-launch{width:100%;min-height:50px;align-self:end;font-size:clamp(17px,1.8vw,24px);justify-content:center;position:relative}
+.pixel-launch .pixel-icon{width:34px;height:34px}
+.bridge-window{isolation:isolate;position:relative;overflow:hidden;background:#081522}
+.bridge-window .observation-layer{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;image-rendering:pixelated;pointer-events:none}
+.bridge-window .layer-worlds{animation:drift-world 68s steps(40,end) infinite alternate}
+.bridge-window .layer-stars{animation:bridge-stars 13s steps(4,end) infinite alternate}
+.bridge-window .layer-moons{animation:drift-world 120s steps(44,end) infinite alternate-reverse}
+.bridge-window .layer-city{animation:bridge-city 11s steps(5,end) infinite}
+@keyframes bridge-stars{from{opacity:.63}to{opacity:1}}
+@keyframes bridge-city{0%,100%{opacity:.94}48%{opacity:1}63%{opacity:.86}}
+.bridge-window .layer-docks{filter:brightness(1.07)}
+.bridge-window .layer-gantry{z-index:4}
+#app .bridge-window .hero-fx{inset:auto 0 0;width:100%;height:84%;image-rendering:pixelated;z-index:2}
+.bridge-satellite{position:absolute;width:5px;height:3px;top:32%;left:16%;background:#a5c9e2;box-shadow:3px 0 #497998,-3px 0 #497998;animation:bridge-orbit 24s linear infinite;z-index:1}
+.bridge-pilot-lights{position:absolute;z-index:5;width:37px;height:3px;background:repeating-linear-gradient(90deg,#8af7d9 0 4px,#294c59 4px 9px);bottom:8px;right:26px;animation:flight-lamp 6s steps(3,end) infinite}
+@keyframes drift-world{to{transform:translate(-2.2%,2.3%)}}
+@keyframes bridge-orbit{from{transform:translate(-27px,12px)}to{transform:translate(190px,-24px)}}
+body:has(.social-layer:not([hidden])) .observation-layer,body:has(#world-chat:not([hidden])) .observation-layer,body:has(#modal-layer:not(:empty)) .observation-layer{animation-play-state:paused}
+#app .bridge-window .orbit-transit{display:block;background:#e2eab6;position:absolute;z-index:2;top:27%;left:auto;right:8%;width:16px;height:2px;pointer-events:none}
+.bridge-lower{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(260px,1fr);gap:12px;min-height:0}
+.deck-access-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(88px,1fr));gap:9px;min-width:0}
+#app .deck-access{
+ position:relative;isolation:isolate;min-width:0;min-height:0;overflow:hidden;text-align:start;display:flex;align-items:end;
+ padding:8px 11px;border:1px solid #42677e;border-block-end:3px solid #2e566e;clip-path:var(--flight-cut);
+ color:var(--flight-copy);background:#111d36;box-shadow:none;transition:filter .15s,transform .08s;
+}
+#app .deck-access:active,.deck-access.pixel-pressed{transform:translateY(2px);filter:brightness(1.38)}
+.deck-access>img{position:absolute;z-index:-2;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 45%;image-rendering:pixelated;transition:transform .28s var(--flight-ease)}
+.deck-access::before{position:absolute;inset:0;content:"";z-index:-1;background:linear-gradient(90deg,#091427e8 0,#09142794 35%,transparent 69%),linear-gradient(0deg,#081422b0,transparent 46%)}
+[dir=rtl] .deck-access::before{transform:scaleX(-1)}
+.deck-access:hover>img{transform:translateX(-4px) scale(1.035)}
+.deck-access>div{min-width:0;display:grid;gap:3px;text-shadow:0 1px #061122}
+.deck-access strong{color:#f0f8ff;font-size:clamp(15px,1.55vw,21px);line-height:1.15;overflow-wrap:break-word}
+.deck-access small{color:#c0d8e7;font-size:clamp(10px,1.02vw,14px);white-space:normal;text-wrap:pretty}
+.deck-access .access-signal{position:absolute;inset-block-start:8px;inset-inline-end:8px;width:15px;height:3px;background:var(--entry-light);box-shadow:-2px 2px #1b2535;animation:flight-lamp 6s steps(3,end) infinite}
+.access-shop{--entry-light:#c398ff}.access-inventory{--entry-light:#80e6ed}.access-rank{--entry-light:#ffd374}.access-community{--entry-light:#72cfff}
+.deck-access .lobby-unread{inset-block-start:12px;inset-inline-end:10px}
+.deck-projection{display:grid;grid-template-rows:auto minmax(48px,1fr) auto auto;gap:5px;min-width:0;padding:6px 8px;background:#12273c;border-block:2px solid #42647c}
+.deck-projection header{display:flex;justify-content:space-between;gap:4px;align-items:center}
+.deck-projection header h2{font-size:clamp(15px,1.5vw,19px);overflow-wrap:break-word}
+.deck-projection header .pixel-button{min-height:35px;padding-inline:6px;font-size:.76rem}
+.deck-projection header .pixel-icon{width:21px;height:21px}
+.projection-display{display:grid;min-height:0;background:radial-gradient(ellipse at center,#24506555,transparent 65%),repeating-linear-gradient(90deg,#67cbed29 0 1px,transparent 1px 26px),repeating-linear-gradient(0deg,#67cbed29 0 1px,#0a182b 1px 26px);box-shadow:inset 0 0 0 2px #294a61}
+.projection-display canvas{display:block;width:100%;height:100%;min-width:0;min-height:0;image-rendering:pixelated}
+.deck-projection dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0}
+.deck-projection .station-metric{padding:3px 4px;gap:4px}.deck-projection .station-metric .pixel-icon{width:17px;height:17px}
+.deck-projection .station-metric dt{font-size:.68rem}
+.deck-projection>.pixel-button{min-height:36px;font-size:.82rem}
+.deck-projection>.pixel-button .pixel-icon{width:20px;height:20px}
+#app .command-access{width:min(100% - 32px,1080px);min-height:65vh;display:grid;align-items:center;grid-template-columns:1fr minmax(0,1fr);gap:24px;margin:22px auto;padding:24px;background:#122740;border-block:2px solid #436982}
+.command-access-scene{width:100%;image-rendering:pixelated}
+.command-access .pixel-button{margin-block:14px 8px}
+@media(min-width:850px) and (max-height:780px){
+ #app .command-deck{grid-template-rows:minmax(194px,1fr) minmax(173px,.85fr);padding-block:7px 3px}
+ .bridge-console{padding-block:8px;gap:7px}
+ .deck-access-grid{grid-template-rows:repeat(2,minmax(74px,1fr))}
+}
+@media(max-width:790px){
+ #app .command-deck{padding-inline:10px}
+ .bridge-main{grid-template-columns:minmax(204px,1fr) minmax(0,1.35fr)}
+ .bridge-lower{grid-template-columns:minmax(0,1.65fr) minmax(230px,1fr)}
+ .deck-access small{font-size:.72rem}
+}
+@media(max-width:575px){
+ #app .command-deck{grid-template-rows:auto auto}
+ .bridge-main,.bridge-lower{grid-template-columns:1fr}
+ .bridge-window{min-height:165px;grid-row:1}
+ .bridge-console{padding:10px 13px;gap:8px}
+ .deck-access-grid{grid-template-rows:repeat(2,minmax(85px,1fr))}
+ .deck-projection{min-height:210px}
+ #app .command-access{grid-template-columns:1fr;padding:12px}
+}
+#app .deck-access .access-moving{position:absolute;inset:4% 3% auto auto;width:42%;aspect-ratio:128/84;image-rendering:pixelated;background:var(--motion) 0 50%/1600% 100% no-repeat;z-index:-1;pointer-events:none;animation:access-frames var(--loop,4s) steps(15,end) infinite}
+.access-inventory{--loop:5.4s}.access-rank{--loop:5s}.access-community{--loop:3.7s}
+@keyframes access-frames{0%,20%{background-position-x:0}82%,100%{background-position-x:100%}}
+.bridge-crane{position:absolute;z-index:3;top:5%;right:4%;width:21%;height:39%;object-fit:contain;image-rendering:pixelated;transform-origin:21% 39%;animation:crane-pivot 13s steps(8,end) infinite}
+@keyframes crane-pivot{0%,76%,100%{transform:none}84%{transform:rotate(9deg)}91%{transform:rotate(4deg)}}
+body:has(.social-layer:not([hidden])) :is(.access-moving,.bridge-crane),body:has(#world-chat:not([hidden])) :is(.access-moving,.bridge-crane){animation-play-state:paused!important}
+#app .bridge-title{position:relative}
+#app .bridge-title h1{position:relative}
+.bridge-title .deck-logo{display:none;width:min(100%,255px);height:auto;image-rendering:pixelated}
+html[lang=zh-CN] #app .bridge-title .simplified,html[lang=zh-TW] #app .bridge-title .traditional{display:block}
+html:is([lang=zh-CN],[lang=zh-TW]) .bridge-title h1>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.bridge-title .deck-wordmark{display:block;width:clamp(86px,11vw,147px);height:auto;margin-top:2px;image-rendering:pixelated}
+.bridge-title .deck-logo{animation:logo-polish 8s steps(4,end) infinite}
+@keyframes logo-polish{0%,94%,100%{filter:none}98%{filter:brightness(1.21)}}
+@media(min-width:850px){body.account-home #app>.lobby-comms{margin-block-end:2px}}
+@media(min-width:850px){
+ body.account-home #app>#screen:has(.command-deck){display:flex;flex-direction:column;min-height:0}
+ #app .command-deck{flex:1 1 0;height:auto;min-height:0;grid-template-rows:minmax(0,1.08fr) minmax(0,1fr)}
+ #app .command-deck .bridge-main,#app .command-deck .bridge-lower{min-height:0}
+ .projection-display{position:relative}
+ .projection-display canvas{position:absolute;inset:0}
+}
+@media(max-width:849px){
+ body.account-home #app{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;overflow:hidden}
+ body.account-home #app>#screen:has(.command-deck){min-height:0;margin:0;overflow:auto;overscroll-behavior:contain}
+ #app .command-deck{height:auto;min-height:0}
+ .projection-display{position:relative;min-height:48px}
+ .projection-display canvas{position:absolute;inset:0}
+ body.account-home #app>.lobby-comms{margin-block-end:0}
+}
+@media(max-width:575px){
+ #app .command-deck{gap:7px;padding-block:4px 2px}
+ .bridge-window{min-height:clamp(77px,15dvh,135px)}
+ .bridge-console{gap:5px;padding:6px 9px 8px}
+ #app .bridge-title .deck-logo{width:145px}
+ #app .bridge-title .deck-wordmark{width:77px}
+ .bridge-chapter{padding:0;font-size:.81rem}.bridge-chapter small{font-size:.72rem}
+ .bridge-console .pixel-button.pixel-launch{min-height:44px;margin:0}
+ .deck-access-grid{grid-template-rows:repeat(2,minmax(56px,8dvh));gap:5px}
+ #app .deck-access{padding:4px 6px}
+ #app .deck-access small{font-size:.64rem}
+ .bridge-lower{gap:6px}
+ .deck-projection{min-height:138px}
+ .deck-projection>.pixel-button{min-height:38px}
+ .deck-projection .projection-display{min-height:39px}
+ body.account-home #app>.lobby-comms .lobby-dm{min-height:44px}
+}
+body.account-home #app{grid-template-rows:auto minmax(0,1fr) auto calc(34px + env(safe-area-inset-bottom));overflow:clip}
+body.account-home #app>footer{
+ min-height:0;height:100%;margin:0;animation:none;transform:none;padding:3px max(8px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(8px,env(safe-area-inset-left));overflow:hidden
+}
+@media(min-width:1000px){
+ .bridge-lower{grid-template-columns:minmax(0,2.6fr) minmax(255px,1fr)}
+ .deck-access-grid{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:minmax(0,1fr)}
+ #app .deck-access{padding:10px 9px}
+ #app .deck-access .access-moving{inset:17% auto auto 7%;width:86%}
+ .deck-access>img{object-position:57% 50%}
+ .deck-access::before{background:linear-gradient(0deg,#081121 0,#081424e8 15%,#0917252d 55%,transparent 83%)}
+ .deck-access strong{font-size:clamp(15px,1.43vw,20px)}
+ .deck-access small{font-size:clamp(10px,.93vw,13px)}
+}

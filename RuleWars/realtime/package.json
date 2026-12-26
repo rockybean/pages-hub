@@ -1,0 +1,7 @@
+{
+  "name": "rule-wars-internal-realtime",
+  "private": true,
+  "type": "module",
+  "scripts": {"start": "node server.mjs", "test": "node ../tests/v210_realtime.mjs"},
+  "dependencies": {"ws": "8.23.2"}
+}

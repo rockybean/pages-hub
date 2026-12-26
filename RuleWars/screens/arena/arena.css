@@ -1,0 +1,55 @@
+#app .arena-station{max-width:var(--flight-width);padding:0 var(--flight-space) var(--flight-space)}
+.arena-launchpad{--flight-accent:#62d8f6;display:grid;grid-template-columns:minmax(250px,1fr) minmax(0,1.54fr);gap:12px;background:#0a1527}
+.arena-launchpad.theme-ranked{--flight-accent:#ffd374;background:#1e1527}
+.arena-console{display:grid;align-content:center;gap:12px;padding:14px;background:linear-gradient(130deg,#23465c,#14273d 75%);border-inline-start:3px solid var(--flight-accent)}
+.theme-ranked .arena-console{background:linear-gradient(145deg,#4e2637,#24182f 72%)}
+.arena-console-tabs,.arena-recent{display:flex;flex-wrap:wrap;gap:6px}
+.arena-console-tabs button{flex:1}
+.arena-console dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0}
+.arena-console .station-metric .pixel-icon{width:22px;height:22px}
+.arena-rankplate,.arena-record-overview{display:flex;align-items:center;gap:13px;min-width:0;padding:7px;border-block:1px solid #7190a360;background:#0b192d80}
+.arena-rankplate .competition-crest,.arena-record-overview .competition-crest{width:clamp(75px,10vw,135px);height:auto}
+.arena-rankplate>div,.arena-record-overview>div{flex:1;padding:4px 2px;min-width:0;line-height:1.25}
+.arena-rankplate h2,.arena-record-overview h2{font-size:clamp(19px,2.2vw,29px);color:var(--flight-accent)}
+.arena-rankplate .energy-meter,.arena-record-overview .energy-meter{margin-top:9px;max-width:232px}
+.arena-simulator{position:relative;isolation:isolate;display:grid;min-height:clamp(240px,42vh,430px);grid-template-rows:minmax(0,1fr) auto;align-items:center;justify-items:center;background:#0b1d31;border-block:2px solid #436a84}
+.arena-simulator .pixel-scene{position:absolute;z-index:-1;inset:0;object-position:65% center;opacity:.9}
+.arena-simulator canvas{width:min(100%,470px);max-height:38vh;object-fit:contain;image-rendering:pixelated}
+.arena-simulator>div{min-width:65%;display:grid;padding:0 8px 12px}
+.arena-simulator .pixel-button{min-block-size:48px}
+.arena-departure{grid-column:1/-1;display:grid;grid-template-columns:minmax(190px,.55fr) 1fr;align-items:center;gap:15px;padding:8px;background:#122238;border-block:1px solid #4b6c80}
+.arena-departure p{color:var(--flight-muted)}
+.theme-ranked .pixel-launch{color:#301e12;background:linear-gradient(#ffe8a2 0 2px,#eac478 2px 70%,#ac7352 70%);border-color:#f5d294;box-shadow:inset 0 -5px #906244}
+.arena-record-detail{display:grid;gap:10px;--flight-accent:#b0f1ee}
+.arena-record-scorecards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.arena-scorecard{min-width:0;background:#12253a;border-block-start:2px solid #55829c;padding:8px}
+.arena-scorecard:nth-child(2){border-color:#987ecb}
+.arena-scorecard h3,.arena-history-list h3{font-size:1rem;color:#d5e5f5;margin-block-end:5px}
+.arena-scorecard dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:0}
+.arena-scorecard .station-metric{padding:4px}.arena-scorecard .pixel-icon{width:19px;height:19px}
+.arena-report{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto auto auto;align-items:center;gap:8px;padding:6px 8px;margin-block:5px;background:#142a40;border-inline-start:3px solid #6291b1;color:#dfedfb}
+.arena-report:is(.outcome-draw,.outcome-void){border-color:#d7ad86}.arena-report.outcome-loss{border-color:#b26991}.arena-report.outcome-win{border-color:#5dcbb4}
+.arena-report-peer{display:flex;align-items:center;min-width:0;gap:6px}.arena-report-peer img{width:40px;height:40px;image-rendering:pixelated}.arena-report-peer strong{overflow-wrap:anywhere}
+.arena-report-outcome,.arena-report-peer>div{display:grid;gap:2px}.arena-report small,.arena-report time{font-size:.75rem;color:#a8c1d4}
+.arena-report-reward .pixel-icon{width:19px;height:19px}
+.arena-regulations{display:grid;gap:7px;margin-block:10px}.arena-regulations p{display:flex;align-items:center;gap:9px;padding:6px;border-inline-start:2px solid #517d98;background:#14263b}
+@media(max-width:690px){
+ .arena-launchpad{grid-template-columns:1fr}.arena-simulator{min-height:190px;grid-row:1}.arena-simulator canvas{max-height:24vh}
+ .arena-departure{grid-template-columns:1fr}
+ .arena-report{grid-template-columns:minmax(0,1fr) auto auto}.arena-report time{grid-column:1}.arena-report>button{grid-column:3}
+}
+@media(max-width:520px){.arena-record-scorecards{grid-template-columns:1fr}.arena-scorecard dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:691px){.arena-launchpad{min-height:clamp(410px,calc(var(--play-height,100dvh) - 200px),720px);grid-template-rows:minmax(268px,1fr) auto}}
+.arena-station .competition-podium-list .mine{box-shadow:inset 0 -3px #72e5d4}
+.arena-regulations{max-height:58dvh;overflow:auto;overscroll-behavior:contain;grid-template-columns:repeat(2,minmax(0,1fr))}
+.arena-regulations section{border-block-start:2px solid #68829e;background:#14283d;padding:7px;min-width:0}
+.arena-regulations h3{display:flex;gap:4px;align-items:center;font-size:.91rem}
+.arena-regulations h3 .pixel-icon{width:23px;height:23px}
+.arena-regulations dl{display:grid;gap:4px;margin:0}
+.arena-regulations dl div{display:grid;grid-template-columns:minmax(70px,1fr) minmax(40px,1fr);gap:7px;align-items:center}
+.arena-regulations dt{color:#acc7d7;line-height:1.2;font-size:.77rem}
+.arena-regulations dd{margin:0;font-size:.77rem;color:#e1edf7}
+.arena-regulations dd span{display:inline-block}
+.arena-regulations p{font-size:.8rem;padding:2px 4px;margin-block-start:3px}
+.regulation-tiers{display:flex;gap:4px;flex-wrap:wrap;color:#f2d69e;font-size:.78rem}
+@media(max-width:480px){.arena-regulations{grid-template-columns:1fr}}

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#081217"><link rel="icon" href="assets/rebirth/blocks/core.png"><link rel="manifest" href="/RuleWars/manifest.json"><meta name="apple-mobile-web-app-capable" content="yes"><title>规则战争 · Rule Wars</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="account.css"><link rel="stylesheet" href="chat.css"><link rel="stylesheet" href="social.css"><link rel="stylesheet" href="/RuleWars/lobby.css"><link rel="stylesheet" href="/RuleWars/trial.css"><link rel="stylesheet" href="/RuleWars/glory.css"><link rel="stylesheet" href="/RuleWars/evolution.css"><link rel="stylesheet" href="/RuleWars/quality.css"><link rel="stylesheet" href="/RuleWars/refit.css"><link rel="stylesheet" href="/RuleWars/station.css"><link rel="stylesheet" href="/RuleWars/competition.css"><link rel="stylesheet" href="/RuleWars/ui/themes/interstellar.css"><link rel="stylesheet" href="/RuleWars/ui/themes/pixel-rebirth.css"></head>
+<body><div id="app">
+<header class="top lobby-bar command-rail">
+<div class="lobby-account"><div id="account-slot" hidden></div><button class="brand" data-action="home"><img src="/RuleWars/assets/rebirth/blocks/core.png" alt=""><span>规则战争<small>RULE WARS</small></span></button></div>
+<div class="topright lobby-tools">
+<span class="wallet" aria-label="金币"><img src="/RuleWars/assets/interstellar/icons/coin.png" alt=""><b data-coins dir="ltr"></b></span>
+<span class="social-shortcuts">
+<button type="button" class="lobby-tool" data-social="open" data-id="mail" data-sfx="lobby-mail" aria-label="邮件" title="邮件"><img src="/RuleWars/assets/interstellar/icons/mail.png" alt=""><span class="social-counter" data-social-count="mail" hidden></span></button>
+<button type="button" class="lobby-tool" data-social="open" data-id="friends" data-sfx="lobby-friends" aria-label="好友" title="好友"><img src="/RuleWars/assets/interstellar/icons/friends.png" alt=""><span class="social-counter" data-social-count="requests" hidden></span></button></span>
+<span class="command-system"><button type="button" class="lobby-tool gear" data-action="settings" data-sfx="lobby-settings" aria-label="游戏设置" title="游戏设置"><img src="/RuleWars/assets/interstellar/icons/settings.png" alt=""></button>
+<button type="button" class="lobby-tool" id="cloud-state" hidden aria-label="云端状态" title="云端状态"><img src="/RuleWars/assets/interstellar/icons/cloud.png" alt=""><i aria-hidden="true"></i></button>
+<button type="button" class="lobby-tool net-indicator" id="net-indicator" data-quality="unknown" aria-controls="net-panel" aria-expanded="false"><span aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
+<button type="button" class="lobby-tool sound-toggle" data-action="audio" aria-label="关闭声音" title="关闭声音" aria-pressed="false"><img src="/RuleWars/assets/interstellar/icons/audio.png" alt=""></button>
+<button type="button" class="lobby-tool fullscreen-toggle" data-action="fullscreen" aria-label="全屏" title="全屏" aria-pressed="false"><img src="/RuleWars/assets/interstellar/icons/fullscreen.png" alt=""></button>
+</span></div></header>
+<main id="screen"></main><div class="lobby-comms"><section id="chat-preview" hidden aria-label="世界聊天预览"></section><button type="button" class="lobby-dm" data-social="open" data-id="friends" data-sfx="lobby-friends"><img src="/RuleWars/assets/interstellar/icons/friends.png" alt=""> 好友私人聊天 <span class="social-counter" data-social-count="dm" hidden></span></button></div>
+<footer><span><i></i> RULE WARS <b>/</b> V2.1.1</span><span class="footmiddle" data-foot-progress>规则觉醒 · 0 / 100</span><span data-foot-sync>离线练习</span></footer>
+</div><section id="net-panel" class="panel net-panel" role="region" aria-labelledby="net-title" hidden><h2 id="net-title" data-i18n="net210.title"></h2><dl>
+<div><dt data-i18n="net210.state"></dt><dd data-net="state"></dd></div>
+<div><dt data-i18n="net210.rtt"></dt><dd data-net="rtt"></dd></div>
+<div><dt data-i18n="net210.jitter"></dt><dd data-net="jitter"></dd></div>
+<div><dt data-i18n="net210.sync"></dt><dd data-net="sync"></dd></div>
+</dl><button type="button" data-net="reconnect" data-i18n="net210.reconnect"></button></section><div id="world-chat" hidden></div><div id="social-layer" class="social-layer" hidden></div><div id="social-card" class="social-card-layer" hidden></div><div id="modal-layer"></div><div id="tutorial" hidden><svg class="spot-svg" width="100%" height="100%" aria-hidden="true"><path class="spot-shade" fill-rule="evenodd"></path><path class="spot-outline"></path><path class="spot-route"></path></svg><i class="spot-arrow"></i><p class="spot-copy"></p></div><div id="toast" role="status"></div><script type="module" src="app.js"></script></body></html>

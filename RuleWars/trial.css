@@ -1,0 +1,159 @@
+.trial-mode-page,.trial-result{max-width:1200px;margin-inline:auto}
+.trial-mode-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:stretch}
+.trial-mode{--tone:#86e9de;--dark:#172e3b;--rim:#456c77;position:relative;isolation:isolate;min-width:0;display:flex;flex-direction:column;padding:clamp(16px,2.8vw,32px);min-height:300px;background:linear-gradient(90deg,#101c28 25%,#101c28b5 65%,#13273598);border:2px solid var(--rim);box-shadow:inset 0 2px #c5ffff29,inset 0 -4px #060e16,0 5px #080e15;overflow:hidden;animation:trial-in .17s ease-out}
+.trial-mode-endless{--tone:#ffe1a3;--dark:#28223c;--rim:#7b6495;background:linear-gradient(90deg,#181526 25%,#20142cbe 64%,#29213a93)}
+.trial-mode::before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,#0b1520 9%,transparent 83%),url('/RuleWars/assets/trial/chapter-card.png') right center/cover;opacity:.75;image-rendering:pixelated;pointer-events:none}
+.trial-mode-endless::before{background-image:linear-gradient(90deg,#191527 9%,transparent 83%),url('/RuleWars/assets/trial/trial-card.png')}
+.trial-mode::after{content:"";position:absolute;z-index:-1;right:7%;top:13%;height:35%;width:2px;background:var(--tone);box-shadow:2px 0 #ffffff18;opacity:.2;animation:trial-scan 7s steps(18) infinite;pointer-events:none}
+.trial-mode-endless::after{animation-delay:1.7s}
+.trial-mode header,.trial-mode footer,.trial-result-wave{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.trial-mode header img{width:54px;height:54px;image-rendering:pixelated}
+.trial-mode h2{font-size:clamp(22px,4vw,38px);line-height:1.1;margin:0;color:var(--tone)}
+.trial-mode p{color:#bcd1df;margin:.55em 0}
+.trial-mode>p{line-height:1.55;margin:1.4em 0;max-width:30ch}
+.trial-mode dl,.trial-metrics{margin:0 0 1rem;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.trial-mode dl>div,.trial-metrics>div{padding:8px 10px;border:1px solid #7188a04a;background:#0c1723b7;min-width:0;overflow-wrap:anywhere}
+.trial-mode dt,.trial-metrics dt{font-size:12px;color:#a2b7c9}
+.trial-mode dd,.trial-metrics dd{margin:3px 0 0;font-weight:700;color:#e6f5fb}
+.trial-mode footer{margin-top:auto;align-items:stretch;justify-content:flex-start;background:none;border:0;padding:0}
+.trial-mode-endless .primary,.trial-break .primary{background:#e5bf78;color:#20182d;border-color:#ffe2a3;box-shadow:inset 0 -3px #a47e56}
+.trial-mode button,.trial-dialog button,.trial-result button,.trial-break button,.trial-prep .prep-actions button,.trial-rank button{min-height:44px}
+.trial-wave-review{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap;padding:9px 12px;margin-bottom:10px;background:#203735;border:1px solid #558d79;color:#c0eee1}
+.trial-wave-review b,.trial-break small{color:#ffda95}
+.trial-sector-shift{animation:trial-in .8s ease-out;border-color:#ba97e1}
+.trial-prep .assembly-grid{position:relative;gap:1px;max-width:520px;width:100%;align-self:start}
+.trial-prep .assembly-grid button{position:relative;min-width:0;min-height:0;padding:0;aspect-ratio:1}
+.trial-wear{position:absolute;bottom:1px;left:1px;right:1px;height:2px;background:linear-gradient(90deg,#69d6a7 var(--hp),#913f51 var(--hp));pointer-events:none}
+.trial-file ol{margin:8px 0;padding-inline-start:22px;line-height:1.45;color:#c5d9e8}
+.trial-dialog{max-height:min(85dvh,750px);overflow:auto}
+.trial-repair-list{display:grid;gap:5px}
+.trial-repair-item{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;align-items:center;gap:7px;padding:6px 8px;border:1px solid #3e655d;background:#173132}
+.trial-repair-item small{grid-column:1/-1;color:#f0c098}
+.trial-battle .arena-shell{isolation:isolate}
+.trial-combat-tools{display:flex;align-items:center;gap:8px}
+.trial-battle [data-trial-bar]{background:#79debe}
+.trial-battle [data-trial-enemy]{background:#e99678}
+.trial-battle .enemybar{position:relative}
+.trial-battle .enemybar::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(to right,transparent 0 calc(100% / var(--segments,1) - 2px),#251b28 calc(100% / var(--segments,1) - 2px) calc(100% / var(--segments,1)));pointer-events:none}
+.trial-battle [data-trial-weapons],.trial-battle [data-trial-weapons]>span,.trial-battle [data-trial-execute]{display:flex;gap:4px;align-items:center}
+.trial-battle .battle-bottom img{height:18px;width:18px;image-rendering:pixelated}
+.trial-cue{position:absolute;top:43%;left:50%;display:grid;gap:7px;justify-items:center;min-width:min(280px,85%);padding:12px 16px;background:#191926ed;border-block:2px solid #c89a69;color:#fff3cf;text-align:center;pointer-events:none}
+.trial-cue[hidden]{display:none}
+.trial-cue strong{font-size:clamp(21px,5vw,38px)}
+.trial-battle[data-kind=elite] .trial-cue{border-color:#c7a5fc;color:#ecd6fe}
+.trial-break{position:relative;overflow:hidden;isolation:isolate;min-height:min(57dvh,450px);margin:14px auto;max-width:1100px;padding:32px 16px;display:grid;place-items:center;align-content:center;gap:10px;background:radial-gradient(ellipse,#3b2850,#141f2f 72%);border:2px solid #8e6b9e;text-align:center}
+.trial-break h1{color:#fae2a4;margin:0}
+.trial-break img,.trial-result-wave img{width:69px;height:69px;image-rendering:pixelated}
+.trial-sparks{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.trial-sparks i{position:absolute;width:4px;height:4px;background:#edc988;left:50%;top:50%;animation:trial-burst .75s steps(22) both;transform:rotate(calc(var(--a)*13.9deg)) translateX(var(--distance))}
+.trial-break.milestone .trial-sparks i{animation-duration:2.8s}
+.trial-results-panel{padding:clamp(12px,3vw,27px)}
+.trial-result-wave{margin-bottom:14px}
+.trial-result-wave strong{display:block;font:800 clamp(40px,9vw,72px)/.9 var(--mono);color:#ffe6a6}
+.trial-result-wave b{color:#ffe6a6;margin-inline-start:auto}
+.trial-result .trial-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+.trial-result .actions{display:flex;flex-wrap:wrap;gap:8px}
+.trial-profile{margin:9px 0;border:1px solid #776192;padding:7px 9px;background:#241d34}
+.trial-profile summary{cursor:pointer;color:#e5ccf8;padding:3px 0}
+.trial-profile .trial-metrics{margin:8px 0 0}
+.trial-rank .social-filters{margin-bottom:10px}
+.trial-rank .social-filters input{width:68px}
+.trial-rank .podiums .podium{background:linear-gradient(#382c4e,#231c36);border:1px solid #725d86}
+.trial-rank .podium.gold{border-color:#d7a760;background:linear-gradient(#473151,#28203a)}
+.trial-rank .podium.silver{border-color:#9cbccf}.trial-rank .podium.bronze{border-color:#a17376}
+.trial-trophy{image-rendering:pixelated;width:36px;height:36px}
+.trial-rank .my-rank{position:sticky;bottom:0;background:#2c2241;z-index:1}
+.trial-history-row,.ops-trial-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;align-items:center}
+.ops-trial-row{grid-template-columns:1.55fr repeat(4,minmax(0,.85fr)) auto;padding:8px;margin:5px 0;background:#182733;border:1px solid #354f62;overflow-wrap:anywhere}
+.ops-trial-row small{display:block;color:#9eb4c6}.trial-sandbox canvas{display:block;max-width:100%;height:auto;border:1px solid #93729f;image-rendering:pixelated;touch-action:none}
+@keyframes trial-in{from{opacity:.2;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes trial-scan{0%,78%{transform:translateX(0);opacity:0}85%{opacity:.26}100%{transform:translateX(-130px);opacity:0}}
+@keyframes trial-burst{from{opacity:0;translate:0 0;scale:.12}30%{opacity:.85}to{opacity:0;scale:1.2;translate:0 -30px}}
+@media(max-width:720px){.trial-mode-grid{grid-template-columns:1fr;gap:12px}.trial-mode{min-height:0}.trial-result .trial-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.trial-combat-tools>span{display:none}.trial-history-row,.ops-trial-row{grid-template-columns:repeat(2,minmax(0,1fr))}.trial-battle .battle-hud{gap:5px;grid-template-columns:repeat(3,minmax(0,1fr)) auto}.trial-battle .battle-hud strong{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.trial-mode,.trial-mode::after,.trial-sector-shift,.trial-sparks i{animation:none}}
+.rw-low-motion .trial-mode,.rw-low-motion .trial-mode::after,.rw-low-motion .trial-sector-shift,.rw-low-motion .trial-sparks i{animation:none}
+@media(min-width:800px){
+ .trial-mode-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+ .trial-mode{padding:clamp(13px,1.65vw,24px);overflow-wrap:anywhere}
+ .trial-mode h2{font-size:clamp(19px,2.2vw,30px)}
+}
+.trial-lab{--tone:#77ffcc;--rim:#4a999b}
+.trial-lab::before{background:linear-gradient(110deg,#091f27 0%,#103343e8 44%,#06505e77),url('/RuleWars/assets/cosmetics/stage-verdant.png') center/cover}
+.trial-lab::after{animation-delay:1.3s}
+#screen:has(.laboratory){padding:6px;height:100%;overflow:hidden}
+.laboratory{display:grid;position:relative;grid-template-columns:minmax(0,1fr) clamp(232px,22vw,280px);min-height:0;height:100%;gap:8px;color:#dceefa}
+.lab-work,.lab-field,.lab-side{min-width:0;min-height:0;overscroll-behavior:contain;overflow:auto}
+.lab-work .prep-console{display:flex;flex-direction:column;min-height:100%}
+#screen .lab-work .prep-grid{grid-template-columns:clamp(116px,13vw,170px) minmax(0,1fr);flex:1}
+.lab-work .enemy-file,.lab-work .prep-head .eyebrow,.lab-work .prep-meters small{display:none!important}
+.lab-work .prep-head{padding:6px 42px 6px 8px;margin:0 0 8px}
+.lab-work .prep-head h1{font-size:18px;letter-spacing:0}
+.lab-work .prep-main{min-height:330px;min-width:0;padding:8px}
+.lab-work .prep-actions{position:sticky;bottom:0;z-index:4;background:#102334;flex-wrap:wrap}
+.lab-work.lab-free #field-points b{font-size:0}
+.lab-work.lab-free #field-points b:after{content:'∞';font-size:21px}
+.lab-opponent{outline:2px solid #ffa579;outline-offset:-3px}
+.lab-side{padding:10px;touch-action:pan-y;overflow-wrap:anywhere;background:linear-gradient(135deg,#1b3746,#101e2a 70%);border-color:#457e85}
+.lab-side h3{color:#82f7d6;margin:2px 0 8px}
+.lab-side label,.lab-side details,.lab-side summary{font-size:13px;line-height:1.35}
+.lab-side label{display:flex;align-items:center;justify-content:space-between;gap:5px;margin:4px 0}
+.lab-side summary{padding:11px 4px;min-height:42px;color:#9ff2de;background:#193644;border-top:2px solid #39616b;cursor:pointer}
+.lab-side details{margin:6px 0}
+.lab-side :is(input,select),.lab-field select,.collection-filters input{color:#dfefef;background:#0c202e;border:1px solid #456471;padding:6px;width:100%;min-width:0;min-height:38px;max-width:100%;font:inherit}
+.lab-side label input{width:41%}.lab-side label select{width:62%}.lab-side input[type=checkbox]{width:22px;accent-color:#66e9b9}
+.lab-side button,.lab-field button,.lab-field select,.skin-pages button{min-height:44px;min-width:44px;font-size:13px;padding:6px 9px;overflow-wrap:anywhere}
+.lab-side button{margin:3px 0}
+.lab-fold{position:absolute;right:calc(clamp(232px,22vw,280px) + 7px);top:3px;min-width:44px;min-height:44px;padding:3px;z-index:7}
+.laboratory.folded{grid-template-columns:1fr}.folded .lab-side{display:none}.folded .lab-fold{right:3px}
+.lab-field{display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:#0a1722}
+.lab-field canvas{width:100%;height:100%;min-width:0;min-height:0;object-fit:contain;image-rendering:pixelated;touch-action:none}
+.lab-tools,.lab-top,.skin-pages{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}
+.lab-top{justify-content:space-between;padding:4px 50px 4px 8px;color:#7defcd}
+.lab-field .lab-tools{padding:6px;max-height:24dvh;overflow:auto}
+.lab-field select{width:auto}
+.lab-figures{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.lab-figures div{min-width:0;background:#0c202c;padding:6px;color:#98b9cb;font-size:12px}
+.lab-figures b{display:block;color:#80ebd8;font-size:16px;font-variant-numeric:tabular-nums}
+.lab-log,.lab-results{overflow:auto;max-height:230px}
+.lab-log p,.lab-results p{margin:3px 0;padding:4px;background:#0f202a;font-size:12px}
+.lab-log p:first-child{box-shadow:inset 0 0 0 2px #5adaba}
+.lab-log p.error{box-shadow:inset 0 0 0 2px #ff6678}
+.lab-log p.rule{color:#69e5ad}
+[data-chart]{width:100%;background:#081725}.lab-skin{width:74px;image-rendering:pixelated;display:block;margin:8px auto}
+@media(max-width:899px){
+ .laboratory{display:block}.lab-work,.lab-field{height:100%}
+ .lab-side{position:absolute;z-index:10;inset:0 0 0 auto;width:min(285px,78vw);box-shadow:-8px 0 24px #0008}
+ .lab-fold{right:min(285px,78vw);z-index:11}
+ #screen .lab-work .prep-grid{grid-template-columns:minmax(0,1fr)}.lab-work .prep-nav{flex-flow:row wrap}
+}
+.lab-work .assembly-grid button{min-width:0;min-height:0;padding:0;aspect-ratio:1}
+.lab-work .assembly-grid.field-grid{max-width:520px;width:min(100%,53dvh);align-self:start}
+.lab-work .assembly{align-items:start}
+.lab-work .work-tools{margin-top:6px}
+.lab-side label:has(select){display:grid;grid-template-columns:100%}
+.lab-side label select{width:100%}
+.lab-side .lab-enemy label:has(select){margin-bottom:10px}
+.lab-work .field-stash,.lab-work .prep-main{overflow-wrap:anywhere}
+.lab-work.hidden-nav .prep-nav{display:none}
+#screen .lab-work.hidden-nav .prep-grid{grid-template-columns:minmax(0,1fr)}
+.lab-code{display:flex;flex-wrap:wrap;gap:3px;margin-block:5px}
+.lab-code span{padding:5px;border-radius:4px;border:2px solid #304b65;background:#243b51}
+.lab-code .hit{border-color:#7cf6ca;color:#80ffd1}
+.lab-code .bad{border-color:#ff6a71;color:#ff9299}
+[dir=rtl] .lab-fold{right:auto;left:calc(clamp(232px,22vw,280px) + 7px)}
+[dir=rtl] .folded .lab-fold{left:3px}
+[dir=rtl] .lab-top{padding:4px 8px 4px 50px}
+[dir=rtl] .lab-work .prep-head{padding:6px 8px 6px 44px}
+.collection-count,.skin-pages,.skin-pages b,.fragment-line b{direction:ltr;unicode-bidi:isolate}
+/* A lab has its own toolbars. Keep the run and return controls in the visual viewport. */
+#app:has(.laboratory){overflow:hidden}
+#app:has(.laboratory)>:is(.lobby-bar,.lobby-comms,footer){display:none}
+#app #screen:has(.laboratory){
+ width:100%;margin:0 auto;max-width:1536px;min-height:0;height:100%;
+ padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))
+}
+.rw-ipad.rw-fullscreen #app #screen:has(.laboratory){padding-top:max(72px,calc(env(safe-area-inset-top) + 54px))}
+#screen>.laboratory{margin:0;padding:0;max-width:none;width:100%;grid-template-rows:minmax(0,1fr)}
+.lab-work .prep-actions{margin-bottom:0;padding-block:5px}
+.lab-work .prep-actions button{min-width:44px;min-height:44px}
+.lab-work .prep-head .close{position:relative}

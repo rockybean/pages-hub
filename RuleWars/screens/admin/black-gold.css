@@ -1,0 +1,20 @@
+body.admin-page{--flight-accent:#f1cb80;background:#14141d;color:#edf0ef;--ops-panel:#1a2129}
+body.admin-page .ops-top{background:linear-gradient(100deg,#36302b,#1e242d 42%,#171b23);border-block-end:2px solid #b29465}
+body.admin-page #ops-nav{background:#1b212a;border-inline-end:2px solid #696154}
+body.admin-page #ops-nav .ops-nav-link{clip-path:var(--flight-cut);min-height:45px;padding-inline:7px;background:#232a33;border-inline-start:2px solid #535367;gap:8px}
+body.admin-page #ops-nav [aria-current]{background:#3a3734;border-inline-start:3px solid #e4bf7c;color:#ffe1a2}
+.admin-page #ops-nav .pixel-icon{width:24px;height:24px;filter:saturate(.62) sepia(.13)}
+body.admin-page .ops-console{--flight-accent:#f1cb80;padding:9px 12px 12px;background:#20252e;border:0;border-block-start:2px solid #988264}
+.ops-deck-title{position:relative;isolation:isolate;display:flex;align-items:center;min-height:62px;padding:5px 9px;background:#1a212b;border-block-end:2px solid #635d52;margin-block-end:9px}
+.ops-deck-title .pixel-scene{position:absolute;z-index:-1;inset:0;width:100%;height:100%;object-fit:cover;object-position:70% 48%;opacity:.4}
+.ops-deck-title h2{display:flex;align-items:center;gap:6px;color:#fce0a2;margin:0!important}
+.ops-deck-title .pixel-icon{width:33px;height:33px}
+.ops-event{display:inline-block;color:#e1c596}.ops-event summary{cursor:pointer}.ops-event code{color:#adbbc8;font-size:.75rem}
+.ops-evidence-id{display:grid;gap:2px;color:#f3d2a1}.ops-evidence-id small{overflow-wrap:anywhere;font-family:var(--mono)}
+.ops-instruments{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.ops-instruments .ops-stat{display:flex;align-items:center;gap:7px;padding:6px 8px;border-inline-start:2px solid #937549;background:#262f3b}
+.ops-instruments .pixel-icon{width:25px;height:25px;filter:saturate(.8) sepia(.25)}
+.ops-record>span .ops-avatar{width:23px;height:23px;margin-inline-end:5px}
+body.admin-page .ops-overview-card{background:#222e3b;border-block-start:2px solid #90785e}
+body.admin-page .ops-console input,body.admin-page .ops-console select,body.admin-page .ops-console textarea{background:#141d26;border-color:#6b6c6c;color:#f2f0e9}
+@media(max-width:800px){.ops-instruments{grid-template-columns:repeat(2,minmax(0,1fr))}}

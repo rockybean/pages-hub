@@ -1,0 +1,21 @@
+Ground texture: aerial_grass_rock, Poly Haven, CC0.
+Brick texture: brown_brick_02, Poly Haven, CC0.
+https://polyhaven.com/a/aerial_grass_rock
+https://polyhaven.com/a/brown_brick_02
+Models, foliage textures, UI, sound synthesis and frontline-score.wav: created for this project.
+Three.js r170: MIT, license in three.js.
+Normal/roughness maps for aerial_grass_rock and brown_brick_02, and grass_ground diffuse: Poly Haven, CC0.
+Tree mesh and tree reference/impostor image: tree_small_02, Poly Haven, CC0.
+https://polyhaven.com/a/tree_small_02
+The original 2,062,487-triangle tree was processed offline with gltfpack into approximately 30,960- and 2,026-triangle meshes. Textures are shared; distant trees also use crossed photographic impostor cards. Model and textures are hosted locally.
+GLTFLoader.js and BufferGeometryUtils.js: Three.js r170, MIT, original notices retained.
+
+Near-view uniform diffuse/normal textures: denim_fabric, Poly Haven, CC0.
+https://polyhaven.com/a/denim_fabric
+Near-view leather diffuse texture: brown_leather, Poly Haven, CC0.
+https://polyhaven.com/a/brown_leather
+Near-view infantry/vehicle geometry, bone skinning and weapon models: authored for this project in hero-models.js; no external character asset or mocap is claimed.
+
+Interface pictograms: original SVG path artwork authored for this project in ui-icons.svg. No emoji font, system symbol font or third-party icon library is used.
+Mission briefing illustrations: original AI-generated WWII triptych created for this project (mission-atlas.png), used only as mission-card artwork. These are not gameplay screenshots and are not used as the realtime menu/battlefield background.
+Additional speaker/return/action icon paths and UI material patterns: authored for this project.

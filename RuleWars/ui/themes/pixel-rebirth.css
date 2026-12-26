@@ -1,0 +1,141 @@
+:root{
+ --flight-void:#080f20;--flight-deck:#101b30;--flight-panel:#182c43;--flight-metal:#507795;
+ --flight-power:#55edce;--flight-blue:#56bfff;--flight-gold:#ffd269;--flight-purple:#bd85ff;
+ --flight-danger:#ff586b;--flight-copy:#e6f4ff;--flight-muted:#a1bbd0;
+ --station-art:url('/RuleWars/assets/rebirth/ui/station.png');
+ --control-art:url('/RuleWars/assets/rebirth/ui/control.png');
+ --launch-art:url('/RuleWars/assets/rebirth/ui/launch.png');
+ --danger-art:url('/RuleWars/assets/rebirth/ui/danger.png');
+ --panel-art:var(--station-art)
+}
+:where(.arena-station,.route-arena,.competition-room){--panel-art:url('/RuleWars/assets/rebirth/ui/arena.png')}
+:where(.orbital-honors,.dossier-station){--panel-art:url('/RuleWars/assets/rebirth/ui/honors.png')}
+:where(.cargo-station,.cargo-bay,.vault-result){--panel-art:url('/RuleWars/assets/rebirth/ui/crystal.png')}
+:where(.workbench,.deck-projection,.orbital-social,.campaign-atlas){--panel-art:url('/RuleWars/assets/rebirth/ui/engineering.png')}
+:where(.admin-page,.official-page){--panel-art:url('/RuleWars/assets/rebirth/ui/official.png')}
+
+.pixel-button{
+ border:0;clip-path:none;padding:7px 15px;
+ background:transparent;box-shadow:none;
+ border-image:var(--control-art) 18 fill / 12px / 0 stretch;
+ transition:transform 80ms var(--flight-ease),filter 110ms;
+}
+.pixel-button:is(.pixel-primary,.pixel-launch){
+ min-block-size:52px;
+ color:#effff8;background:transparent;box-shadow:none;
+ border-image:var(--launch-art) 18 fill / 15px / 0 stretch;
+}
+.pixel-button.pixel-danger{background:transparent;border-image:var(--danger-art) 18 fill / 12px / 0 stretch}
+.pixel-button:active,.pixel-button.pixel-pressed{transform:translateY(2px);box-shadow:none;filter:brightness(1.32)}
+.pixel-button:is([aria-selected=true],[aria-pressed=true]){border-image-source:var(--launch-art)}
+.pixel-button[aria-busy=true]{position:relative}
+.pixel-button[aria-busy=true]::after{
+ content:"";position:absolute;inset-block-end:6px;inset-inline:15%;
+ height:2px;background:repeating-linear-gradient(90deg,var(--flight-power) 0 4px,transparent 4px 7px);
+ animation:panel-busy .52s steps(5,end) infinite;
+}
+@keyframes panel-busy{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+:is(.station-dialog,.bridge-main,.deck-projection,.profile-shell,.arena-station,.control-station,.ops-deck-title,.mail-panel,.community-drawer,.vault-result){
+ border-image:var(--panel-art) 19 / 14px / 0 stretch;
+}
+.station-dialog{
+ padding:8px 6px;background:#142338;border-image-slice:19 fill;
+}
+.station-dialog>header{padding-inline:8px;border-block-end-color:#335a75;background:#14253e}
+.station-dialog-content{padding-inline:10px}
+:is(.station-dialog,.control-station,.orbital-social,.orbital-honors,.arena-station,.cargo-station,.ops-console) :is(select,input:not([type=range],[type=checkbox],[type=radio],[type=color],[type=file]),textarea){
+ border-radius:0;
+ border-image:var(--control-art) 17 / 7px / 0 stretch;
+ background-color:#0c192a;
+}
+:is(.station-dialog,.control-station,.orbital-social,.orbital-honors,.arena-station,.cargo-station,.ops-console) select{
+ appearance:none;padding-inline-end:32px;
+ background:#0c192a url('/RuleWars/assets/rebirth/ui/select.png') right 5px center/23px no-repeat;
+ image-rendering:pixelated;
+}
+[dir=rtl] :is(.station-dialog,.control-station,.orbital-social,.orbital-honors,.arena-station,.cargo-station,.ops-console) select{background-position:left 5px center}
+:is(.station-dialog,.control-station,.ops-console) input[type=checkbox]{
+ appearance:none;inline-size:25px;block-size:25px;vertical-align:middle;border:0;
+ background:url('/RuleWars/assets/rebirth/ui/switch.png') center/100% no-repeat;image-rendering:pixelated;
+}
+:is(.station-dialog,.control-station,.ops-console) input[type=checkbox]:checked{background-image:url('/RuleWars/assets/rebirth/ui/tick.png')}
+:is(.control-station,.station-dialog,.ops-console) input[type=range]{
+ appearance:none;min-block-size:32px;
+ background:repeating-linear-gradient(90deg,#3e7284 0 2px,#1c3c55 2px 9px) center/100% 6px no-repeat;
+}
+:is(.control-station,.station-dialog,.ops-console) input[type=range]::-webkit-slider-thumb{
+ appearance:none;width:26px;height:26px;border:0;background:url('/RuleWars/assets/rebirth/ui/knob.png') 0 0/26px no-repeat;image-rendering:pixelated;
+}
+:is(.control-station,.station-dialog,.ops-console) input[type=range]::-moz-range-thumb{
+ width:26px;height:26px;border:0;background:url('/RuleWars/assets/rebirth/ui/knob.png') 0 0/26px no-repeat;image-rendering:pixelated;
+}
+:is(.control-station,.station-dialog,.orbital-social,.orbital-honors,.arena-station,.cargo-station,.ops-console) :focus-visible{outline:2px solid var(--flight-gold);outline-offset:2px}
+.energy-meter{height:12px;box-shadow:0 2px #060e1b,inset 0 2px #355973}
+.energy-meter i{background:repeating-linear-gradient(0deg,#4c999d 0 2px,#55edce 2px 6px,#c7fff4 6px 7px)}
+.station-metric{background:#101e33;border-inline-start:2px solid #507795}
+body.account-home #app .command-deck{background:#0c1528}
+body #app .bridge-console .pixel-launch{min-block-size:54px}
+body.admin-page .ops-deck-title{padding:8px 13px}
+@media(prefers-reduced-motion:reduce){
+ .pixel-button,.pixel-button[aria-busy=true]::after,.observation-layer,.access-moving{animation:none!important;transition:none!important}
+}
+
+:is(.battle-wrap,.competition-battle){
+ --core-positive:#55edce;--core-negative:#ff7887;
+}
+:is(.battle-wrap .battle-hud,.competition-battle .competition-hud){
+ position:relative;
+ border-image:var(--station-art) 19 fill / 13px / 0 stretch;
+ background:none;
+ padding:7px clamp(8px,1.3vw,18px);
+}
+.battle-wrap .battle-time b,.competition-battle [data-match-clock]{font-variant-numeric:tabular-nums;color:#b6eaff}
+.battle-wrap .battle-hud .bar{
+ border:1px solid #5e8eaa;border-radius:0;background:#0b1427;box-shadow:0 2px #071121;height:12px;
+}
+.battle-wrap .battle-hud .bar::after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),#091727 calc(10% - 2px) 10%);
+}
+.battle-wrap .battle-hud .bar i:not(.trail){
+ border-radius:0;
+ background:linear-gradient(#b8fff0 0 2px,var(--core-positive) 2px 75%,#288d94 75%);
+}
+.battle-wrap .battle-hud .enemybar i:not(.trail){
+ background:linear-gradient(#ffd6b4 0 2px,var(--core-negative) 2px 75%,#a64d65 75%);
+}
+:is(.battle-wrap .arena-shell,.competition-battle .competition-field){
+ border-image:var(--station-art) 13 / 8px / 0 stretch;
+ overflow:hidden;
+}
+.battle-wrap .battle-bottom{
+ border-image:var(--control-art) 16 fill / 8px / 0 stretch;
+ padding:7px 10px;background:transparent;
+}
+.competition-battle .competition-stick{
+ background:url('/RuleWars/assets/rebirth/ui/stick-base.png') center/contain no-repeat;
+ box-shadow:none;border:0;image-rendering:pixelated;
+}
+.competition-battle .competition-stick i{
+ background:url('/RuleWars/assets/rebirth/ui/stick-head.png') center/contain no-repeat;
+ box-shadow:none;border:0;image-rendering:pixelated;
+}
+:is(.orbital-workbench .prep-head,.orbital-workbench .prep-actions,.orbital-workbench .prep-side,.orbital-workbench .rules-panel){
+ border-image:var(--panel-art) 18 / 9px / 0 stretch;
+}
+:is(.reveal-box,.world-scene,.ops-overview-card){
+ border-image:var(--panel-art) 18 / 12px / 0 stretch;
+}
+.scratch-editor :is(.scratch.logic-tile,.scratch.event-brick){
+ --tile-ink:var(--brick,#75b8fa);
+ border:0;border-radius:0;clip-path:polygon(0 6px,6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%);
+ background:var(--tile-ink);color:#101b30;
+ box-shadow:inset 0 3px #e6f4ff80,inset 0 -4px #0b1b3252;
+}
+.scratch-editor .scratch.logic-n{clip-path:polygon(6px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,0 calc(100% - 6px),0 6px)}
+.scratch-editor .scratch.logic-b{clip-path:polygon(0 50%,10px 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,10px 100%)}
+.scratch-editor .scratch.event-brick{
+ background:#75b8fa;
+ clip-path:polygon(0 9px,15px 9px,24px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%);
+}
+.scratch-editor .arg-hole{scroll-margin:12px;border:2px solid #42718c;box-shadow:inset 0 3px #0c172b}

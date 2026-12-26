@@ -1,97 +1,248 @@
 <!doctype html>
 <html lang="zh-CN">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Pages Hub</title>
-    <style>
-      :root {
-        color-scheme: light dark;
-        --bg: #f8fafc;
-        --card: #ffffff;
-        --text: #0f172a;
-        --muted: #64748b;
-        --border: #e2e8f0;
-        --accent: #2563eb;
-      }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --bg: #0f172a;
-          --card: #1e293b;
-          --text: #f1f5f9;
-          --muted: #94a3b8;
-          --border: #334155;
-          --accent: #60a5fa;
-        }
-      }
-      * {
-        box-sizing: border-box;
-      }
-      body {
-        margin: 0;
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
-        background: var(--bg);
-        color: var(--text);
-        min-height: 100vh;
-        display: flex;
-        justify-content: center;
-        padding: 48px 20px;
-      }
-      main {
-        width: 100%;
-        max-width: 720px;
-      }
-      h1 {
-        margin: 0 0 8px;
-        font-size: 28px;
-        font-weight: 700;
-      }
-      p.desc {
-        margin: 0 0 28px;
-        color: var(--muted);
-        font-size: 15px;
-      }
-      .grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-        gap: 16px;
-      }
-      a.card {
-        display: block;
-        padding: 20px;
-        background: var(--card);
-        border: 1px solid var(--border);
-        border-radius: 12px;
-        text-decoration: none;
-        color: inherit;
-        transition: border-color 0.15s ease, transform 0.15s ease;
-      }
-      a.card:hover {
-        border-color: var(--accent);
-        transform: translateY(-2px);
-      }
-      .card-title {
-        font-size: 17px;
-        font-weight: 600;
-        margin: 0 0 6px;
-      }
-      .card-path {
-        font-size: 13px;
-        color: var(--muted);
-        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      }
-    </style>
-  </head>
-  <body>
-    <main>
-      <h1>Pages Hub</h1>
-      <p class="desc">静态网页合集</p>
-      <div class="grid">
-        <a class="card" href="./Bimora/">
-          <div class="card-title">Bimora · 像素革新</div>
-          <div class="card-path">/Bimora/</div>
-        </a>
-      </div>
-    </main>
-  </body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pages Hub · 游戏库</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--mint:#62f4cf;--muted:#9ba6b6}
+body{margin:0;background:#0b0e14;color:#f6f8fc;font:15px system-ui,"Microsoft YaHei",sans-serif}
+a,button{color:inherit;text-decoration:none;cursor:pointer}
+button,input{font:inherit;border:0;background:none;color:inherit}
+button{padding:0}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.wrap{width:min(90%,1320px);margin:auto}
+header{border-bottom:1px solid #ffffff12;background:#10131a}
+header .wrap,nav,button,.logo,label,.row,.play,.tags,.meta,.actions{display:flex;align-items:center}
+header .wrap{height:76px;gap:52px}
+.logo{font:bold 24px Arial;letter-spacing:-1px;gap:10px}
+.logo svg{width:38px;height:34px;fill:var(--mint);stroke:none}
+nav{gap:30px;height:100%}
+nav button{height:100%;position:relative;gap:8px;font-weight:600;color:var(--muted)}
+nav button[aria-pressed=true]{color:var(--mint)}
+nav button[aria-pressed=true]:after{content:"";position:absolute;bottom:0;width:100%;height:3px;background:currentColor}
+label{margin-left:auto;width:280px;background:#1a1e27;border:1px solid #303640;border-radius:11px;padding:10px 13px;color:var(--muted);gap:10px}
+input{min-width:0;width:100%;outline:none;color:white}
+label:focus-within,:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+kbd{border:1px solid #424854;padding:1px 6px;border-radius:4px}
+.feature{position:relative;isolation:isolate;margin:30px 0 38px;border-radius:22px;overflow:hidden;background:#091216;padding:clamp(32px,3.4vw,55px);border:1px solid #ffffff20}
+.feature img,.feature:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 40%;z-index:-2}
+.feature:after{content:"";z-index:-1;background:linear-gradient(90deg,#060d14fa 0%,#060d14d9 26%,transparent 68%),linear-gradient(0deg,#030912a6,transparent 40%)}
+.tags{gap:9px;color:var(--mint);font-weight:700;font-size:14px;letter-spacing:2px}
+h1{font-size:clamp(38px,4vw,64px);margin:12px 0 8px;letter-spacing:2px}
+p{color:#c6cfd8;margin:0;line-height:1.8}
+.actions{gap:12px;margin-top:28px}
+.play,.heart,.arrows button{justify-content:center;border-radius:11px;height:46px;background:#111824aa;border:1px solid #ffffff45;width:46px}
+.play{background:var(--mint);color:#08221d;width:146px;gap:9px;font-size:16px;font-weight:750;border:none}
+.play svg{fill:currentColor;width:17px}
+.heart[aria-pressed=true] svg{fill:var(--mint);color:var(--mint)}
+.arrows{position:absolute;bottom:26px;right:28px;display:flex;gap:9px}
+.arrows button{border-radius:50%;width:38px;height:38px}
+.dots{display:flex;gap:6px;position:absolute;bottom:32px;left:50%;transform:translateX(-50%)}
+.dots button{padding:10px 0}
+.dots button:before{content:"";background:#ffffff65;width:8px;height:8px;border-radius:5px}
+.dots button[aria-pressed=true]:before{background:var(--mint);width:26px}
+.row{gap:12px;margin:28px 0 21px;flex-wrap:wrap}
+h2{font-size:25px;margin:0}
+#count{font-size:14px;color:var(--muted)}
+#filters{display:flex;gap:7px;margin-left:auto;flex-wrap:wrap}
+#filters button{color:#bcc3cf;border-radius:24px;padding:8px 17px;background:#191d26;font-size:14px}
+#filters [aria-pressed=true]{background:var(--mint);color:#06251e;font-weight:700}
+#grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 20px;padding-bottom:60px}
+article{position:relative;border-radius:15px;background:#171c25;box-shadow:0 0 0 1px #ffffff12;transition:transform .18s}
+article:hover{transform:translateY(-4px);box-shadow:0 0 0 1px var(--mint)}
+article img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:15px 15px 0 0}
+article .heart{position:absolute;top:11px;right:11px;border-radius:50%;width:34px;height:34px;background:#080c14bc;border-color:#ffffff2b}
+article svg{width:17px}
+.meta{padding:15px 16px;justify-content:space-between;gap:6px}
+strong{font-size:17px}
+small{color:var(--muted);white-space:nowrap;font-size:13px}
+button:hover,.play:hover{filter:brightness(1.17);box-shadow:inset 0 0 0 1px #ffffff45}
+[hidden]{display:none!important}
+#empty{text-align:center;padding:60px 0}
+#empty button{margin:16px auto;color:var(--mint)}
+@media(max-width:1000px){#grid{grid-template-columns:repeat(3,1fr)}header .wrap{gap:24px}#filters{width:100%}}
+@media(max-width:740px){header .wrap{height:auto;flex-wrap:wrap;padding:16px 0;gap:16px;justify-content:space-between}label{width:100%}nav{gap:16px}nav button{padding:6px 0}.logo{font-size:20px}.logo svg{width:30px}#grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.feature{padding:24px 18px;margin:18px 0 24px}.feature img{object-position:62% center}.feature:after{background:linear-gradient(90deg,#040a12ed,transparent),linear-gradient(0deg,#040a12b0,transparent)}.dots,kbd,small{display:none}.arrows{right:12px;bottom:27px;gap:5px}.arrows button{width:32px;height:32px}.play{width:110px}.meta{padding:12px 10px}strong{font-size:14px}#filters button{padding:7px 12px}p{font-size:13px;max-width:75%}article .heart{top:5px;right:5px;width:29px;height:29px}}
+@media(prefers-reduced-motion:reduce){article:hover{transform:none}}
+@media(max-width:740px),(max-height:500px) and (pointer:coarse){
+ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+ .wrap{width:calc(100% - 32px)}
+ header .wrap{height:auto;display:grid;grid-template-columns:1fr auto;padding:10px 0 14px;gap:8px}
+ .logo{font-size:19px;gap:6px}
+ .logo svg{width:28px}
+ nav{gap:14px}
+ nav button{min-height:44px;gap:5px;font-size:14px}
+ nav svg{width:17px}
+ label{grid-column:1/-1;width:100%;height:44px;font-size:16px}
+ kbd{display:none}
+ .feature{margin:16px 0 22px;border-radius:17px;padding:76px 18px 18px}
+ .feature img{object-position:65% 34%}
+ .feature:after{background:linear-gradient(0deg,#050b13fa 0%,#050b13b8 42%,transparent 90%),linear-gradient(90deg,#050b1370,transparent)}
+ .tags{position:absolute;top:14px;left:16px;font-size:12px;text-shadow:0 1px 4px #000}
+ h1{font-size:32px;line-height:1.2;margin:8px 0}
+ .feature p{max-width:100%;font-size:13px;line-height:1.55;min-height:40px}
+ .actions{margin-top:14px;gap:10px}
+ .play{width:120px}
+ .arrows{right:14px;bottom:18px;gap:6px}
+ .arrows button,.actions .heart,.play{height:44px}
+ .arrows button,.actions .heart{width:44px}
+ .dots{display:none}
+ .row{margin:18px 0 14px;gap:10px}
+ h2{font-size:21px}
+ #filters{width:100%;display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+ #filters button{padding:0;justify-content:center;min-height:40px;font-size:14px}
+ #grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}
+ article{min-width:0;border-radius:12px}
+ article img{border-radius:12px 12px 0 0}
+ article .heart{height:34px;width:34px;top:6px;right:6px}
+ article .heart:before{content:"";position:absolute;inset:-5px}
+ .meta{padding:10px;align-items:flex-start;flex-direction:column;gap:4px}
+ strong{line-height:1.45;overflow-wrap:anywhere}
+ small{display:block;font-size:12px}
+ button,a{touch-action:manipulation}
+}
+@media(max-width:359px){
+ nav svg{display:none}
+ .wrap{width:calc(100% - 22px)}
+ .feature{padding-inline:12px}
+ .play{width:98px}
+}
+@media(min-width:600px) and (max-height:500px) and (pointer:coarse){
+ header .wrap{grid-template-columns:auto auto 1fr;gap:20px;padding:6px 0}
+ label{grid-column:auto}
+ .feature{padding:18px 22px}
+ .tags{position:static}
+ .feature p{min-height:0}
+ #grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #filters{width:65%}
+}
+</style>
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="love" viewBox="0 0 24 24"><path d="M12 21 4 13C-3 6 6-1 12 6 18-1 27 6 20 13Z"/></symbol>
+<symbol id="pad" viewBox="0 0 24 24"><path d="M8 5h8q4 0 5 6l1 6q-1 5-6-1H8q-5 6-6 1l1-6q1-6 5-6Z M6 11h4M8 9v4M15 12h.2M18 10h.2"/></symbol>
+</svg>
+<header><div class="wrap">
+<a class="logo" href="./index.html"><svg viewBox="0 0 36 30" aria-hidden="true"><path fill-rule="evenodd" d="M6 0h4v4H6zm20 0h4v4h-4zM10 4h4v4h8V4h4v4h4v4h4v4h2v10h-4v-8h-2v8h-4v-4H10v4H6v-8H4v8H0V16h2v-4h4V8h4zm0 9v5h5v-5zm11 0v5h5v-5zM6 26h8v4H6zm16 0h8v4h-8z"/></svg>Pages Hub</a>
+<nav><button aria-pressed="true"><svg><use href="#pad"/></svg>游戏库</button><button aria-pressed="false"><svg><use href="#love"/></svg>我的收藏</button></nav>
+<label><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m16 16 5 5"/></svg><input type="search" placeholder="搜索游戏" aria-label="搜索游戏"><kbd>/</kbd></label>
+</div></header>
+<main class="wrap">
+<section class="feature" aria-label="精选游戏">
+<img alt="" src="./VoidLancer/assets/hangar.webp">
+<div class="tags"><svg viewBox="0 0 24 24" style="fill:currentColor"><path d="m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z"/></svg>精选游戏</div>
+<h1>虚空骑兵</h1><p>驾驶星际战机，穿越密集弹幕，迎战巨型首领。</p>
+<div class="actions"><a class="play" href="./VoidLancer/"><svg viewBox="0 0 20 20"><path d="M4 2 17 10 4 18Z"/></svg>开始游戏</a><span id="save"></span></div>
+<div class="dots"></div><div class="arrows"><button aria-label="上一个精选游戏"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><button aria-label="下一个精选游戏"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div>
+</section>
+<div class="row"><h2>全部游戏</h2><span id="count" aria-live="polite"></span><div id="filters"></div></div>
+<div id="grid"></div>
+<div id="empty" hidden><p></p><button>查看全部游戏</button></div>
+</main>
+<script>
+const games=[
+ ['BeastEra','巨兽纪元','冒险','Beast Era'],
+ ['SkyStrike','飞机大战','射击','Sky Strike'],
+ ['Bimora','Bimora · 像素革新','启蒙','启蒙'],
+ ['SteelBattlefield','钢铁战场纪元','策略','Steel Battlefield'],
+ ['SkyWing','飞翔的小鸟 · SKY WING','休闲','Sky Wing'],
+ ['VoidLancer','虚空骑兵','射击','Void Lancer'],
+ ['MoleGarden','地鼠出没','休闲','打地鼠'],
+ ['War1812','1812 年战争战略游戏','策略','1812年战争'],
+ ['TerritoryClash','万域纷争','策略','Territory Clash'],
+ ['RuleWars','规则战争','策略','Rule Wars'],
+ ['LittleBird','飞翔的小鸟','休闲',''],
+ ['RiftAssault','裂界突袭','射击','Rift Assault'],
+ ['DotBird','飞翔的小鸟 · Dot 简版','休闲',''],
+ ['Skybound','飞翔的小鸟 · Skybound','休闲','']
+]
+const $=selector=>document.querySelector(selector)
+const search=$('input')
+const nav=document.querySelectorAll('nav button')
+const favorites=new Set()
+try{for(const id of JSON.parse(localStorage.getItem('pages-hub-favorites')||'[]'))favorites.add(id)}catch{}
+let category='全部',savedOnly=false,slide=0
+function heart(id,title){
+ return '<button class="heart" data-id="'+id+'" aria-label="收藏'+title+'" aria-pressed="'+favorites.has(id)+'"><svg><use href="#love"/></svg></button>'
+}
+const slides=[
+ ['VoidLancer','./VoidLancer/assets/hangar.webp',$('.feature p').textContent],
+ ['BeastEra','./covers/BeastEra.webp','走进像素森林，探索巨兽栖息的世界。'],
+ ['SkyStrike','./covers/SkyStrike.webp','驾驶战机，穿过弹幕，挑战更高分数。']
+]
+function gameUrl(id){
+ return './'+id+'/'+(location.protocol==='file:'?'index.html':'')
+}
+function feature(i){
+ slide=(i+slides.length)%slides.length
+ const [id,image,description]=slides[slide]
+ const title=games.find(g=>g[0]===id)[1]
+ $('.feature img').src=image
+ $('.feature h1').textContent=title
+ $('.feature p').textContent=description
+ $('.play').href=gameUrl(id)
+ $('#save').innerHTML=heart(id,title)
+ document.querySelectorAll('.dots button').forEach((b,j)=>b.setAttribute('aria-pressed',j===slide))
+}
+slides.forEach(([id],i)=>{
+ const button=document.createElement('button')
+ button.setAttribute('aria-label',games.find(g=>g[0]===id)[1])
+ button.onclick=()=>feature(i)
+ $('.dots').append(button)
+})
+$('.arrows button').onclick=()=>feature(slide-1)
+$('.arrows button:last-child').onclick=()=>feature(slide+1)
+feature(0)
+for(const name of ['全部','休闲','策略','射击','冒险','启蒙']){
+ const button=document.createElement('button')
+ button.textContent=name
+ button.onclick=()=>{category=name;render()}
+ $('#filters').append(button)
+}
+function render(){
+ const term=search.value.trim().toLowerCase().replaceAll(' ','')
+ const list=games.filter(([id,title,type,alias])=>
+  (!savedOnly||favorites.has(id))&&(category==='全部'||category===type)&&
+  [id,title,type,alias].join(' ').toLowerCase().replaceAll(' ','').includes(term))
+ $('.feature').hidden=savedOnly||!!term||category!=='全部'
+ $('h2').textContent=term?'搜索结果':savedOnly?'我的收藏':category==='全部'?'全部游戏':category+'游戏'
+ $('#count').textContent=list.length+' 款'
+ nav.forEach((button,i)=>button.setAttribute('aria-pressed',savedOnly===Boolean(i)))
+ for(const button of $('#filters').children)button.setAttribute('aria-pressed',button.textContent===category)
+ $('#grid').innerHTML=list.map(([id,title,type])=>`
+  <article><a class="card" href="${gameUrl(id)}">
+   <img src="./covers/${id}.webp" alt="" loading="lazy">
+   <div class="meta"><strong>${title}</strong><small>${type}</small></div>
+  </a>${heart(id,title)}</article>`).join('')
+ $('#empty').hidden=list.length>0
+ $('#empty p').textContent=savedOnly&&!favorites.size?'点击游戏上的爱心，收藏喜欢的游戏。':'没有匹配的游戏，试试其他名称或分类。'
+}
+document.addEventListener('click',e=>{
+ const button=e.target.closest('.heart')
+ if(!button)return
+ const id=button.dataset.id
+ if(favorites.has(id))favorites.delete(id)
+ else favorites.add(id)
+ try{localStorage.setItem('pages-hub-favorites',JSON.stringify([...favorites]))}
+ catch{button.title='浏览器禁止本地存储，收藏仅在当前页面有效'}
+ document.querySelectorAll('[data-id="'+id+'"]').forEach(b=>b.setAttribute('aria-pressed',favorites.has(id)))
+ if(savedOnly)render()
+})
+function switchView(saved){
+ savedOnly=saved
+ category='全部'
+ search.value=''
+ render()
+}
+nav[0].onclick=$('#empty button').onclick=()=>switchView(false)
+nav[1].onclick=()=>switchView(true)
+search.oninput=render
+document.addEventListener('keydown',e=>{
+ if(e.key==='/'&&document.activeElement!==search&&!e.ctrlKey&&!e.metaKey){e.preventDefault();search.focus()}
+})
+render()
+</script>
+</body>
 </html>

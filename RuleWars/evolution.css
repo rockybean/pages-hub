@@ -1,0 +1,124 @@
+/* Pixel World Evolution • fixed game surface, independently scrollable panels */
+:is(.settings-body,.gallery-catalog,.skin-grid,.collection-filters,.glory,.lab-side,.lab-log,.profile-content,.ops-rows,.social-content){overscroll-behavior:contain;min-height:0}
+:is(.settings-body,.resource-panel,.glory,.collection-filters) :is(button,label,summary){white-space:normal;overflow-wrap:anywhere}
+:is(.settings-body,.resource-panel) :is(input,select){max-width:100%;min-width:0}
+.settings-body .setting{gap:10px;min-height:46px}
+.settings-body .setting span{overflow-wrap:anywhere}
+.settings-body .setting input[type=range]{width:min(40%,230px)}
+.settings-body .setting select{max-width:49%}
+button:active:not(:disabled),.pixel-pressed{translate:0 2px;transition-duration:20ms}
+:is(.gallery-page,.settings-window,.glory,.profile-page,.ops-panel,.trial-mode-grid,.lab-field,.lab-results){animation:bootPanel .15s ease-out}
+@keyframes bootPanel{from{opacity:.46;translate:0 4px}}
+.hero:is(.locked-hero,.lobby-hero) :is(.hero-art,.hero-fx){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 51%;animation:none;image-rendering:pixelated}
+.hero .hero-fx{opacity:.95}
+[dir=rtl] .hero:is(.locked-hero,.lobby-hero) :is(.hero-art,.hero-fx){transform:scaleX(-1)}
+.hero .hero-content h1{position:relative;animation:bootPanel .16s ease-out;isolation:isolate}
+.hero .hero-content h1::after{content:"";position:absolute;inset:0;pointer-events:none;height:100%;background:linear-gradient(113deg,transparent 39%,#a6ffff55 49%,#fffffff0 51%,transparent 58%) no-repeat;background-size:240% 100%;mix-blend-mode:overlay;animation:brilliance 10s steps(24) infinite}
+@keyframes brilliance{0%,93%{background-position:100% 0;opacity:0}94%{opacity:.64}100%{background-position:0 0}}
+.lobby-hero .hero-content{max-width:min(52%,585px)}
+.hero .hero-en{font-size:clamp(14px,1.5vw,21px);margin:8px 0 14px}
+.hero .primary{position:relative;min-width:184px;letter-spacing:.05em}
+.first-arrival{animation:bootPanel .15s}
+.first-arrival .hero-content h1{animation:bootPanel .18s .08s backwards}
+.first-arrival .hero-content .primary{animation:bootPanel .18s .2s backwards}
+.first-arrival~.lobby-dashboard .terminal-card{animation:bootPanel .18s calc(.28s + var(--card-index)*.035s) backwards}
+.first-arrival~.lobby-dashboard :is(.lobby-hangar,.lobby-chapter){animation:bootPanel .24s .35s backwards}
+.terminal-card .terminal-art img{animation:workLamp 4s steps(6) infinite;animation-delay:calc(var(--card-index)*-.89s);image-rendering:pixelated}
+@keyframes workLamp{75%,100%{translate:0 0}86%{translate:0 -3px;filter:brightness(1.18)}}
+@media(min-width:1120px){
+ .lobby-dashboard{grid-template-columns:minmax(0,2.35fr) minmax(256px,1fr)}
+ .lobby-grid.menu-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+ .lobby-grid .terminal-card{display:flex;flex-direction:column;text-align:center;padding:8px 6px 12px;gap:5px;justify-content:start}
+ .lobby-grid .terminal-card .terminal-copy b{font-size:16px}
+ .lobby-grid .terminal-card .terminal-copy small{font-size:12px}
+ .lobby-hero{height:clamp(278px,41vh,406px)}
+ .lobby-hero .hero-content{padding-block:18px}
+}
+@media(max-width:800px){.hero .hero-content{max-width:60%;padding-inline:16px}.hero .hero-art,.hero .hero-fx{object-position:52% center!important}.hero .hero-content p{font-size:13px}}
+@media(max-width:570px){.hero .hero-content{max-width:100%}.hero .hero-fx{opacity:.36}.hero .hero-content h1{max-width:70%}.hero .hero-content p{max-width:20em}}
+.world-scene{position:absolute;inset:0;isolation:isolate;background:#061120;z-index:8;overflow:hidden;display:grid;place-items:center;touch-action:none}
+.world-scene canvas,.scene-test>canvas{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.world-scene canvas{position:absolute;inset:0}
+.world-scene strong{position:absolute;bottom:8%;max-width:76%;padding:8px 18px;text-align:center;font-size:clamp(15px,2.2vw,29px);background:#081625ee;border-block:2px solid #e4c37c;color:#ffdfa0;animation:bootPanel .15s;overflow-wrap:anywhere}
+.world-scene button{position:absolute;inset-inline-end:12px;top:12px;min-width:44px;min-height:44px;color:#e0fff4;background:#0a202cec;border:2px solid #70c7c9;box-shadow:inset 0 -4px #081826}
+.scene-test{position:relative;width:min(100%,720px);aspect-ratio:16/9;margin:auto}
+.finish-thumb{display:grid;place-items:center;position:relative;justify-self:center;width:44px;height:44px;image-rendering:pixelated}
+.finish-thumb img,.finish-thumb i{position:absolute;inset:0;width:100%;height:100%}
+.finish-thumb i{background-image:url(/RuleWars/assets/fx/finish.png);background-size:1600% 1700%;pointer-events:none}
+.skin-card{--rim:#789db4}
+.skin-card:has(.uncommon){--rim:#57d5b4}.skin-card:has(.rare){--rim:#c995ff}
+.skin-grid .skin-card{border-color:var(--rim);background:linear-gradient(145deg,#283d51,#12222f 70%);box-shadow:inset 0 2px #d6eeff22,inset 0 -3px #0c1724}
+.skin-grid .skin-card.selected{outline:2px solid #f7d389;outline-offset:-4px}
+.skin-card.locked .finish-thumb{opacity:.69}
+.gallery-detail canvas,.vault-showroom canvas{image-rendering:pixelated;background:#10212e;outline:1px solid #5c8697;outline-offset:-2px}
+.vault-showroom .panel,.gallery-detail,.build-card,.profile-grid>section,.glory,.lab-results{background:linear-gradient(145deg,#22394c,#152636 79%);box-shadow:inset 0 2px #466477,inset 0 -3px #0e1d29,0 2px #071421}
+.podium{--base:url(/RuleWars/assets/world/podium-2.png)}
+.podium.gold{--base:url(/RuleWars/assets/world/podium-1.png)}.podium.bronze{--base:url(/RuleWars/assets/world/podium-3.png)}
+.podium::after{content:"";display:block;background:var(--base) center/contain no-repeat;width:100%;height:32px;grid-column:1/-1;image-rendering:pixelated}
+.profile-page{max-height:85dvh;overflow:auto;overscroll-behavior:contain}
+.profile-page>.page-head{position:sticky;top:0;z-index:5;background:#101e2c}
+.build-card canvas,.lobby-preview,.lab-field{background-color:#122539;background-image:linear-gradient(#619bb519 1px,transparent 1px),linear-gradient(90deg,#619bb519 1px,transparent 1px);background-size:16px 16px}
+.build-card>button,.social-content .rank-rows>*{border-inline-start:3px solid #528f94}
+:is(.scratch,.logic-tile){box-shadow:inset 0 2px #ffffff54,inset 0 -3px #141e3259;transition:box-shadow 70ms}
+:is(.scratch,.logic-tile):focus-within{outline:2px solid #b4fce0}
+:is(.logic-alert,.scratch.invalid){outline:2px solid #ff7179}
+.lab-log>*:first-child{border-inline-start:3px solid #60d8b2}
+.lab-field canvas{image-rendering:pixelated;animation:bootPanel .14s}
+.trial-sector-shift{animation:sectorIn .8s steps(16)}
+@keyframes sectorIn{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+.admin-page .ops-nav-link{transition:background .09s,border-color .09s}
+.admin-page .ops-nav-link[aria-current]{box-shadow:inset 3px 0 #ecc577}
+.admin-page .ops-nav-link img{image-rendering:pixelated}
+.admin-page .ops-row:hover{background:#2c4252}
+.admin-page .ops-panel{box-shadow:inset 0 1px #536675,0 3px #0a121d}
+.resource-panel{padding:8px 10px;margin-block:8px;border:1px solid #6f6349;background:#152531}
+.resource-panel summary{cursor:pointer;font-weight:700;color:#f3ce85;line-height:36px}
+.resource-panel label{display:inline-flex;gap:8px;align-items:center;max-width:100%}
+.resource-panel :is(select,button){max-width:220px;margin:4px;min-height:40px}
+.resource-panel p{margin:4px 0}
+.resource-panel output{overflow-wrap:anywhere}
+@media(pointer:coarse){.resource-panel :is(button,select,summary),.lobby-grid button,.gallery-page button{min-width:44px;min-height:44px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.reduced-motion *{animation:none!important}
+/* The title is live text in every locale. */
+html body .hero .hero-content h1 .hero-local-title{
+ display:block;position:relative;font:1000 clamp(28px,4.1vw,58px)/1.1 system-ui,sans-serif;letter-spacing:-.035em;
+ overflow-wrap:anywhere;max-width:100%;color:#defff5;
+ background:linear-gradient(#fff 0 15%,#c9f6f4 15% 41%,#8fd5ce 41% 47%,#b7e6e4 47% 65%,#98c3c8 65% 76%,#7caaaf 76%);
+ background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none;
+ filter:drop-shadow(0 2px #447584) drop-shadow(0 3px #235161) drop-shadow(3px 4px #09171f)
+}
+html:lang(zh) body .hero .hero-content h1 .hero-local-title{font-size:clamp(38px,5.2vw,73px);letter-spacing:.06em}
+html body .hero .hero-content .hero-en{display:block;font-size:clamp(12px,1.24vw,17px);margin-top:14px;line-height:1.1}
+html body .hero .hero-content h1{margin-block-start:9px;width:fit-content;max-width:100%}
+html body .hero .hero-content p{margin-block:9px 13px}
+html body .hero .hero-content{height:100%;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
+html body .hero .hero-content button{max-width:100%;overflow-wrap:anywhere;white-space:normal;flex-shrink:0}
+html body .locked-hero .hero-content{min-height:340px}
+@media(min-width:1120px){
+ .lobby-hangar .lobby-preview{height:clamp(106px,15vh,145px)}
+ .lobby-grid .terminal-card{justify-content:center;min-height:clamp(118px,17vh,158px)}
+ .lobby-terminal .lobby-grid .terminal-card .terminal-copy small{display:block;margin-top:4px;line-height:1.2}
+ .lobby-hangar .hangar-stats{gap:6px;margin-top:8px}
+}
+@media(max-height:760px) and (min-width:810px){html body .lobby-hero .hero-content h1 .hero-local-title{font-size:clamp(26px,3.6vw,46px)}html body .hero .hero-content p{line-height:1.35}}
+@media(max-width:810px){.hero .hero-content .eyebrow{font-size:11px}html body .hero .hero-content h1 .hero-local-title{font-size:clamp(24px,4vw,34px)}}
+html body.rw-low-motion .hero *,html body.rw-low-motion .hero h1::after,html body.rw-low-motion .terminal-art img{animation:none}
+.gTitle{border-inline-width:2px;text-shadow:1px 1px #061117;background-image:repeating-linear-gradient(120deg,#52769224 0 2px,transparent 2px 7px)}
+.gTitle.rare{background:linear-gradient(115deg,#362956,#523d6c,#201d3c);box-shadow:inset 0 0 0 1px #140b26,0 1px #dfa658}
+.lab-code .hit{outline:2px solid #70f3bf;box-shadow:inset 3px 0 #70f3bf}
+.lab-code .bad{outline-color:#ff7d85}
+/* Put the wallet next to the profile, keeping all six touch targets on one row. */
+@media (max-width:430px) {
+ body.account-home #app>.lobby-bar {
+  display:grid;grid-template-columns:repeat(6,minmax(44px,1fr));gap:8px 4px;
+ }
+ body.account-home .lobby-bar .lobby-tools,
+ body.account-home .lobby-bar .social-shortcuts {display:contents}
+ body.account-home .lobby-bar .lobby-account {grid-column:1/5}
+ body.account-home .lobby-bar #account-slot {min-width:0}
+ body.account-home .lobby-bar .wallet {
+  grid-column:5/7;justify-self:end;max-width:100%;overflow-wrap:anywhere;white-space:normal;
+ }
+ body.account-home .lobby-bar .lobby-tool {justify-self:center}
+}

@@ -1,0 +1,39 @@
+/* Generated materials decorate controls; their geometry stays with each component. */
+button{background-image:url('/VoidLancer/assets/ui-button.webp')!important;background-size:102% 128%;background-position:center;background-repeat:no-repeat;text-shadow:0 1px 2px #0009}
+button:hover{filter:brightness(1.1)}
+button:disabled{cursor:default}
+.primary,.solid,.account-submit{color:#f0f9ff}
+#start{color:#f3fbff;background-color:#315b72;background-image:linear-gradient(110deg,#71bad86b,#2b617b30),url('/VoidLancer/assets/ui-button.webp')!important;background-size:102% 128%;background-position:center;border-color:#a0daef;box-shadow:0 4px 20px #0005,inset 0 0 28px #6db1d726;text-shadow:0 1px 2px #03111a;transform:none!important}
+#start>span{color:#f3fbff}#start small{color:#c5e9f6}#start b{color:#daf5ff}#start::before{background:#bdeeff}#start:hover{filter:brightness(1.16)}#start:disabled{filter:saturate(.75);opacity:.78}
+.panel-content,.account-window,.arena-result-panel,.arena-map-detail,.collection-detail-panel,#chat-window,.mail-window{background-image:linear-gradient(#07121ae8,#07121adf),url('/VoidLancer/assets/ui-panel.webp');background-size:cover}
+.card,.upgrade-module,.arena-map-card,.collection-skin-card,.collection-cosmetic-card,.collection-nav button,.collection-equipment-slots button{background-image:linear-gradient(#08162480,#081624bb),url('/VoidLancer/assets/ui-card.webp')!important;background-size:100% 100%;background-position:center}
+.ai-ui-icon{display:inline-block;width:32px;height:32px;flex:0 0 32px;background-image:url('/VoidLancer/assets/ui-icons.webp');background-size:400% 400%;background-repeat:no-repeat;vertical-align:middle}
+#collection-mounted-preview{width:100%;height:210px;object-fit:contain}.collection-accessory-preview{max-height:160px!important}
+#fullscreen,#mail-entry,#official-challenge,#pause,#arena-fullscreen{position:relative;background-image:url('/VoidLancer/assets/ui-panel.webp')!important;background-size:100% 100%;background-position:center;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+#fullscreen>svg,#mail-entry>svg,#official-challenge>svg,#arena-fullscreen>svg{visibility:hidden}
+#fullscreen::after,#mail-entry::after,#official-challenge::after,#pause::after,#arena-fullscreen::after{content:'';position:absolute;left:50%;top:50%;width:24px;height:24px;transform:translate(-50%,-50%);background-image:url('/VoidLancer/assets/ui-icons.webp');background-size:400% 400%;background-repeat:no-repeat;pointer-events:none}
+#fullscreen::after,#arena-fullscreen::after{background-position:100% 33.333%}#mail-entry::after{background-position:33.333% 66.667%}#official-challenge::after{background-position:0 66.667%}#pause{font-size:0}#pause::after{background-position:66.667% 33.333%}#mail-unread{z-index:2}
+#arena-stick,#arena-aim-stick{background-image:url('/VoidLancer/assets/ui-panel.webp');background-size:100% 100%}#arena-stick>i,#arena-aim-stick>i{background-image:url('/VoidLancer/assets/ui-button.webp');background-size:100% 100%}
+#collection-banner{background-image:url('/VoidLancer/assets/collection-promo.webp');background-size:cover;text-align:left}
+body.playing #collection-banner,body.arena-open #collection-banner{display:none!important}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+
+#accountOverlay .account-close,#arena-back{transform:none!important}#accountOverlay .account-close,#collection-detail-close{background-image:url('/VoidLancer/assets/ui-panel.webp')!important;background-size:100% 100%}#chat-send{color:#edf8ff}
+/* Shared close control convention: every window closes at its upper right. */
+.window-close,.account-close,#collection-detail-close,#panel-close,#chat-close{width:44px;min-width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center;font:30px/1 Arial,sans-serif;letter-spacing:0;color:#e6f5ff;background-color:#142d3e;background-image:none!important;border:1px solid #537183;border-image:url('/VoidLancer/assets/ui-panel.webp') 100 / 6px / 0 stretch!important;transform:none!important;z-index:8}
+#accountOverlay .account-heading{min-height:44px;gap:18px}#accountOverlay .account-close{flex:0 0 44px}
+.panel-content{position:relative}#panel-close{position:absolute;top:16px;right:16px}#overlay .panel-content>h3,#overlay .panel-eyebrow{padding-right:52px}
+#collection-detail-close{position:absolute;top:14px;right:14px;left:auto;bottom:auto}
+#arena-back{position:static;flex:0 0 44px}#arena-back:after{content:none}
+.mail-row,.list-load,.list-pagination button,.official-tools button,.moderation-actions button{background-color:#142d3e;background-image:none!important;border-image:url('/VoidLancer/assets/ui-panel.webp') 100 / 7px / 0 stretch!important}
+@media(max-width:650px){#panel-close{top:12px;right:12px}.panel-content>h3{padding-right:50px}}
+/* Atlas plates use fixed edge slices: labels are never stretched with the artwork. */
+#hud .armor-console,#hud .wave,#hud .combat-readout,#bossbar,.arena-player-hud,.arena-fair-strip{border-image:url('/VoidLancer/assets/ui-panel.webp') 100 / 7px / 0 stretch;background-color:#091d2bdc}
+#accountOverlay input,#accountOverlay select,#accountOverlay textarea,#chat-input,#collection-overlay input,#collection-overlay select{box-sizing:border-box;min-width:0;background-color:#102a3b;border-image:url('/VoidLancer/assets/ui-panel.webp') 100 / 5px / 0 stretch;line-height:1.5}
+#accountOverlay .account-close,#arena-back,#chat-close{width:44px;height:44px;min-width:44px;min-height:44px;padding:0;font:30px/1 Arial,sans-serif;display:grid;place-items:center;flex:0 0 44px}
+#chat-panel .chat-head{min-height:56px;align-items:center;gap:12px}
+#collection-overlay .collection-nav b{font-size:16px}#collection-overlay .collection-nav small{font-size:11px}#collection-overlay .collection-nav em{font-size:13px}
+@media(max-width:650px){#collection-overlay .collection-nav b{font-size:14px}#collection-overlay .collection-nav small{font-size:10px}#collection-overlay .collection-nav em{font-size:12px}#collection-overlay .collection-header-title>small{display:none}#collection-overlay .collection-header-title h1{font-size:18px;letter-spacing:1px}}
+.account-panel,#chat-panel,.arena-result-panel,.arena-map-detail,#overlay .panel-content{background-color:#0b1e2df5;background-image:none;border-image:url('/VoidLancer/assets/ui-panel.webp') 100 / 8px / 0 stretch}
+.card,.upgrade-module,.arena-map-card{background-image:none!important;background-color:#11293bf2;border-image:url('/VoidLancer/assets/ui-card.webp') 90 / 7px / 0 stretch!important}
+.account-panel{box-sizing:border-box}.account-heading>div{min-width:0}.account-heading h3{overflow-wrap:anywhere}.account-heading .account-close{margin-left:12px}

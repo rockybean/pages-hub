@@ -1,0 +1,21 @@
+#app .flight-profile{width:min(100%,var(--flight-width));max-width:none;padding-inline:var(--flight-space)}
+#app .flight-profile .flight-layout{grid-template-columns:minmax(220px,.66fr) minmax(0,1.65fr);gap:12px}
+#app .dossier-id{overflow:hidden;display:grid;align-content:start;justify-items:start;gap:8px;padding:0 12px 13px;background:linear-gradient(#1b314a,#13243a);border-block:2px solid #5f8da7;text-align:start}
+#app .dossier-id.official-account{background:linear-gradient(#3a3040,#17273d);border-color:#eac476}
+.dossier-portrait{position:relative;isolation:isolate;overflow:hidden;width:calc(100% + 24px);margin-inline:-12px;display:grid;place-items:end start;padding:12px 13px 8px;min-height:clamp(101px,19vh,168px)}
+.dossier-art{position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover;object-position:50% 55%;image-rendering:pixelated;opacity:.8}
+.dossier-id .flight-uid{display:flex;align-items:center;gap:5px;max-width:100%}
+.dossier-id .flight-uid code{font-size:.78rem;overflow-wrap:anywhere}
+.dossier-id .flight-uid button{min-height:36px;min-width:36px}
+#app .dossier-id .flight-actions{display:grid;grid-template-columns:1fr 1fr;gap:5px;width:100%}
+#app .dossier-id .flight-actions button{display:flex;align-items:center;gap:4px;min-height:44px;text-align:start;padding:5px 6px}
+.dossier-id .flight-actions .pixel-icon{width:20px;height:20px}
+.dossier-tabs button{display:flex;align-items:center;justify-content:center;gap:5px;line-height:1.15}
+.dossier-tabs .pixel-icon{width:20px;height:20px}
+.dossier-progressbar{height:10px;background:#0b1928;position:relative;border:1px solid #456584;overflow:hidden;margin:6px 0}
+.dossier-progressbar::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(5% - 2px),#071524 calc(5% - 2px) 5%)}
+.dossier-progressbar i{display:block;height:100%;width:var(--charge);background:linear-gradient(#baf8eb 0 2px,#5dc6be 2px);transition:width .22s}
+#app .flight-profile .flight-stats li{background:#15314a;border-inline-start:2px solid #6493ae}
+#app .dossier-id .flight-badges .gPublic{padding:0}
+@media(max-width:775px){#app .flight-profile .flight-layout{grid-template-columns:1fr}.dossier-portrait{min-height:91px}.dossier-tabs button{min-height:44px}}
+.dossier-bio{padding:6px 7px;min-width:0;max-width:100%;line-height:1.4;color:#bed9e9;background:#0c1e324c;border-inline-start:2px solid #6e9eb2;overflow-wrap:anywhere}

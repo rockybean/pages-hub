@@ -1,0 +1,412 @@
+/* Common mechanical surfaces. Transparent 9-slices sit outside the layout grid. */
+:root{--q-bg:#0c1520;--q-deep:#111f2d;--q-plate:#1c3040;--q-edge:#52778d;--q-shadow:#080f18;--q-main:#6de3c1;--q-alt:#8bbbd4;--q-gold:#f2c66d;--q-common:#a0bacf;--q-uncommon:#69d4a1;--q-rare:#bb94ef;--q-danger:#da626d;--q-fg:#e8f1f7;--q-dim:#9cb1c3;--q-off:#526575;--q-ease:cubic-bezier(.16,1,.3,1);--q-panel:url(/RuleWars/assets/quality/panel.png);--q-tab:url(/RuleWars/assets/quality/silver.png)}
+body{color:var(--q-fg);background-color:var(--q-bg)}
+:where(button,input,textarea,select){font-family:inherit;line-height:1.32}
+body :is(input:not([type]),input[type=text],input[type=number],input[type=password],input[type=search],textarea,select){
+ color:var(--q-fg);background-color:#0c1926;border:1px solid #476278;border-radius:2px;box-shadow:inset 0 3px #08121d,0 1px #3d5465;min-height:40px;padding:7px 10px;max-width:100%;font-size:14px
+}
+body select{appearance:none;background-image:linear-gradient(45deg,transparent 48%,#99c8d4 50%),linear-gradient(135deg,#99c8d4 50%,transparent 52%);background-position:right 16px center,right 10px center;background-repeat:no-repeat;background-size:6px 6px;padding-inline-end:32px}
+[dir=rtl] select{background-position:left 10px center,left 16px center}
+body :is(button,a,input,select,textarea,summary):focus-visible{outline:2px solid var(--q-main);outline-offset:2px}
+body :is(input,progress){accent-color:var(--q-main)}
+body :is(.settings-window,.lab-side,.ops-panel) input[type=checkbox]{appearance:none;position:relative;width:42px;height:24px;min-width:42px;min-height:24px;border:2px solid #526575;box-shadow:inset 0 3px var(--q-shadow);background:#0c1926}
+body :is(.settings-window,.lab-side,.ops-panel) input[type=checkbox]::before{content:"";position:absolute;width:15px;inset-block:2px;inset-inline-start:3px;background:linear-gradient(#ecf9fc 10%,#92aaba 11% 80%,#4d677c 81%);transition:inset-inline-start 90ms}
+body :is(.settings-window,.lab-side,.ops-panel) input[type=checkbox]:checked{background:#185046;border-color:#4fc3a3}
+body :is(.settings-window,.lab-side,.ops-panel) input[type=checkbox]:checked:before{inset-inline-start:20px;background:linear-gradient(#bcfff3 10%,#6de3c1 11% 80%,#458f80 81%)}
+input[type=range]{cursor:pointer;min-height:34px}
+progress{appearance:none;height:10px;background:#081521;box-shadow:0 1px #466377}
+progress::-webkit-progress-bar{background:#091622}
+progress::-webkit-progress-value{background:repeating-linear-gradient(90deg,#6de3c1 0 10px,#409e89 10px 12px);box-shadow:inset 0 2px #c8ffef}
+body *{scrollbar-width:thin;scrollbar-color:#496579 #0f1e29}
+body :is(.settings-window,.profile-page,.social-panel,.player-card,.account-dialog,.gWindow,.chat-drawer,.chat-card,.salvage section,.q-prompt,.trial-window,.result-card,.lab-results,.ban-panel,.arm-guide,.sector,.build-card,.vault-hero,.arm-focus,.gallery-panel,.page-head,.ops-panel,.admin-panel,.modal-box,.trial-mode,.lobby-hangar,.lobby-chapter){
+ border:2px solid transparent;border-image:var(--q-panel) 16 / 16px / 0 stretch;
+ background-color:var(--q-deep);box-shadow:inset 0 6px 0 #2740524d,inset 0 -6px #08121c55,0 3px var(--q-shadow);image-rendering:pixelated
+}
+body :is(.social-panel,.gWindow,.settings-window,.profile-page,.chat-drawer,.player-card,.q-prompt,.lab-results,.account-dialog){
+ background-image:linear-gradient(135deg,#35556942,transparent 32%),repeating-linear-gradient(0deg,#243e521a 0 1px,transparent 1px 5px),linear-gradient(#182e40,#101f2f 72%);padding:16px
+}
+:where(.social-panel,.chat-card,.player-card,.account-dialog,.settings-window,.gTabs,.lab-tools,.trial-mode,.arm-guide,.gRewards,.ops-panel,.ops-nav,.profiles,.form-actions,.q-prompt,.page-head,.gallery-tools,.prep-nav) button:not(.social-face,.chat-portrait,.chat-author,.skin-card,.mail-row,.arm-row,.gSprite,.scratch,.build-card),body button:is(.primary,.danger):not(.terminal-card){
+ border:2px solid transparent;border-image:var(--q-tab) 16 / 11px / 0 stretch;min-height:44px;min-width:44px;overflow-wrap:anywhere;white-space:normal;image-rendering:pixelated;
+ background-color:#233b4d;box-shadow:inset 0 -4px #07151f66,0 2px #08121a;color:#e5f2ff;padding:7px 13px
+}
+body button:is(.primary,[aria-pressed=true]):not(.terminal-card,.skin-card,.scratch,.gList button,.lobby-tool,.chat-message button),body .social-tabs button[aria-pressed=true]{
+ border-image-source:url(/RuleWars/assets/quality/mint.png);background:linear-gradient(#276057,#123b39);box-shadow:inset 0 -3px #35967d,0 2px #091822;color:#c2ffef
+}
+body button.primary:not(.terminal-card){background:linear-gradient(#96f6db,#61d6b7 65%,#49bba3);color:#09252b;box-shadow:inset 0 -4px #298275,0 3px #06141c;font-weight:800}
+body button.danger{border-image-source:url(/RuleWars/assets/quality/danger.png);background:#402533;color:#ffafb2}
+button{touch-action:manipulation;transition:transform 90ms var(--q-ease),filter 80ms,box-shadow 80ms}
+button:disabled{cursor:not-allowed}
+@media(hover:hover){button:hover:not(:disabled){filter:brightness(1.13)}}
+body button:active:not(:disabled),body button.pixel-pressed{translate:0 2px;transition-duration:22ms;filter:brightness(1.2);box-shadow:inset 0 2px #070c1366}
+.q-icon{display:inline-block;vertical-align:middle;width:26px;height:26px;object-fit:contain;image-rendering:pixelated;pointer-events:none}
+@keyframes q-open{0%{opacity:.25;transform:translateY(7px) scale(.985);box-shadow:inset 0 2px #c0fff6}60%{opacity:1;box-shadow:inset 0 2px #74ddcc}100%{transform:none}}
+@keyframes q-side{from{transform:translateX(var(--side-in,46px));opacity:.25}to{opacity:1;transform:none}}
+@keyframes q-latch{0%{translate:0 -3px}65%{translate:0 1px}to{translate:0 0}}
+@keyframes q-shine{0%,91%{background-position:135% 0}98%,100%{background-position:-40% 0}}
+@keyframes q-glint{0%,90%,100%{opacity:0}95%{opacity:1}}
+[dir=rtl]{--side-in:-46px}
+.q-prompt{width:min(390px,92vw);max-height:85dvh;margin:auto;text-align:center;color:var(--q-fg);z-index:99;overflow:auto}
+.q-prompt p{line-height:1.6;overflow-wrap:anywhere}
+.q-prompt form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.q-prompt::backdrop{background:#050e19bd}
+body :is(.gWindow,.social-panel,.chat-card,.player-card,.settings-window,.q-prompt,.account-dialog,.profile-page){animation:q-open .18s var(--q-ease)}
+body .side .social-panel,body .chat-drawer{animation:q-side .2s var(--q-ease)}
+body .chat-closing .chat-drawer{animation:q-side .14s reverse both}
+body :is(.social-body,.gList,.gWindow article,.settings-body,.chat-viewport,.profile-content,.mail-layout,.rank-rows,.arm-index){min-height:0;overscroll-behavior:contain;touch-action:pan-y}
+body .social-loading{border-inline-start:3px solid var(--q-main);padding:10px}
+#toast.visible{animation:q-latch .16s ease-out}
+body.account-home #app{background:radial-gradient(ellipse at 60% 20%,#233849,transparent 72%),var(--q-bg)}
+body.account-home #app>.lobby-bar{min-height:72px;padding-block:calc(env(safe-area-inset-top) + 6px) 6px}
+body.account-home .lobby-bar .account-badge{min-height:60px;padding:4px 10px;grid-template-columns:48px minmax(0,1fr) 12px}
+body.account-home .lobby-bar .lobby-portrait{width:48px;height:48px}
+body.account-home .lobby-bar .avatar-art{width:43px;height:43px}
+.lobby-bar .account-dropdown{width:min(246px,89vw);min-width:0;padding:9px;animation:q-open .14s var(--q-ease)}
+.lobby-bar .account-dropdown :is(button,a){display:flex;align-items:center;gap:10px;padding:6px 10px;text-align:start;min-height:45px;color:var(--q-fg);border:none;box-shadow:inset 0 -1px #294257;background:linear-gradient(90deg,#213c4e,#152635)}
+.lobby-bar .account-dropdown a{color:var(--q-gold)}
+.lobby-bar .account-dropdown a::before{content:"";width:26px;height:26px;background:url(/RuleWars/assets/quality/admin.png) center/contain;image-rendering:pixelated}
+.lobby-bar .account-dropdown button.danger{color:#ff8e91;background:linear-gradient(90deg,#372835,#192534)}
+body.account-home .hero.lobby-hero{border:2px solid #446a79;box-shadow:0 0 0 2px #09131d,0 4px #08131d}
+body .lobby-hero .hero-content button.primary{position:relative;background:transparent url(/RuleWars/assets/quality/start-plate.png) center/100% 100%;color:#09292e;box-shadow:none;min-width:0;width:min(245px,100%);min-height:56px;border:none;padding:9px 27px 13px;gap:10px;overflow:hidden;font-weight:900;font-size:18px;display:flex;align-items:center;justify-content:center;line-height:1.15}
+body .lobby-hero .primary .play-arrow{background:url(/RuleWars/assets/quality/start.png) center/contain;border:none;flex:none;width:27px;height:27px}
+body .lobby-hero .primary:after{content:"";position:absolute;inset:4px;pointer-events:none;background:linear-gradient(110deg,transparent 42%,#e3fffb80 49%,transparent 57%) 135% 0 / 300% 100%;animation:q-shine 8s linear infinite}
+.lobby-hangar .lobby-preview canvas#preview{display:block;position:absolute;inset:0;width:100%;height:100%;max-width:none;animation:q-latch .16s var(--q-ease)}
+.lobby-bar .lobby-tools button{flex-shrink:0}
+.lobby-grid .terminal-card .terminal-art em{pointer-events:none}
+.lobby-grid .terminal-vault .terminal-art:after,.terminal-rank .terminal-art:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 42%,#fff6a877 50%,transparent 60%) 135% 0/300% 100%;animation:q-shine 7s infinite}
+.terminal-rank .terminal-art:after{animation-delay:2.6s}
+@keyframes q-lock{0%,86%,100%{translate:0 0}90%{translate:0 -3px}94%{translate:0 1px}}
+.lobby-grid .terminal-inventory .terminal-art img{animation:q-lock 7s steps(4) 1s infinite}
+.lobby-grid .terminal-community .terminal-art img{animation:q-lock 7s steps(3) 4s infinite}
+body.account-home #app>footer{min-height:26px;padding:4px 16px;font-size:12px}
+body.account-home #app .footmiddle{display:none}
+@media(min-width:900px) and (min-height:620px){
+ body.account-home #app{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;overflow:hidden;align-items:stretch}
+ body.account-home #app>#screen{margin:auto;width:min(calc(100% - 36px),1240px);height:100%;min-height:0;display:grid;grid-template-rows:minmax(205px,1.32fr) minmax(209px,1fr);padding:10px 0;gap:10px;overflow:auto;overscroll-behavior:contain}
+ body.account-home #screen>#official-notice:not([hidden]){grid-row:1/-1;grid-column:1;position:absolute;z-index:6;max-width:96%;align-self:start}
+ body.account-home #screen>.hero{min-height:0;height:100%;margin:0}
+ body.account-home .hero .hero-content{padding:8px 32px;max-width:min(52%,600px)}
+ body.account-home .hero .hero-content h1{margin:4px 0 0}
+ body.account-home .hero .hero-content p{font-size:14px;margin:8px 0;line-height:1.32}
+ body.account-home .hero .hero-content .hero-en{margin-top:8px}
+ body.account-home .lobby-dashboard{margin:0;min-height:0;height:100%;align-items:stretch;grid-template-columns:minmax(0,2.45fr) minmax(278px,1fr);gap:12px}
+ .lobby-terminal{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:6px;min-height:0}
+ .lobby-terminal .section-label{margin:0;min-height:20px}
+ .lobby-grid.menu-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+ .lobby-grid .terminal-card{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;height:100%;gap:3px;padding:6px;text-align:center}
+ .lobby-grid .terminal-card .terminal-copy b{font-size:16px;line-height:1.14}
+ .lobby-grid .terminal-card .terminal-copy small{display:block;font-size:12px;line-height:1.2;margin:3px 0 0}
+ .lobby-terminal .terminal-art{width:clamp(45px,7.6vh,62px)}
+ .lobby-terminal .lobby-grid .terminal-card img{width:clamp(40px,7vh,55px);height:auto}
+ .lobby-terminal .lobby-chapter{margin:0;padding:10px 13px;min-height:0}
+ .lobby-hangar{display:grid;grid-template-rows:auto 1fr auto;gap:5px;padding:10px 14px;min-height:0}
+ .lobby-hangar .hangar-head{margin:0;min-height:44px}
+ .lobby-hangar .lobby-preview{height:auto;min-height:0;overflow:hidden}
+ .lobby-hangar .hangar-stats{margin:0;padding:0;gap:5px}
+ .lobby-hangar .hangar-stats div{padding:4px 3px}
+ .account-home #app .lobby-comms{width:min(calc(100% - 36px),1240px);margin:0 auto 6px;gap:10px}
+ .account-home #app .lobby-comms #chat-preview{max-width:none}
+ body.account-home #app>footer{height:29px}
+}
+@media(max-height:700px) and (min-width:900px){
+ body.account-home .hero .hero-content p{display:none}
+ .lobby-hangar .hangar-head span,.lobby-terminal .section-label{display:none}
+ .lobby-terminal{grid-template-rows:minmax(0,1fr) auto}
+}
+/* Shared social surfaces */
+body .social-layer,body .chat-backdrop{background:#04101ab0}
+body .social-layer .social-veil{background:transparent}
+body .side .social-panel{inset:auto;inset-inline-end:max(12px,env(safe-area-inset-right));width:min(510px,96vw);height:auto;max-height:calc(100dvh - 32px);min-height:0;align-self:center;overflow:hidden}
+body .social-layer[data-view=private] .social-panel{height:min(760px,92dvh)}
+body .social-layer[data-view=mail] .social-panel{width:min(795px,96vw)}
+body .social-panel header h2,body .chat-drawer header h2{font-size:21px;line-height:1.25}
+body .social-panel header small{display:none}
+body .social-panel header,body .chat-drawer header{background:linear-gradient(90deg,#26465b77,transparent);border-inline-start:3px solid var(--q-main);padding-inline-start:12px}
+body .social-tabs,body .chat-tabs{display:flex;gap:5px;overflow:auto;flex-wrap:wrap;min-height:0;overscroll-behavior:contain}
+body .social-panel .social-tabs button,body .chat-tabs button{display:flex;justify-content:center;align-items:center;gap:4px;flex:auto;font-size:14px;padding:6px 9px;min-height:44px;white-space:normal;overflow-wrap:anywhere}
+.social-tabs button img{width:24px;height:24px;image-rendering:pixelated}
+.social-body .social-row{background:linear-gradient(100deg,#213c4e,#152737);border-inline-start:3px solid #52778d;border-block-end:2px solid #0a1623;padding:8px 9px;margin:0 0 6px;gap:9px;overflow-wrap:anywhere}
+.social-body .social-actions{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.social-body .social-actions button{padding:6px 9px}
+.social-body .social-row-name{display:grid;gap:4px;font-size:15px}
+.social-body .social-row-name small{font-size:12px}
+.q-excerpt{overflow-wrap:anywhere;white-space:pre-wrap;color:var(--q-dim);font-size:13px}
+.q-excerpt .chat-emote{width:24px;height:24px}
+.social-body .social-face{background:#0c1926;padding:2px;border:2px solid var(--q-edge);box-shadow:0 2px #080f18}
+.social-body .social-face .social-avatar{display:block;width:42px;height:42px}
+body .social-panel .social-body{height:auto;padding:6px;overflow:auto;min-height:0}
+.social-body form[data-social-form=search]{display:flex;gap:7px;align-items:end}
+.social-body form[data-social-form=search] label{display:grid;gap:4px;flex:1;min-width:0}
+form[data-social-form=search] input{width:100%;min-height:44px}
+form[data-social-form=search] button:before{content:"";display:inline-block;vertical-align:middle;width:22px;height:22px;margin-inline-end:4px;background:url(/RuleWars/assets/quality/search.png) center/contain}
+.social-body .q-empty{min-height:146px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;padding:12px;color:#b4cadd;background:radial-gradient(ellipse at center,#28485d7a,transparent 65%),repeating-linear-gradient(#38516312 0 1px,transparent 1px 6px);border-block:1px solid #42627755}
+.q-empty img.q-icon{width:48px;height:48px}
+.social-body .mail-layout:has(.q-empty){display:block;height:auto;min-height:0}
+.mail-layout:has(.q-empty) .mail-body{display:none}
+.social-body .mail-row{border-bottom:1px solid #3a5c6e;max-width:100%;overflow-wrap:anywhere}
+body .social-layer[data-view=rank] .social-panel{height:auto;width:min(904px,96vw);max-height:min(90dvh,840px)}
+.social-layer[data-view=rank] .social-filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 8px}
+.social-filters label{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-inline-start:auto}
+body .social-panel .podiums{display:flex;align-items:flex-end;justify-content:center;margin:10px auto;gap:clamp(6px,1.5vw,24px)}
+body .social-panel .podiums .podium{--q-rank:#a5c8dd;--q-platform:url(/RuleWars/assets/quality/rank-2.png);--lift:72px;display:flex;flex-direction:column;align-items:center;justify-content:end;text-align:center;position:relative;flex:0 1 215px;padding:0 3px 10px;min-width:0;min-height:0;background:radial-gradient(ellipse at 50% 65%,color-mix(in srgb,var(--q-rank) 15%,transparent),transparent 75%);box-shadow:none;border:0;border-bottom:2px solid var(--q-rank);overflow-wrap:anywhere;color:var(--q-rank);gap:4px}
+body .podiums .podium::after{display:none}
+body .social-panel .podiums .podium.gold{--q-rank:#ffda83;--q-platform:url(/RuleWars/assets/quality/rank-1.png);--lift:96px}
+body .social-panel .podiums .podium.bronze{--q-rank:#eb9f77;--q-platform:url(/RuleWars/assets/quality/rank-3.png);--lift:56px}
+.q-platform{display:flex;position:relative;align-items:start;justify-content:center;width:min(100%,180px);height:calc(var(--lift) + 47px);background:var(--q-platform) center bottom/100% var(--lift) no-repeat;image-rendering:pixelated}
+.q-platform b{position:absolute;bottom:calc(var(--lift)*.28);font:900 19px/1 monospace;color:#fff;text-shadow:0 2px 0 #111}
+.social-body .podium .social-face{border-color:var(--q-rank);position:relative;padding:3px}
+.social-body .podium .social-face img{width:52px;height:52px}
+.social-body .podium small{color:#d0e0ed;line-height:1.45}
+.social-body .podium strong{font-size:16px;max-width:100%}
+.social-panel .rank-rows .social-row,.q-columns,.social-panel .my-rank{display:grid;grid-template-columns:minmax(55px,auto) 48px minmax(0,1fr) minmax(0,37%);gap:9px;align-items:center;padding:6px 11px}
+.q-columns{font-size:13px;color:var(--q-dim)}
+.q-columns>:nth-child(2){grid-column:2/4}
+.q-columns>:last-child,.social-panel .my-rank strong,.rank-rows .social-row strong:last-child{text-align:end;margin:0;overflow-wrap:anywhere}
+.social-panel .my-rank{position:sticky;bottom:-6px;z-index:2;color:#b5f9e4;background:linear-gradient(110deg,#1a4948,#163340);border:1px solid #4d978a;box-shadow:0 -4px #081827;min-height:52px;overflow-wrap:anywhere}
+.my-rank img.social-avatar{width:38px;height:38px}
+.my-rank>b{max-width:125px}
+@keyframes q-rise{from{opacity:0;transform:translateY(13px)}70%{opacity:1;transform:translateY(-1px)}to{transform:none}}
+.social-layer.q-intro .podium{animation:q-rise .35s calc(.15s + .035s * var(--position)) var(--q-ease) backwards}
+.social-layer.q-intro .gold .q-platform::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 40%,#fff7bf66,transparent 60%) 135% 0 /300% 100%;animation:q-shine .63s linear both;pointer-events:none}
+body #world-chat .chat-drawer{width:min(544px,100vw);max-height:var(--play-height,100dvh);padding:14px;overflow:hidden}
+body #world-chat .chat-feed{display:grid;gap:7px}
+body .chat-feed .chat-message{gap:6px;margin:0;padding:0;justify-content:flex-start;align-items:start;animation-duration:.1s}
+body .chat-feed .chat-message-body{width:fit-content;max-width:min(75%,calc(100% - 98px));flex:0 1 auto}
+body .chat-message .chat-more{padding:1px 4px;min-width:34px;min-height:44px;align-self:end;border:none;box-shadow:none;background:transparent;color:var(--q-alt);margin:0}
+body .chat-message .chat-bubble{max-width:100%;padding:7px 11px;box-shadow:inset 0 2px #729abb2b,0 2px #07111b;background:linear-gradient(145deg,#29465b,#1d3347);border-color:#41627a;line-height:1.45;white-space:pre-wrap}
+body .chat-message.self .chat-bubble{background:linear-gradient(135deg,#206157,#164741);color:#d1fff5;border-color:#53a193}
+body .chat-message.announcement .chat-bubble{background:#392f24;color:#f7d688;border-color:#946d3c}
+.chat-preview-lines .chat-emote{width:20px;height:20px;vertical-align:middle}
+.chat-emotes-grid button:active img,.dm-emotes button:active img{animation:q-latch .12s ease-out}
+.dm-emotes .chat-emote,.chat-emotes-grid button img{width:36px;height:36px}
+.chat-drawer .chat-composer textarea{resize:none;min-height:44px;max-height:110px;box-sizing:border-box}
+#world-chat .chat-compose-bar button{min-height:44px}
+body .profile-page{max-height:85dvh;overflow-y:auto}
+.profile-page .profile-grid .profile-results,.profile-content:not(.gShowStats)>[data-trial-profile]{display:none}
+.profile-page.gShowStats .profile-grid .profile-results{display:block}
+body .gMetrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:9px auto;background:#0d1d2b;padding:8px}
+body .gMetrics span{display:grid;grid-template-columns:auto 1fr;align-items:center;text-align:start;gap:2px 9px;min-width:0;padding:7px;background:linear-gradient(125deg,#234055,#182c3e);overflow-wrap:anywhere}
+body .gMetrics img{grid-row:span 2;width:32px;height:32px}
+body .gMetrics span b{display:block;font-size:18px;color:#8befd1}
+body .q-copy{width:44px;height:44px;padding:3px;vertical-align:middle;background:transparent;box-shadow:none;border:0}
+body .glory .gWindow{height:min(92dvh,714px);padding:10px 14px 14px}
+.gWindow .gFilter{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0 0 7px}
+.gFilter label{display:flex;align-items:center;flex-wrap:wrap;gap:6px;color:#adcedf;font-size:13px}
+.gFilter label select{flex:1 1 100px;max-width:100%}
+.glory .gList>button{min-height:61px;padding:5px 8px;margin-bottom:5px;overflow-wrap:anywhere}
+.glory .gList .gSprite{width:44px;height:44px}
+.glory .gList small{color:var(--q-common)}
+.glory .gList small.uncommon{color:var(--q-uncommon)}
+.glory .gList small.rare{color:var(--q-rare)}
+body .glory .gMedal{position:relative;margin-inline:auto;display:grid;place-items:center;width:min(300px,100%);aspect-ratio:300/170;background:transparent url(/RuleWars/assets/quality/pedestal.png) center bottom/100% 100% no-repeat;box-shadow:none;image-rendering:pixelated;padding:0 0 9%;box-sizing:border-box}
+body .glory .gMedal .gSprite{width:min(118px,38%);height:auto;aspect-ratio:1}
+.glory article h2{margin:10px 0;font-size:21px}
+.glory article p{margin:9px 0;overflow-wrap:anywhere}
+.glory article progress{width:90%;margin:auto}
+body .gWindow .gPair>article{border:2px solid transparent;border-image:var(--q-panel) 16/16px;background:linear-gradient(#20344c,#10212f);padding:12px}
+@media(max-width:750px){
+ body .gMetrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .social-layer .social-panel,.social-layer.side .social-panel{width:calc(100vw - 12px);max-width:100%;min-width:0;inset-inline-end:6px;padding:10px;max-height:calc(100dvh - 24px)}
+ .social-panel .my-rank,.social-panel .rank-rows .social-row{grid-template-columns:auto 36px minmax(0,1fr) minmax(0,36%);padding:5px;gap:4px;font-size:12px}
+ .social-body .social-face img.social-avatar{width:32px;height:32px}
+ .my-rank>b{max-width:68px}
+ .social-body .podium strong{font-size:13px}
+ .social-body .podium small{font-size:11px}
+ body .gWindow .gFilter{gap:6px}
+ body .glory .gWindow{padding:6px}
+}
+/* Size the side sheets by their contents even with the older viewport rules. */
+body .social-layer.side .social-panel{inset:auto;inset-inline-end:max(12px,env(safe-area-inset-right));width:min(510px,96vw);min-width:0;height:fit-content;max-height:calc(var(--social-height,100dvh) - 32px);align-self:center}
+body .social-layer.side[data-view=private] .social-panel{height:min(760px,92dvh)}
+body .social-layer.side[data-view=mail] .social-panel{width:min(795px,96vw)}
+body .social-layer.side .social-body:has(.q-empty:only-child){min-height:0;height:auto}
+body .social-layer.side .social-panel{animation:q-side .2s var(--q-ease)}
+body .social-layer.side:dir(rtl) .social-panel{inset-inline-end:12px}
+@media(max-width:540px){body .social-layer.side .social-panel{inset-inline-end:6px;max-width:calc(100vw - 12px);padding:10px}}
+@media(min-width:900px) and (max-height:790px){
+ body.account-home .lobby-hangar .hangar-head span{display:none}
+ body.account-home .lobby-hangar .hangar-stats small{min-height:0}
+ body.account-home .lobby-hangar .hangar-stats>div{padding:3px}
+ body.account-home .lobby-hangar .hangar-head{min-height:36px;margin-bottom:0}
+ body.account-home .lobby-hangar .hangar-stats{margin-top:0}
+}
+body :is(.sector,.gallery-detail,.collection-filters,.reveal-box,.lab-results,.exchange-panel,.vault-platform,.prep-content,.ops-modal,.ops-panel,.modal,.trial-window){
+ border:2px solid transparent;border-image:var(--q-panel) 16 / 14px;box-shadow:inset 0 4px #526e802e,inset 0 -5px #06142177,0 3px #06131e
+}
+body :is(.sector,.gallery-detail,.exchange-panel,.collection-filters,.lab-tools,.prep-nav,.settings-layout,.ops-panel) h2{border-inline-start:3px solid var(--sector-light,var(--q-main));padding-inline-start:8px;line-height:1.25}
+body .levels{gap:9px;background-image:repeating-linear-gradient(180deg,transparent 0 47%,#60809733 47% 49%,#060d1870 49% 51%,transparent 51% 100%);background-size:100% 50%}
+body .sector button.level{min-height:86px;box-shadow:inset 0 3px #9fcde32b,inset 0 -4px #060f1b55,0 2px #05111a;overflow-wrap:anywhere}
+body .sector .level.done{border-color:#558d87;background-image:linear-gradient(150deg,#42df9721,transparent 60%)}
+body .sector .level.current{border-image:url(/RuleWars/assets/quality/mint.png) 16 / 11px}
+body .sector .level.boss{border-image:url(/RuleWars/assets/quality/gold.png) 16 / 11px}
+body .sector .level.boss-9{background:radial-gradient(ellipse at 100% 15%,#78579a,transparent 60%),repeating-linear-gradient(135deg,#332946 0 5px,#302740 5px 10px)}
+body .sector .level.locked{opacity:.78}
+body .stock-cards .supply-card{background-image:linear-gradient(120deg,#49728936,transparent 45%);box-shadow:inset 0 2px #819eb544,inset 0 -4px #06131d66;overflow-wrap:anywhere;height:auto}
+body .stock-cards .supply-card.selected{border-image:url(/RuleWars/assets/quality/mint.png) 16 / 10px}
+body .supply-card .buy-field{min-height:44px;white-space:normal;line-height:1.3}
+body .supply-card .buy-field:disabled{color:#e89b99;background:#2d2330;opacity:1}
+body .supply-card .buy-field small{display:block;color:inherit}
+body .field-grid{box-shadow:inset 0 0 0 2px #080f19,0 0 0 2px #486e83}
+body .assembly-grid button:active,.scratch-editor .scratch:active{outline:2px solid #97efd6;outline-offset:-2px}
+body .scratch-editor .scratch{box-shadow:inset 0 3px #ffffff4a,inset 0 -4px #06142955,0 2px #061523}
+body .scratch-editor .socket{background:#102432b0;box-shadow:inset 0 2px #06152499,0 1px #ffffff59;color:#effaff}
+body .scratch-board{background-color:#102433;background-image:radial-gradient(#324c60 1px,transparent 1px);background-size:12px 12px}
+body .gallery-detail .statlist,body .q-result+.statlist{gap:8px}
+body .gallery-detail .statlist>span,body .q-result+.statlist>span{background:#142739;border-inline-start:3px solid var(--q-alt);padding:8px}
+body .skin-card .finish-thumb{background-image:radial-gradient(#47657675,transparent 72%),repeating-linear-gradient(0deg,#1c334636 0 1px,transparent 1px 4px)}
+body .skin-card:hover .finish-thumb img,body .skin-card:focus-visible .finish-thumb img{transform:translateY(-2px)}
+body .gallery-detail canvas{animation:q-latch .12s var(--q-ease)}
+body .reveal-box{--q-panel:url(/RuleWars/assets/quality/gold.png);background:radial-gradient(ellipse at center,#273d58,#0b1729 76%)}
+body .reveal-info:not([hidden]){animation:q-open .16s var(--q-ease)}
+.q-result{height:76px;display:grid;place-items:center;background:linear-gradient(90deg,transparent,#69d4a12d,transparent);border-block:2px solid #69d4a14d}
+.q-result.loss{background:linear-gradient(90deg,transparent,#da626d2e,transparent);border-color:#da626d5d}
+.q-result img{width:64px;image-rendering:pixelated;animation:q-rise .4s var(--q-ease)}
+body.admin-page{--q-panel:url(/RuleWars/assets/quality/gold.png);--q-main:#f2c66d;--q-bg:#100f14;--q-tab:url(/RuleWars/assets/quality/gold.png);background:#0e1219}
+.admin-page .ops-top{background:linear-gradient(90deg,#362d20,#191e27 58%);border-bottom:2px solid #947344}
+.admin-page .ops-panel,.admin-page .ops-modal{background:linear-gradient(130deg,#44372245,transparent 40%),#171e29;padding:13px}
+.admin-page .ops-panel h2,.admin-page .ops-nav-group h2{color:#f5d991}
+.admin-page .ops-nav-link[aria-current]{background:linear-gradient(90deg,#60472a,#342d2385);color:#ffdf9c}
+.admin-page .ops-panel button:not(.ops-danger),.admin-page .ops-modal button:not(.ops-danger){border-color:#907245;background-color:#302a20;color:#ffe4ad;min-height:40px;padding:6px 11px}
+.admin-page .ops-panel button.ops-primary,.admin-page .ops-modal button.ops-primary{background:linear-gradient(#ffe6a6,#d8a651);color:#21190d}
+.admin-page :is(.ops-panel,.ops-modal) :is(input,select,textarea){border-color:#766346;background-color:#10151c}
+.admin-page :is(.ops-panel,.ops-modal) summary{padding:9px;border-inline-start:3px solid #9c804b;background:#b4995220}
+.admin-page .ops-panel{animation:q-latch .14s var(--q-ease)}
+@media(pointer:coarse){body.admin-page .ops-panel button,body.admin-page .ops-modal button{min-height:44px}}
+@media(prefers-reduced-motion:reduce){body :is(.social-layer,.gallery-detail,.q-result,.ops-panel,.lobby-hero,.chat-drawer,.gWindow,.settings-window,.profile-page,.q-prompt,.lobby-dashboard),body :is(.social-layer,.gallery-detail,.q-result,.lobby-hero,.gWindow,.lobby-dashboard) *{animation:none!important;transition:none!important}}
+body .reveal-box{max-height:calc(96dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto;overscroll-behavior:contain}
+body .reveal-box #reveal-canvas{max-height:min(46dvh,350px)}
+body .reveal-info{padding:6px 8px}
+body .reveal-info h2{font-size:clamp(17px,3vh,24px);overflow-wrap:anywhere}
+body .reveal-info .lab-tools{display:flex;justify-content:center;flex-wrap:wrap;gap:7px}
+body .reveal-info .fragment-line{margin:5px 0}
+@media(max-height:600px) and (min-width:650px){
+ body .reveal-box:has(.reveal-info:not([hidden])){width:min(840px,96vw);max-width:none;display:grid;grid-template-columns:42% 1fr;align-items:center}
+ body .reveal-box .vault-kicker{grid-column:1/-1}
+ body .reveal-box #reveal-canvas{max-height:67dvh}
+}
+/* Let localized labels set the height of both cards in a row. */
+body .lobby-grid .terminal-card .terminal-copy{max-width:100%;min-width:0;gap:2px;padding:0}
+body .lobby-hangar .hangar-head .history-link{flex-shrink:0;min-width:44px}
+body .lobby-hangar .hangar-head h2{overflow-wrap:anywhere;line-height:1.2}
+@media(max-width:899px),(max-height:619px){
+ body .lobby-terminal .lobby-grid.menu-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto}
+ body .lobby-terminal .lobby-grid .terminal-card{height:auto;display:grid;grid-template-columns:auto minmax(0,1fr);min-height:106px;max-height:none;padding-block:14px;align-content:center;gap:6px}
+ body .lobby-terminal .lobby-grid .terminal-card .terminal-copy{align-self:center;line-height:1.25;height:auto}
+}
+@media(max-width:540px){
+ body .lobby-terminal .lobby-grid .terminal-card{grid-template-columns:1fr;justify-items:center;text-align:center;padding:9px 8px}
+ body .lobby-hero .hero-content p{background:#081726ba;padding:4px;line-height:1.32}
+ body .lobby-terminal .lobby-grid .terminal-card .terminal-copy b{font-size:15px}
+ body .lobby-terminal .lobby-grid .terminal-card .terminal-copy small{font-size:12px}
+}
+@media(min-width:900px) and (min-height:620px) and (max-height:749px){
+ body .lobby-terminal .lobby-grid .terminal-card .terminal-copy small{display:none}
+ body .lobby-terminal .lobby-grid .terminal-card .terminal-copy b{font-size:15px}
+ body .lobby-terminal .lobby-grid .terminal-card{gap:6px}
+ body .lobby-hangar .hangar-head h2{font-size:16px}
+ body .lobby-hangar .hangar-stats b{font-size:17px}
+ body.account-home .lobby-hangar .lobby-preview{min-height:52px}
+ body .lobby-hero .hero-content{gap:4px}
+}
+@media(min-width:1150px) and (min-height:710px) and (max-height:749px){
+ body .lobby-terminal .lobby-grid .terminal-card .terminal-copy small{display:block;line-height:1.15}
+ body .lobby-terminal .lobby-grid .terminal-card{gap:3px}
+}
+.admin-page .ops-nav-link span,.admin-page .ops-tabs a{min-width:0;overflow-wrap:anywhere;white-space:normal;hyphens:auto;line-height:1.25}
+.admin-page .ops-tabs{flex-wrap:wrap;gap:4px}
+.admin-page .ops-panel :is(button,h2){overflow-wrap:anywhere;white-space:normal;max-width:100%}
+body #screen:has(>.profile-page){min-height:0;padding-block:10px}
+body .profile-page{width:min(980px,100%);max-height:min(85dvh,calc(var(--profile-screen-height,100dvh) - 132px));padding:12px;overscroll-behavior:contain}
+body .profile-page .profile-grid{align-items:stretch;gap:9px;grid-template-columns:repeat(2,minmax(0,1fr))}
+body .profile-grid>section{padding:10px 13px;overflow-wrap:anywhere;min-width:0}
+body .profile-page h2{font-size:17px}
+body .profile-page .profile-results .progress-pair{display:block}
+body .profile-grid .profile-identity{background:linear-gradient(110deg,#244359,#172938 80%);box-shadow:inset 3px 0 #559993}
+body .profile-grid details summary{min-height:42px;line-height:1.4;padding-block:9px}
+body .profile-page .profile-collection details{margin:2px 0}
+body .profile-page .profile-stats{gap:8px}
+body .profile-grid .account-management .management-row{padding-block:5px}
+body .profile-page .profile-stat,body .profile-grid .profile-stats>div{box-shadow:inset 0 2px #83b1d126,inset 0 -3px #122130}
+body .profile-grid .profile-stats>div{grid-template-columns:24px 1fr}
+@media(max-width:760px){body .profile-page .profile-grid{grid-template-columns:1fr}}
+@media(max-height:480px){body .profile-page{max-height:80dvh}}
+body #screen:has(.trial-mode-grid){min-height:0;padding-block:16px}
+body .gToast{overflow:hidden;max-height:80dvh;overflow-wrap:anywhere;line-height:1.35}
+body .gToast:after{content:"";position:absolute;bottom:0;left:0;width:100%;height:3px;background:currentColor;animation:q-dwell 1.8s linear both;transform-origin:left}
+body .gToast.uncommon:after{animation-duration:2.5s}
+body .gToast.rare:after{animation-duration:2.8s}
+body .gToast.grand:before{content:"";position:absolute;pointer-events:none;inset:2px;border:2px solid #f2c66d;clip-path:polygon(0 0,100% 0,100% 24%,0 24%,0 76%,100% 76%,100% 100%,0 100%);animation:q-join .55s var(--q-ease) .1s backwards}
+@keyframes q-join{from{inset-block:45%;opacity:0}to{inset-block:2px;opacity:1}}
+@keyframes q-dwell{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@media(prefers-reduced-motion:reduce){body .gToast:after,body .gToast.grand:before{animation:none}}
+
+/* Keep the existing header height, including fullscreen safe-area padding. */
+.lobby-bar .lobby-account:has(>.gToast){position:relative}
+.lobby-account:has(>.gToast)>:is(.brand,#account-slot){visibility:hidden}
+.lobby-account>.gToast{
+ position:absolute;inset:50% auto auto 0;translate:0 -50%;width:100%;max-width:100%;
+ display:flex;gap:6px;align-items:center;min-height:44px;max-height:48px;box-shadow:inset 0 2px #52778d;
+ padding:2px 6px;border-width:2px;font-size:11px;line-height:1.15;text-align:start;
+}
+.lobby-account>.gToast .gSprite{width:32px;height:32px}
+.lobby-account>.gToast .gRewards{display:none}
+.lobby-account>.gToast>span:last-child{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.lobby-account>.gToast strong{font-size:13px;overflow:hidden;text-overflow:ellipsis}
+/* A combat screen must fit below the *actual* toolbar, even when Safari
+   reserves additional space for its fullscreen controls. Only scale the
+   display box. Neither canvas resolution nor simulation coordinates change. */
+@supports (height: 1cqh) {
+ body>#app:has(#screen>.battle-wrap) {
+  overflow:clip;display:flex;flex-direction:column;
+ }
+ #app:has(#screen>.battle-wrap)>.lobby-bar {flex:none;position:relative}
+ #app:has(#screen>.battle-wrap)>footer {display:none}
+ body #app>#screen:has(>.battle-wrap) {
+  container-type:size;display:grid;place-items:center;
+  flex:1 1 auto;min-height:0;width:100%;margin:0 auto;
+  padding:4px max(6px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));
+ }
+ #screen>.battle-wrap {
+  width:min(960px,100cqw,max(min(100cqw,480px),(100cqh - 110px)*16/9));
+  height:min(100cqh,calc(100cqw * 9/16 + 120px),660px);
+  min-height:0;display:flex;flex-direction:column;justify-content:center;
+ }
+ #screen>.battle-wrap>:is(.battle-hud,.battle-bottom) {flex:none}
+ #screen>.battle-wrap>.arena-shell {
+  flex:1 1 auto;align-self:center;aspect-ratio:16/9;min-height:0;
+  max-height:min(540px,56.25cqw);max-width:100%;width:auto;
+ }
+ #screen>.battle-wrap>.arena-shell>canvas {position:absolute;inset:0;width:100%;height:100%}
+ #screen>.battle-wrap .battle-hud button {min-width:44px;min-height:44px}
+ @media (max-height:580px) {
+  #app:has(#screen>.battle-wrap)>.lobby-bar {min-height:50px;padding-bottom:3px}
+  html:not(.rw-fullscreen) body:not(.rw-fullscreen) #app:has(#screen>.battle-wrap)>.lobby-bar {padding-top:max(3px,env(safe-area-inset-top))}
+  #screen>.battle-wrap .battle-hud {padding:2px 6px;gap:6px}
+  #screen>.battle-wrap .battle-bottom {padding:2px 6px;font-size:11px;gap:4px}
+  #screen>.battle-wrap .battle-bottom img {height:16px;width:16px}
+  #screen>.battle-wrap {width:min(100cqw,max(min(100cqw,480px),(100cqh - 72px)*16/9))}
+ }
+}
+/* Short landscape screens put system tools beside the playfield. */
+@supports (height:1cqh) {
+ @media (max-height:530px) and (min-width:610px) and (orientation:landscape) {
+  body>#app:has(#screen>.battle-wrap){flex-direction:row;align-items:stretch}
+  body>#app:has(#screen>.battle-wrap)>.lobby-bar {
+   width:auto;min-width:58px;max-width:130px;flex-direction:column;align-items:center;justify-content:center;
+   flex-wrap:nowrap;min-height:0;gap:6px;
+   padding:max(6px,env(safe-area-inset-top)) 6px max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));
+   border:none;border-inline-end:2px solid #52778d;box-shadow:inset -2px 0 #0c1520
+  }
+  [dir=rtl] body>#app:has(#screen>.battle-wrap)>.lobby-bar{padding-inline-start:max(6px,env(safe-area-inset-right));padding-inline-end:6px}
+  .rw-fullscreen #app:has(#screen>.battle-wrap)>.lobby-bar{padding-top:max(64px,env(safe-area-inset-top))!important}
+  #app:has(#screen>.battle-wrap)>.lobby-bar :is(.lobby-tools,.lobby-account){
+   display:flex;flex:none;flex-direction:column;flex-wrap:nowrap;gap:5px;margin:0;width:44px;
+  }
+  #app:has(#screen>.battle-wrap)>.lobby-bar :is(.brand,.lobby-tool,#cloud-state){width:44px;height:44px;min-width:44px;min-height:44px;padding:0;justify-content:center}
+  #app:has(#screen>.battle-wrap)>.lobby-bar .brand img{width:32px;height:32px}
+  #app:has(#screen>.battle-wrap)>.lobby-bar :is(.brand span,.gToast>span:last-child){display:none}
+  #app:has(#screen>.battle-wrap)>.lobby-bar .gToast{padding:2px;justify-content:center}
+  body #app>#screen:has(>.battle-wrap){padding-inline-start:5px}
+  #screen>.battle-wrap{width:min(100cqw,max(min(100cqw,500px),(100cqh - 72px)*16/9))}
+  @media(max-height:322px){#app:has(#screen>.battle-wrap)>.lobby-bar :is(.lobby-tools,.lobby-account){gap:1px}}
+ }
+}

@@ -1,0 +1,110 @@
+.competition-page{--league-brass:#ce9f55;--league-sea:#6de9d2;--league-steel:#34596d;position:relative;max-width:1100px;margin:auto;padding:14px 19px 24px;min-width:0}
+.competition-header{display:flex;align-items:center;gap:12px;margin-block-end:12px;min-height:53px;border-bottom:2px solid #2c5260;padding-block-end:8px}
+.competition-header h1{margin:0;flex:1;font-size:clamp(20px,3vw,30px);letter-spacing:.025em}
+.competition-sigil{width:31px;height:31px;image-rendering:pixelated;background:url('/RuleWars/assets/competition/system-core.png') center/contain}
+.competition-page button,.competition-dialog button,.competition-page select,.competition-lab button{min-height:48px}
+.competition-page button:active{transform:translateY(2px)}
+.competition-page button:focus-visible,.competition-dialog button:focus-visible{outline:2px solid #9cffed;outline-offset:2px}
+.competition-hall{position:relative;min-height:240px;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(124px,1fr) minmax(0,2fr);padding:22px 20px 15px;border:2px solid #365b6e;box-shadow:0 4px 0 #0a101a,0 -2px 0 #152637}
+.competition-hall>div{position:absolute;inset:0;pointer-events:none;z-index:-1}
+.competition-hall .competition-sky{background:repeating-linear-gradient(0deg,#17253952 0 1px,transparent 1px 6px),linear-gradient(#071424,#15283c)}
+.competition-hall .competition-planet{background:url('/RuleWars/assets/competition/orbital.png') right top/auto 95% no-repeat;image-rendering:pixelated;opacity:.88;animation:arena-drift 24s alternate infinite ease-in-out}
+.competition-hall .competition-city{inset:60% 0 15%;background:repeating-linear-gradient(90deg,#132a3c 0 9px,#1e4054 9px 13px,transparent 13px 20px);opacity:.7}
+.competition-hall .competition-deck{inset:72% 0 0;background:repeating-linear-gradient(167deg,#23384d 0 2px,#101e2d 2px 20px);border-block-start:3px solid #294f62}
+.competition-hall .competition-crowd{inset:66% 0 29%;background:repeating-linear-gradient(90deg,#7ebdb8 0 3px,transparent 3px 12px);mask-image:repeating-linear-gradient(0deg,#000 0 2px,transparent 2px 5px);opacity:.43;animation:arena-crowd 5s alternate infinite steps(5,end)}
+.competition-hall .competition-pipes{inset:89% 4% 8%;border:1px solid #356775;background:repeating-linear-gradient(90deg,#304a66 0 16px,#428b8d 16px 31px);animation:arena-lines 8s infinite linear}
+.competition-hall .competition-platform{inset:auto 7% 3% 42%;height:58px;clip-path:polygon(7% 0,93% 0,100% 26%,100% 80%,94% 100%,6% 100%,0 80%,0 26%);background:linear-gradient(#3a6e7d 0 6px,#263d55 6px 25px,#4ccdb180 25px 28px,#182635 28px);box-shadow:0 0 0 2px #477780}
+@keyframes arena-drift{to{transform:translateX(-18px)}}
+@keyframes arena-crowd{to{opacity:.77}}
+@keyframes arena-lines{to{background-position:124px center}}
+.competition-rank{padding:13px 15px;background:#0d1b2be6;box-shadow:inset 2px 0 #6f968e;border:1px solid #375c6d;width:min(240px,100%);align-self:start}
+.competition-crest{width:66px;height:66px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 3px #101823)}
+.competition-rank h2,.competition-rank p{margin:5px 0}
+.competition-stars{color:#ffe1a0;font-variant-numeric:tabular-nums;font-weight:700}
+.competition-rank dl{display:grid;gap:7px;margin-block-end:0}
+.competition-rank dl>div{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.competition-rank dd{margin:0;text-align:end}
+.competition-podium{display:grid;justify-items:center;align-self:end;gap:3px;min-width:0}
+.competition-podium canvas{width:min(100%,320px);image-rendering:pixelated;animation:arena-hover 3s ease-in-out infinite}
+@keyframes arena-hover{50%{transform:translateY(-4px)}}
+.competition-controls{display:grid;justify-items:center;gap:10px;margin-top:15px;text-align:center}
+.competition-tabs,.competition-links{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap}
+.competition-tabs button,.competition-links button{padding-inline:15px}
+.competition-tabs .selected,.competition-links .selected{border-color:#80dbd1;box-shadow:inset 0 -3px #6bcdc2;background:#183845;color:#c0fff1}
+.competition-mode-note{max-width:67ch;margin:0;color:#b6c8d3;font-size:.91rem}
+.competition-controls .competition-start{min-width:min(100%,330px);min-height:67px;clip-path:polygon(0 17%,5% 17%,5% 0,95% 0,95% 17%,100% 17%,100% 83%,95% 83%,95% 100%,5% 100%,5% 83%,0 83%);border:0;background:linear-gradient(#a0ffeb 0 3px,#3d9b9b 3px 8px,#215161 8px,#1c424d 82%,#17313e 82%);font-size:1.16rem;color:#effffb;font-weight:800;text-shadow:0 2px #0b3434;box-shadow:inset 0 0 0 6px #70dcd371}
+.competition-controls .competition-start.ranked{background:linear-gradient(#ffee9f 0 3px,#b58147 3px 8px,#784c29 8px,#503627 82%,#322835 82%);box-shadow:inset 0 0 0 6px #e7b76b6e}
+.competition-controls .competition-start:disabled{filter:saturate(.25);opacity:.66}
+.competition-page footer{margin-top:16px}
+.trial-competition{background:linear-gradient(#0c1b2ad1,#192a39c9),url('/RuleWars/assets/competition/stellar.png') center/cover;image-rendering:pixelated}
+.competition-lab{margin-block-start:12px;display:flex;justify-content:flex-end}
+.competition-search{min-height:330px;display:grid;justify-items:center;align-content:center;gap:9px;background:radial-gradient(ellipse at center,#12394b,#10182c 74%);border-block:2px solid #285362}
+.competition-search h2{margin:8px 0 0}
+.competition-search button{padding-inline:38px}
+.competition-search output,.competition-intro output,.competition-hud output{font-variant-numeric:tabular-nums;font-size:1.65rem;color:#a5ecd6;font-weight:800}
+.competition-radar{position:relative;width:130px;height:130px;overflow:hidden;border:2px solid #76ceb6;clip-path:polygon(14% 0,86% 0,100% 14%,100% 86%,86% 100%,14% 100%,0 86%,0 14%);background:repeating-radial-gradient(circle at center,#38625899 0 1px,transparent 1px 20px),#0b222f}
+.competition-radar i{position:absolute;inset:0;background:conic-gradient(transparent 0 285deg,#83ffd57a 356deg,#a9ffe0 360deg);animation:arena-scan 2.8s linear infinite}
+.competition-radar b{position:absolute;inset:49%;background:#bdffde;box-shadow:18px -29px #89cfb7,-30px 13px #4e9d92}
+@keyframes arena-scan{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.competition-intro{min-height:136px;display:flex;align-items:end;justify-content:space-between;padding:17px;background:linear-gradient(transparent,#0a1a30d9),var(--arena) center/cover;border:2px solid #486b7c;image-rendering:pixelated}
+.competition-intro h2{margin:0}
+.competition-prep{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-block-start:14px}
+.competition-prep>div,.competition-slots article,.competition-summary{padding:12px;background:#172a3b;border:1px solid #365466;box-shadow:inset 0 2px #2e5265}
+.competition-prep canvas,.competition-slots canvas,.competition-versus canvas{width:100%;object-fit:contain;image-rendering:pixelated}
+.competition-prep button{margin:3px 5px 2px 0}
+.competition-prep label{display:block}
+.competition-hud{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:5px 11px;align-items:center;margin-block-end:9px}
+.competition-player{display:flex;align-items:center;gap:8px;min-width:0;overflow-wrap:anywhere}
+.competition-player img{width:36px;height:36px;object-fit:cover;image-rendering:pixelated;border:1px solid #669ca9}
+.competition-player small{display:block;color:#ffe09c}
+.competition-hud .competition-player:nth-child(3){justify-content:flex-end}
+.competition-hud progress{width:100%;height:12px;accent-color:#56d5e2}
+.competition-hud progress[data-core="1"]{accent-color:#eb757a}
+.competition-hud progress[data-shield="true"]{outline:1px solid #b3faff}
+.competition-hud [data-c-danger=warn],.competition-hud output[data-danger=warn]{color:#ffc36b}
+.competition-hud output[data-danger=critical]{color:#ff7777}
+.competition-field{position:relative;width:min(100%,calc((100dvh - 182px)*16/9));min-width:0;margin:auto;aspect-ratio:16/9;background:#0c1729;border:2px solid #3d6576;overflow:hidden}
+#competition-arena{display:block;width:100%;height:100%;image-rendering:pixelated}
+.competition-versus{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;background:linear-gradient(90deg,#143951 0 45%,#132736 47% 53%,#512c40 55% 100%);padding:7% 5%;gap:10px;animation:arena-reveal .5s both}
+.competition-versus[hidden]{display:none}
+.competition-versus b{font-size:clamp(23px,7vw,72px);color:#fff1b9;text-shadow:3px 3px #172234;animation:arena-land .38s .18s both}
+@keyframes arena-land{from{transform:scale(.58);opacity:0}to{transform:none;opacity:1}}
+@keyframes arena-reveal{from{opacity:.25}to{opacity:1}}
+.competition-countdown{position:absolute;inset:18% 0 auto;text-align:center;pointer-events:none;color:#ffeb9b;font-size:clamp(24px,12vw,120px);font-weight:900;text-shadow:3px 4px #1b2338}
+.competition-stick{position:absolute;left:4%;bottom:6%;width:clamp(55px,19%,108px);aspect-ratio:1;border:2px dashed #83cee29e;border-radius:50%;background:#11253674;touch-action:none}
+.competition-stick i{position:absolute;inset:32%;background:#62ddc7a6;clip-path:polygon(20% 0,80% 0,100% 20%,100% 80%,80% 100%,20% 100%,0 80%,0 20%);transform:translate(var(--x,0px),var(--y,0px))}
+.competition-match-actions{text-align:end;padding-top:5px}
+.competition-page[data-connection-lost]::after{content:attr(data-connection-lost);position:absolute;inset:72px 10px auto;z-index:3;background:#18283bee;padding:10px;border:2px solid #af8d54;text-align:center;pointer-events:none}
+.competition-finish{padding:15px;margin:auto;max-width:780px;border:2px solid #3e6175;background:linear-gradient(135deg,#1d2f43,#10182b);text-align:center;animation:arena-reveal .4s}
+.competition-finish[data-outcome=win]{border-color:#9d8351;background:linear-gradient(135deg,#403628,#182634 70%)}
+.competition-finish h2{font-size:2.05rem;margin:3px 0}
+.competition-finish .competition-crest{width:92px;height:92px;animation:arena-land .55s both}
+.competition-result-ranks{gap:7px;min-height:35px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;color:#ffe0a6}
+.competition-finish dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(106px,1fr));gap:6px;margin-block:11px}
+.competition-finish dl>div{padding:8px;background:#0e1c2b8c}
+.competition-finish dd{margin:5px 0 0;font-size:18px;color:#ace7dc;font-variant-numeric:tabular-nums}
+.competition-slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:11px}
+.competition-slots h2{font-size:17px;margin:5px 0}
+.competition-slots canvas{min-height:74px;background:repeating-linear-gradient(90deg,#142a37 0 1px,#162333 1px 12px)}
+.competition-list{display:grid;gap:5px;margin-block:12px}
+.competition-list article{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:8px 10px;background:#162737;border:1px solid #2c4b5d}
+.competition-list article.mine{border-color:#60d2c9}
+.competition-list article .competition-crest{width:38px;height:38px}
+.competition-dialog{max-width:min(480px,90vw);color:#ecf7ff;background:#121f30;border:2px solid #678595;padding:17px}
+.competition-dialog::backdrop{background:#081120b3}
+.competition-dialog input,.competition-dialog select,.competition-dialog textarea{width:100%;min-height:44px}
+@media(max-width:570px){.competition-page{padding:8px 9px 18px}.competition-hall{padding:9px;min-height:210px;grid-template-columns:minmax(118px,43%) minmax(0,1fr)}.competition-rank{padding:8px}.competition-prep{grid-template-columns:1fr}.competition-hud .competition-player img{width:28px;height:28px}.competition-hud{gap:5px}.competition-field{width:100%}.competition-versus{padding:3%}}
+@media(prefers-reduced-motion:reduce){.competition-page *{animation:none!important;transition:none!important}}
+.competition-result-ranks.gained{animation:arena-stars .8s both}
+.competition-result-ranks.promotion{animation:arena-stars .76s both;box-shadow:inset 0 -2px #e7b66d}
+@keyframes arena-stars{0%{opacity:.31;transform:translateY(-8px)}48%{transform:translateY(2px);color:#fff7cf}100%{opacity:1;transform:translateY(0)}}
+.competition-avatar{position:relative;flex:0 0 auto}
+.competition-podium-list,.competition-dual-build{display:flex;align-items:center;justify-content:center;gap:11px;flex-wrap:wrap;padding:8px 0}
+.competition-podium-list article,.competition-dual-build article{display:grid;justify-items:center;min-width:min(100%,118px);padding:10px;background:#152c3b;border-bottom:8px solid #4b697c;gap:6px;image-rendering:pixelated}
+.competition-podium-list article[data-place="1"]{border-color:#e2b765;background:#3a302c;order:2}
+.competition-podium-list article[data-place="2"]{border-color:#a0beca;order:1}
+.competition-podium-list article[data-place="3"]{border-color:#b4825f;order:3}
+.competition-dual-build canvas{object-fit:contain;max-width:100%}
+.competition-match-actions button{margin-inline-start:5px}
+.competition-hud,.competition-field{direction:ltr}
+.competition-finish.skip-animation,.competition-finish.skip-animation *{animation:none!important}

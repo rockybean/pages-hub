@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+<!-- Original path artwork for Steel Battlefield Epoch; no font or emoji glyphs. -->
+<symbol id="expand" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></symbol>
+<symbol id="contract" viewBox="0 0 24 24"><path d="M3 8h5V3m8 0v5h5M8 21v-5H3m13 5v-5h5"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M7 5h3v14H7zm7 0h3v14h-3z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="m8 4 12 8-12 8Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="settings" viewBox="0 0 24 24"><path d="m10 3 4 0 .6 3 2 .9 2.6-1.5 2 3.4-2.2 2v2.4l2.2 2-2 3.4-2.6-1.5-2 .9-.6 3h-4l-.6-3-2-.9-2.6 1.5-2-3.4 2.2-2v-2.4l-2.2-2 2-3.4L7.4 7l2-.9Z"/><circle cx="12" cy="12" r="3.2"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+<symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="arrow-right" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+<symbol id="arrow-left" viewBox="0 0 24 24"><path d="M20 12H4m6-6-6 6 6 6"/></symbol>
+<symbol id="take-control" viewBox="0 0 24 24"><path d="M10 4H4v16h16v-6M12 3h9v9M21 3 10 14"/></symbol>
+<symbol id="lasso" viewBox="0 0 24 24"><path d="M5 15C1 9 6 3 13 4c7 .5 10 6 6 10-4 4-12 4-13 1-1-2 3-4 4-1s-3 4-3 7"/></symbol>
+<symbol id="move" viewBox="0 0 24 24"><path d="m3 3 18 8-8 3-3 7Z"/><path d="m12 12 6-6"/></symbol>
+<symbol id="aim" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v6m0 8v6M2 12h6m8 0h6"/><circle cx="12" cy="12" r="1" fill="currentColor"/></symbol>
+<symbol id="reload" viewBox="0 0 24 24"><path d="M19 9a8 8 0 1 0 1 7M19 3v6h-6"/></symbol>
+<symbol id="fire" viewBox="0 0 24 24"><path d="M9 21h6V8c0-3-3-6-3-6s-3 3-3 6Z"/><path d="M9 16h6M6 10H3m18 0h-3M5 5 3 3m16 2 2-2M9 19h6"/></symbol>
+<symbol id="star" viewBox="0 0 24 24"><path d="m12 2 3 6.5 7 1-5 5 1.3 7-6.3-3.4-6.3 3.4 1.3-7-5-5 7-1Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="cross" viewBox="0 0 24 24"><path d="M8 2h8l-1 7 7-1v8l-7-1 1 7H8l1-7-7 1V8l7 1Z"/><path d="M10 5h4v14h-4zM5 10h14v4H5z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="command" viewBox="0 0 24 24"><path d="M4 3h16v11l-8 8-8-8Z"/><path d="m12 6 1.5 3 3.5.5-2.5 2.5.6 3.5-3.1-1.7-3.1 1.7.6-3.5L7 9.5l3.5-.5Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="supply" viewBox="0 0 24 24"><path d="M3 6h18v15H3zM2 3h20v3H2zM8 6v15m8-15v15M3 11h5m8 0h5M3 17h5m8 0h5"/><path d="M10 12h4v5h-4z"/></symbol>
+<symbol id="unit-dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="currentColor" stroke="none"/></symbol>
+<symbol id="objective" viewBox="0 0 24 24"><path d="m12 3 9 9-9 9-9-9Z"/><circle cx="12" cy="12" r="2"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+<symbol id="speaker" viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3Z"/><path d="M16 8c3 2 3 6 0 8m3-11c5 4 5 10 0 14"/></symbol>
+<symbol id="return" viewBox="0 0 24 24"><path d="m9 4-6 6 6 6M3 10h12c7 0 7 10 0 10h-2"/></symbol>
+</svg>

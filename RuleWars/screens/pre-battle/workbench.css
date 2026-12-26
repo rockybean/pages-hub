@@ -1,0 +1,18 @@
+#app .orbital-workbench .workbench-id{display:flex;align-items:center;gap:7px;min-width:0}
+.orbital-workbench .workbench-id>.pixel-icon{width:34px;height:34px}
+.orbital-workbench .workbench-id h1{line-height:1.12;overflow-wrap:break-word}
+.orbital-workbench .workbench-id small{color:#aac4d6}
+#app .orbital-workbench .prep-head{display:flex;flex-wrap:wrap;min-height:52px;padding:6px 9px;border-block-start:2px solid #597f9e;background:#152e44}
+#app .orbital-workbench .prep-grid{gap:8px;background:#0d1d31;min-width:0}
+#app .orbital-workbench .prep-nav{background:linear-gradient(#213851,#122439);border-inline-start:3px solid #5784a6;padding:5px}
+#app .orbital-workbench .prep-nav button{min-height:44px;padding:5px 6px;border:0;border-block-end:1px solid #476986;background:#213a52}
+#app .orbital-workbench .prep-nav button.active{color:#a0f1de;box-shadow:inset 3px 0 #71e1ca;background:#254e60}
+#app .orbital-workbench .enemy-file{background:#13273d;border-color:#a27ab1}
+#app .orbital-workbench .enemy-file canvas{min-height:95px;width:100%;max-width:255px;image-rendering:pixelated}
+#app .orbital-workbench .prep-actions{position:sticky;inset-block-end:0;z-index:3;display:flex;min-height:53px;height:auto;justify-content:end;gap:6px;padding:5px 7px;background:#122740;border-block-start:2px solid #527e99}
+#app .orbital-workbench .prep-actions button{min-height:44px;padding:5px 8px;display:flex;gap:4px;align-items:center;font-size:.86rem}
+.orbital-workbench .prep-actions .pixel-icon{width:22px;height:22px}
+#app .orbital-workbench .prep-actions .primary{height:auto}
+#app .orbital-workbench .field-grid{background:repeating-linear-gradient(0deg,transparent 0 24px,#3d64875e 24px 25px),repeating-linear-gradient(90deg,#11243b 0 24px,#3d64875e 24px 25px)}
+#app .orbital-workbench .prep-meters{flex-wrap:wrap}
+@media(max-width:640px){#app .orbital-workbench .workbench-id h1{font-size:1.13rem}#app .orbital-workbench .workbench-id>.pixel-icon{width:24px;height:24px}}

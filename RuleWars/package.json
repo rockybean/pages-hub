@@ -1,0 +1,13 @@
+{
+  "name": "rule-wars",
+  "version": "2.1.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node worker/build.mjs",
+    "check:i18n": "node tools/check-locales.mjs",
+    "check:i18n:v1.9": "node tools/check-locales.mjs --chapter-one",
+    "dev": "node worker/local.mjs",
+    "start": "node worker/local.mjs"
+  }
+}

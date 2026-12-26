@@ -1,0 +1,61 @@
+#app .page-levels{width:min(100%,var(--flight-width));max-width:none;padding:0 var(--flight-space) var(--flight-space);margin-inline:auto;--flight-accent:#82dcff}
+.campaign-atlas{padding-block:4px 18px}
+.atlas-layout{display:grid;grid-template-columns:minmax(126px,200px) minmax(0,1fr);gap:14px;align-items:start}
+.atlas-destinations{display:grid;gap:4px;min-width:0}
+#app .atlas-destinations button{min-height:44px;position:relative;isolation:isolate;display:flex;align-items:center;text-align:start;padding:4px 7px;border:1px solid #35546f;clip-path:var(--flight-cut);background:#0c1c2f;overflow:hidden}
+.atlas-destinations img{z-index:-2;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+.atlas-destinations button::after{content:"";position:absolute;inset:0;z-index:-1;background:#07172ca8}
+#app .atlas-destinations button[aria-pressed=true]{box-shadow:inset 3px 0 #7bdff3;border-color:#92ddff}
+.atlas-destinations span{display:flex;align-items:center;gap:8px;line-height:1.15;color:#e1f1fa;overflow-wrap:break-word}
+.atlas-destinations b{font:700 12px var(--mono);color:#80d9ef;flex:none}
+.atlas-panel{min-width:0;display:grid;grid-template-rows:auto minmax(310px,1fr) auto;background:#101f33;border-block:2px solid #507798;box-shadow:inset 4px 0 #223c59,inset -4px 0 #223c59}
+.atlas-panel>header{display:flex;align-items:center;justify-content:space-between;padding:10px 15px;gap:12px}
+.atlas-panel>header h2{font-size:clamp(20px,2.25vw,30px);color:#d7f3ff;line-height:1.11}
+.atlas-panel>header p{color:#a6c2d7;margin-top:4px;font-size:.86rem}
+.atlas-panel>header>div:last-child{min-width:75px;text-align:end}
+.atlas-panel .energy-meter{margin-block-start:5px}
+.atlas-chart{isolation:isolate;position:relative;min-width:0;background:#0a182c;overflow:hidden}
+.atlas-chart::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#08122285,#0a183280),linear-gradient(0deg,#0b1838c2,transparent 82%),var(--chart) center/cover;image-rendering:pixelated}
+.route-cables{position:absolute;inset:4% 2%;width:96%;height:92%;pointer-events:none}
+.route-cables path{fill:none;stroke:#5f87a4;stroke-width:3;stroke-linejoin:bevel;vector-effect:non-scaling-stroke}
+.route-cables .route-energized{stroke:#88eadf;stroke-dasharray:var(--route-charge) 101;stroke-width:3.5}
+#app .atlas-chart .route-node{
+ position:absolute;inset-inline-start:calc(2% + var(--x)*.96);top:calc(4% + var(--y)*.92);transform:translate(-50%,-27px);
+ z-index:1;display:grid;align-content:start;justify-items:center;gap:4px;width:clamp(88px,16vw,150px);min-height:76px;
+ text-align:center;background:none;box-shadow:none;border:0;padding:0 3px;opacity:1;color:var(--flight-copy)
+}
+[dir=rtl] #app .atlas-chart .route-node{transform:translate(50%,-27px)}
+[dir=rtl] .route-cables{transform:scaleX(-1)}
+.route-symbol{position:relative;display:grid;align-items:center;justify-content:center;width:58px;height:54px;background:#132940;clip-path:polygon(14% 0,86% 0,100% 17%,100% 83%,86% 100%,14% 100%,0 83%,0 17%);border-block:2px solid #5b95bb;box-shadow:inset 0 -5px #071727,inset 0 0 0 2px #3a627d}
+.route-node .route-symbol .pixel-icon{grid-area:1/1;width:37px;height:37px;opacity:.66}
+#app .route-symbol .number{grid-area:1/1;margin:0;z-index:1;padding:0;position:relative;color:#f4fdff;font:850 14px var(--mono);text-shadow:-1px 0 #071421,1px 0 #071421,0 2px #071421}
+#app .route-node strong{max-width:100%;width:max-content;line-height:1.16;font-size:clamp(12px,1.15vw,16px);overflow-wrap:break-word;text-wrap:pretty;background:#07172bd9;padding:3px 6px;border-block-end:1px solid #3d607d}
+.route-node.current .route-symbol{border-color:#b6fff0;background:#145553;box-shadow:inset 0 -4px #143e4a,inset 0 0 0 2px #4be8d5}
+.route-node.done .route-symbol{border-color:#81bcb7;background:#203d4e}
+.route-node.locked .route-symbol{filter:saturate(.45)}
+.route-node.route-elite .route-symbol{border-color:#be96ed}
+.route-node:is(.route-boss,.route-final) .route-symbol{border-color:#ecb769;background:#3c3446}
+.route-node.route-final .route-symbol{width:67px;border-color:#f5d897;box-shadow:inset 0 0 0 3px #9873c0}
+.route-node .route-grade{width:20px;height:20px;position:absolute;inset-block-start:1px;inset-inline-end:1px;image-rendering:pixelated;z-index:2}
+#app .atlas-panel>footer{height:auto;display:flex;justify-content:space-between;background:#102035;padding:8px 12px;gap:8px}
+#app .interstellar-modes{max-width:var(--flight-width);margin:auto;padding:0 var(--flight-space) var(--flight-space)}
+.flight-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.flight-mode{position:relative;min-width:0;display:grid;grid-template-columns:1fr minmax(53%,1.12fr);min-height:clamp(195px,29vh,290px);background:#14263a;border-block:2px solid var(--flight-accent);isolation:isolate;clip-path:var(--flight-cut)}
+.flight-mode-art{position:relative;min-width:0;z-index:-1;overflow:hidden}
+.flight-mode-art img{position:absolute;inset:0;object-position:68% 50%}
+.flight-mode-content{display:grid;align-content:center;gap:6px;padding:11px 12px;background:linear-gradient(110deg,#101b2ee8,#14283e);min-width:0}
+.flight-mode h2{font-size:clamp(19px,2vw,28px);line-height:1.07;overflow-wrap:break-word;color:#e7f5ff}
+.flight-mode p{color:#a4c2d5;line-height:1.25;font-size:.85rem;text-wrap:pretty}
+.flight-mode dl{margin:0;display:grid;gap:3px}.flight-mode dl>div{display:flex;justify-content:space-between;gap:5px;font-size:.77rem}.flight-mode dd{margin:0;font-weight:790;color:var(--flight-accent);text-align:end}
+#app .flight-mode footer{height:auto;display:flex;flex-wrap:wrap;padding:0;gap:5px;border:0;background:none}
+#app .flight-mode .pixel-button{min-height:44px;font-size:.82rem;padding-inline:8px}
+.mode-campaign{--flight-accent:#72c8ff}.mode-trial{--flight-accent:#b888ff}.mode-arena{--flight-accent:#ff9d6e}.mode-lab{--flight-accent:#55e8c5}
+@media(max-width:690px){
+ .atlas-layout{grid-template-columns:1fr;gap:8px}.atlas-destinations{display:flex;overflow:auto;padding:2px 1px}.atlas-destinations button{min-inline-size:105px;flex:0 0 110px}
+ .atlas-chart{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:8px;gap:8px}.route-cables{display:none}
+ #app .atlas-chart .route-node{position:static;transform:none;width:100%;min-height:56px;grid-template-columns:52px 1fr;justify-items:start;align-items:center;text-align:start;background:#102843bb}
+ .route-symbol{width:48px;height:47px}.route-node.route-final .route-symbol{width:49px}
+ .flight-mode{grid-template-columns:1fr;grid-template-rows:85px 1fr}
+}
+@media(max-width:410px){.flight-modes{grid-template-columns:1fr}.flight-mode{grid-template-columns:minmax(92px,.6fr) 1fr;grid-template-rows:1fr;min-height:160px}.flight-mode-content{padding:9px 8px}}
+@media(min-width:691px) and (min-height:664px){.atlas-panel{grid-template-rows:auto minmax(390px,53dvh) auto}}

@@ -1,0 +1,118 @@
+/* Menu-only finish. Dialogs, account flows and gameplay keep their own styles. */
+body:not(.playing) > main {
+  padding-top: max(29px, env(safe-area-inset-top));
+  padding-bottom: max(21px, env(safe-area-inset-bottom));
+}
+body:not(.playing) #title {
+  width: min(83vw, 465px);
+  margin-top: 0;
+  filter: drop-shadow(0 3px 0 #17382d) drop-shadow(0 7px 12px #122d284d);
+}
+body:not(.playing) .menu {
+  position: relative;
+  width: min(280px, 77vw);
+  gap: 11px;
+  isolation: isolate;
+}
+body:not(.playing) .menu::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -20px -27px -19px;
+  pointer-events: none;
+  background: radial-gradient(ellipse, #102c26b3 0%, #102c2652 54%, transparent 72%);
+}
+body:not(.playing) .menu > button.pixel {
+  min-height: 49px;
+  padding: 12px 20px;
+  color: #eee1b9;
+  font-size: 16px;
+  line-height: 1.2;
+  letter-spacing: 3px;
+  text-shadow: 0 2px #26382b;
+  background: linear-gradient(#8b8258 0 3px, #4c5c40 3px 6px, #354b37 6px calc(100% - 5px), #233b2e calc(100% - 5px));
+  box-shadow: inset 3px 0 #8f8b5c, inset -3px 0 #48543a, inset 0 -3px #192f25;
+  transition: filter 100ms linear, transform 100ms ease-out;
+  outline: none;
+}
+body:not(.playing) .menu > button.pixel::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 1px solid #b6ab6b35;
+  pointer-events: none;
+}
+body:not(.playing) .menu > button.pixel::after {
+  content: "";
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  left: 12px;
+  top: calc(50% - 1px);
+  background: #d1c388;
+  box-shadow: 2px 2px #172f27;
+  opacity: .65;
+}
+body:not(.playing) .menu > button.primary {
+  color: #fff0c1;
+  background: linear-gradient(#e0c589 0 3px, #9c8550 3px 6px, #77633e 6px calc(100% - 5px), #51482e calc(100% - 5px));
+  box-shadow: inset 3px 0 #cbb078, inset -3px 0 #75623d, inset 0 -3px #3a3928;
+  text-shadow: 0 2px #51422c;
+}
+body:not(.playing) .menu > button.pixel:hover {
+  filter: brightness(1.17);
+  transform: translateY(-1px);
+}
+body:not(.playing) .menu > button.pixel:focus-visible {
+  filter: brightness(1.2);
+  box-shadow: inset 0 0 0 3px #f1d995, inset 0 0 0 5px #566146;
+}
+body:not(.playing) .menu > button.pixel:active {
+  transform: translateY(2px);
+  filter: brightness(1.06);
+}
+body:not(.playing) #profile {
+  margin-top: 17px;
+  padding: 2px 12px;
+  text-shadow: 0 2px #163c2b;
+}
+body:not(.playing) #profile canvas {
+  box-shadow: 0 0 0 2px #183d2e, 0 4px 0 #102e2566;
+}
+body:not(.playing) #cloudStatus {
+  background: #122f25a6;
+  color: #d0cfaf;
+  border-top: 1px solid #a6a77733;
+}
+@media (max-height: 650px) {
+  body:not(.playing) > main { padding-top: max(15px, env(safe-area-inset-top)); padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+  body:not(.playing) #title { width: min(77vw, 330px); }
+  body:not(.playing) .menu { gap: 8px; }
+  body:not(.playing) .menu > button.pixel { min-height: 43px; padding: 9px 18px; font-size: 15px; }
+  body:not(.playing) #profile { margin-top: 10px; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  body:not(.playing) > main { padding: max(18px, env(safe-area-inset-top)) max(6vw, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)); }
+  body:not(.playing) #title { width: min(40vw, 340px); top: 17px; }
+  body:not(.playing) .menu { width: min(230px, 36vw); gap: 8px; margin-top: auto; }
+  body:not(.playing) .menu > button.pixel { font-size: 14px; min-height: 42px; }
+  body:not(.playing) #profile { width: min(230px, 36vw); font-size: 13px; }
+  body:not(.playing) #cloudStatus { max-width: min(260px, 40vw); font-size: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body:not(.playing) .menu > button.pixel { transition: none; }
+  body:not(.playing) .menu > button.pixel:hover { transform: none; }
+}
+/* Small brass corner fittings repeat the village's worked-wood and stone details. */
+body:not(.playing) .menu > button.pixel {
+  border-color: #172f25;
+  border-radius: 0;
+}
+body:not(.playing) .menu > button.pixel::before {
+  border-color: #bcad713d;
+  background:
+    linear-gradient(#cfbd7d, #cfbd7d) left top / 6px 1px no-repeat,
+    linear-gradient(#cfbd7d, #cfbd7d) left top / 1px 5px no-repeat,
+    linear-gradient(#8d9261, #8d9261) right bottom / 6px 1px no-repeat,
+    linear-gradient(#8d9261, #8d9261) right bottom / 1px 5px no-repeat;
+}

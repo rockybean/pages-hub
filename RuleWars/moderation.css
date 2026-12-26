@@ -1,0 +1,17 @@
+.moderation{padding:18px;max-width:1080px}.moderation a{color:#8eeeda}.moderation-section,.mod-card{padding:12px;margin:9px 0}.moderation-section>h2{margin:0 0 9px}.mod-fields{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.mod-card dt{font-weight:700}.mod-card dd{margin:3px 0 6px;white-space:pre-wrap;overflow-wrap:anywhere}.moderation input,.moderation textarea{padding:7px;color:#edf7f7;background:#152a38;border:1px solid #779da7;min-height:38px}.moderation button{min-height:42px}.moderation img{width:64px;height:64px;image-rendering:pixelated}.moderation textarea{width:min(100%,530px)}#mod-status{min-height:1.2em;color:#a9f0db}
+.moderation{color:#e4edf7}.moderation .page-head h1{color:#ffd166}.moderation h1 img{width:34px;vertical-align:middle;image-rendering:pixelated}
+.moderation .panel{background:linear-gradient(150deg,#202c38,#151e29);border-color:#82612d}
+.moderation-section button{min-height:44px}.moderation-section h2{color:#f6cf87}
+.staff-arena{display:block;width:min(100%,640px);image-rendering:pixelated;touch-action:none}.staff-arena[hidden]{display:none}
+.diagnostic{padding:10px;background:#121820;border:1px solid #644f34;color:#8de4d2;white-space:pre-wrap}
+.mod-layout{display:grid;grid-template-columns:minmax(155px,19%) minmax(0,1fr);align-items:start;gap:12px}
+#mod-nav{position:sticky;top:12px;max-height:calc(100dvh - 26px);overflow:auto;padding:6px;display:grid;gap:5px}
+#mod-nav:empty{display:none}
+#mod-nav button{min-width:0;min-height:44px;display:flex;align-items:center;text-align:left;gap:6px;font-size:13px;padding:5px}
+#mod-nav img{width:25px;height:25px;flex:0 0 25px;image-rendering:pixelated}
+#mod-nav [aria-current]{border-color:#ffcb73;color:#fff0bd;background:#50412e}
+.moderation-section{scroll-margin-top:12px}
+@media(max-width:700px){.mod-layout{display:block}#mod-nav{position:static;display:flex;overflow-x:auto;gap:8px;margin-bottom:10px}#mod-nav button{flex:none;white-space:nowrap}}
+.pool-panel select,.pool-panel input{max-width:100%;margin:5px;min-height:44px}
+.pool-panel>div:last-child{max-height:265px;overflow:auto;font-size:13px}
+.pool-panel summary{color:#ffda92;cursor:pointer;padding:12px}

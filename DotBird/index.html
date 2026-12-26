@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>飞翔的小鸟</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:12px;background:#162b33;color:#eaf5e2;font-family:system-ui,sans-serif}main{width:min(100%,410px,58svh);min-width:min(235px,100%)}.hud{display:flex;justify-content:space-between;padding:0 3px 9px;font-weight:700;font-variant-numeric:tabular-nums}.field{position:relative;overflow:hidden;border:3px solid #38545a;border-radius:14px;background:#b2e1ce;box-shadow:0 7px 0 #0d2028;touch-action:none;user-select:none;-webkit-user-select:none}canvas{width:100%;display:block;image-rendering:pixelated;aspect-ratio:320/480}.overlay{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:22px;background:#15353a42}.overlay[hidden]{display:none}h1{margin:0;font-size:clamp(24px,7vw,36px);color:#fff8ca;text-shadow:0 3px #263e47,2px 0 #263e47,-2px 0 #263e47,0 -2px #263e47}p{margin:9px 0 14px;color:#fff;font-weight:700;text-shadow:0 2px #203e46}button{border:3px solid #273b42;background:#ffd572;color:#302e29;border-radius:8px;font:700 17px system-ui;min-height:46px;box-shadow:0 4px #273b42;padding:4px 16px;touch-action:manipulation}button:active{transform:translateY(3px);box-shadow:0 1px #273b42}footer{text-align:center;margin-top:14px;font-size:13px;color:#ccdfd8}
+</style>
+<main><div class="hud"><span>分数 <b id="score">0</b></span><span>最高 <b id="best">0</b></span></div>
+<div class="field" id="field"><canvas id="screen" width="320" height="480" aria-label="小鸟飞行赛道"></canvas><div id="overlay" class="overlay"><h1 id="caption">飞翔的小鸟</h1><p id="result" aria-live="polite">穿过水管，挑战最高分</p><button id="start" type="button">开始飞行</button></div></div>
+<footer>轻点画面或按空格，让小鸟往上飞</footer><noscript>此游戏需要在支持 JavaScript 的浏览器中打开。</noscript></main>
+<script>
+(()=>{'use strict';
+const by=id=>document.getElementById(id),c=by('screen').getContext('2d'),field=by('field'),overlay=by('overlay'),btn=by('start');
+const W=320,H=480,F=442,X=86,R=10,PW=53;
+let state='ready',y=209,v=0,pipes=[],dist=0,score=0,best=0,last=null,request=0;
+try{best=Number(localStorage.getItem('dot-bird-mini-best'))||0}catch{}by('best').textContent=best;
+function rect(color,x,y,w,h){c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),w,h)}
+const sky=c.createLinearGradient(0,0,0,F);sky.addColorStop(0,'#80cabe');sky.addColorStop(1,'#f5e5af');
+function ridge(color,x,y,points){c.fillStyle=color;c.beginPath();c.moveTo(x,y);for(const [a,b] of points)c.lineTo(x+a,y+b);c.closePath();c.fill()}
+function scene(t=0){
+ rect(sky,0,0,W,H);
+ c.beginPath();c.arc(246,85,29,0,7);c.fillStyle='#fff0b8';c.fill();
+ for(const [i,h] of [77,121,161].entries()){
+  const x=((39+i*120-dist*(.08+i*.035)+4200)%420)-60;
+  for(const [dx,dy,dw,dh] of [[0,7,62,7],[8,2,38,8],[18,-3,19,6]])rect('#fff6dc',x+dx,h+dy,dw,dh);
+ }
+ for(let i=-1;i<4;i++){
+  const x=i*128-dist*.17%128;
+  ridge('#85b8a2',x,405,[[0,0],[0,-12],[22,-12],[22,-30],[43,-30],[43,-50],[75,-50],[75,-36],[98,-36],[98,-14],[128,-14],[128,0]]);
+  for(let j=0;j<4;j++){let k=13+(i+1)*5+j*3;rect('#adcab0',x+7+j*27,405-k,16,k)}
+ }
+ rect('#5d9380',0,405,W,37);
+ for(let i=-1;i<14;i++){let x=i*27-dist*.36%27;rect('#76ad92',x,415+i%3*6,14,3);rect('#508576',x+10,430+i%2*3,6,2)}
+ for(const {x,mid,gap} of pipes){const a=mid-gap/2,b=mid+gap/2;
+  for(const [start,end,cap] of [[0,a,a-15],[b,F,b]]){
+   rect('#244f48',x+3,start,PW-6,end-start);rect('#6fab67',x+7,start,PW-14,end-start);rect('#a8cf75',x+10,start,7,end-start);rect('#44895c',x+PW-16,start,7,end-start);
+   rect('#244f48',x,cap,PW,15);rect('#7fbc70',x+3,cap+3,PW-6,9);rect('#bbd983',x+7,cap+3,8,9);
+  }
+ }
+ rect('#345b4d',0,F,W,38);rect('#cbe087',0,F+3,W,5);rect('#88ae62',0,F+8,W,6);rect('#917859',0,F+14,W,24);
+ for(let i=-1;i<15;i++){const x=i*26-dist%26;rect('#b9996e',x,F+17,12,3);rect('#77634f',x+8,F+27,9,3)}
+ const yy=state==='ready'?y:y;
+ c.save();c.translate(X,Math.round(yy));c.rotate(state==='ready'?-.1:Math.max(-.29,Math.min(.56,v/650)));
+ rect('#302e29',-15,-7,29,15);rect('#302e29',-10,-11,20,23);rect('#ffe37d',-12,-6,23,13);rect('#ffe37d',-8,-9,16,18);rect('#eba650',-10,4,18,5);rect('#fff1af',-7,-8,8,3);
+ const wing=state==='play'?(Math.sin(t*.024)>0?-1:2):0;
+ rect('#b87639',-15,wing,13,7);rect('#eeb456',-13,wing-1,10,5);rect('#fffbee',4,-7,9,9);rect('#304047',10,-5,3,6);
+ rect('#ae543e',11,0,11,7);rect('#ff9859',11,0,10,4);c.restore();
+}
+function pipe(x){const prev=pipes.at(-1),base=prev?prev.mid:222;return {x,mid:prev?Math.max(132,Math.min(310,base+(Math.random()-.5)*117)):222,gap:Math.max(125,160-score*1.2),passed:false}}
+function end(){state='over';last=null;if(score>best){best=score;by('best').textContent=best;try{localStorage.setItem('dot-bird-mini-best',String(best))}catch{}}
+ by('caption').textContent='飞行结束';by('result').textContent='本次 '+score+' 分 · 最高 '+best+' 分';btn.textContent='再飞一次';overlay.hidden=false}
+function start(){y=209;v=-255;dist=0;score=0;pipes=[pipe(W+22)];last=null;state='play';by('score').textContent='0';overlay.hidden=true;scene();if(!request)request=requestAnimationFrame(tick)}
+function step(dt){const dx=(119+Math.min(41,score*2.2))*dt;dist+=dx;v+=835*dt;y+=v*dt;
+ for(const p of pipes)p.x-=dx;
+ if(y-R<=0||y+R>=F){y=Math.max(R,Math.min(F-R,y));return end()}
+ for(const p of pipes){if(X+R>p.x&&X-R<p.x+PW&&(y-R<p.mid-p.gap/2||y+R>p.mid+p.gap/2))return end();
+ if(!p.passed&&p.x+PW<X-R){p.passed=true;by('score').textContent=++score}}
+ if(pipes.at(-1).x<W-144)pipes.push(pipe(pipes.at(-1).x+176));if(pipes[0].x+PW<0)pipes.shift();
+}
+function tick(t){request=0;if(state!=='play')return;const dt=last===null?0:Math.min(.033,(t-last)/1000);last=t;step(dt);scene(t);if(state==='play')request=requestAnimationFrame(tick)}
+function fly(){if(state==='play')v=-262}
+btn.addEventListener('click',start);
+field.addEventListener('pointerdown',e=>{if(state==='play'&&e.isPrimary&&e.button===0){e.preventDefault();fly()}});
+window.addEventListener('keydown',e=>{if((e.code==='Space'||e.code==='ArrowUp')&&!e.repeat){e.preventDefault();if(state==='play')fly();else start()}});
+document.addEventListener('visibilitychange',()=>{last=null});
+scene();
+})();
+</script></html>
