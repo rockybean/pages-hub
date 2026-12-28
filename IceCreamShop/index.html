@@ -4,7 +4,7 @@
 <meta name="theme-color" content="#fff0cf"><title>冰激凌小铺</title>
 <style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{--brown:#723e29;--pink:#fb557b;--ivory:#fff9e8}
-body{margin:0;background:#ffdfb2;color:var(--brown);font-family:"Arial Rounded MT Bold","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;font-weight:800;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+body{margin:0;background:#ffdfb2;color:var(--brown);font-family:"Arial Rounded MT Bold","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;font-weight:800;overflow:hidden;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 button,h1,h2{font:inherit;color:inherit;padding:0;background:none;border:0;margin:0}
 button{cursor:pointer;position:relative;transition:transform .12s,filter .14s;outline-offset:3px;touch-action:manipulation}
 button:focus-visible{outline:3px solid #0074d8}
@@ -57,10 +57,13 @@ h1 span{paint-order:stroke fill}h1 span+span{color:#ffad24;text-shadow:0 .075em 
 #waiting{position:absolute;bottom:0;left:0;width:100%;height:23.4%;flex-direction:column}
 .ribbon{position:relative;font-size:calc(1.27 * var(--s));letter-spacing:.12em;color:#85472a;line-height:1.67;gap:.69em}
 .ribbon:before,.ribbon:after{content:'';width:2.35em;height:.12em;background:#c68142;border-radius:1em}
-#queue{height:63%;gap:.94cqw;margin-top:.35cqh}
-.avatar{height:100%;aspect-ratio:1;overflow:hidden;background:linear-gradient(#b3edff,#ebfaff);border-radius:50%;border:.3cqw solid #fff8e6;box-shadow:0 .24cqw .02cqw #cd7d44,0 .43cqw .38cqw #c15f2c5e;position:relative}
+#queue{--portrait:min(6.25cqw,11.8cqh);gap:.7cqw;margin-top:.35cqh}
+.avatar{width:var(--portrait);height:var(--portrait);flex:none;overflow:hidden;background:linear-gradient(#b3edff,#ebfaff);border-radius:50%;border:.3cqw solid #fff8e6;box-shadow:0 .24cqw .02cqw #cd7d44,0 .43cqw .38cqw #c15f2c5e;position:relative}
 .avatar:nth-child(2){background:linear-gradient(#ffd5e5,#fff3cb)}.avatar:nth-child(3){background:linear-gradient(#c0f7cd,#fffdcf)}
-.avatar img{height:138%;object-position:50% 0;object-fit:cover;position:absolute;top:3%}
+.avatar img{position:absolute;inset:4% 0 auto;width:100%;height:113%;object-fit:contain;object-position:center top}
+.avatar:nth-child(4){background:linear-gradient(#ffdf92,#fff9d2)}
+.avatar:hover img,.avatar:focus-visible img{transform:translateY(-2%)}
+.avatar:active img{transform:scale(.94)}
 #machine,#shelf{top:14.1%;height:82.4%;border-radius:3.05cqw}
 #machine{left:31.5%;width:36.3%;background:linear-gradient(90deg,#57b5ac,#91e9ce 2.4%,#c5ffe8 5%,#9af2da 10%,#87e1ce 82%,#6ad2c1 94%,#43afa4 98%);border:.28cqw solid #368e87;box-shadow:inset .24cqw .42cqw .15cqw #f1fff4,inset -.33cqw -.52cqw .18cqw #318c8880,0 .5cqw #276864,0 .88cqw 1cqw #944c415e}
 #machine:before{content:'';position:absolute;inset:1.1% 1.4% auto;height:22%;border-radius:2.53cqw;background:linear-gradient(#d2fff2,#87e6d0 60%,#5fc9b6);box-shadow:0 .23cqw .12cqw #379788,0 .41cqw .12cqw #ddfff6}
@@ -234,7 +237,7 @@ h1 span+span{text-shadow:0 .038em #c77111}
 }
 @media(max-aspect-ratio:5/4){
  #waiting{display:flex;left:41%;bottom:1.5%;height:16%;width:50%;gap:1.7cqw;flex-direction:row}
- #queue{height:97%;margin:0;gap:.66cqw}
+ #queue{--portrait:min(8.5cqw,4.5cqh);margin:0;gap:.66cqw}
  .avatar{border-width:.26cqw}
  .ribbon{color:#7d422a;font-size:min(2.16cqw,1.68cqh);background:#ffefceeb;padding:0 .72em;border-radius:1.5em;line-height:1.56}
  .ribbon:before,.ribbon:after{display:none}
@@ -243,11 +246,67 @@ h1 span+span{text-shadow:0 .038em #c77111}
 @media(max-aspect-ratio:3/4){
  #order{height:68%;top:8.5%}
  #waiting{height:17.8%;width:60%;left:37%;bottom:1.9%}
- #queue{gap:1.25cqw}
+ #queue{--portrait:min(9.1cqw,4.1cqh);gap:1cqw}
  .ribbon{font-size:2.65cqw}
  .avatar{border-width:.5cqw}
 }
 #game,#fx{overflow:clip}
+[hidden]{display:none!important}
+#mode,#album{
+ padding:0 1.2em;
+ min-width:auto;
+ font-size:calc(1.44 * var(--s));
+ color:#914029;
+}
+#mode{background:linear-gradient(#fffdec,#ffe2ab)}
+.creative #mode,#album{background:linear-gradient(#fff,#ffe2f1);color:#bc345f}
+.creative .scores{display:none}
+#album{position:absolute;left:50%;transform:translateX(-50%)}
+#note{max-width:96%;width:max-content;white-space:normal;pointer-events:none}
+#shelf .choice{touch-action:none}
+#shelf .choice span,#shelf .choice i{pointer-events:none}
+#work{touch-action:none}
+#trash,#undo{touch-action:manipulation}
+#controls .round svg{pointer-events:none}
+#waiting{z-index:1}
+.creative #queue{--portrait:min(4.94cqw,10cqh)}
+.preview{display:flex;align-items:center;justify-content:center;gap:8%}
+#details .preview img,.preview canvas{width:40%;height:150px;object-fit:contain}
+.preview{margin:10px auto 18px}
+.gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:14px auto}
+.gallery button{background:#ffebd2;border:2px solid #ffbd84;border-radius:16px;padding:5px 0;font-size:clamp(11px,2.5vw,14px)}
+.gallery button:nth-child(3n+2){background:#dcffed;border-color:#8bd8bd}
+.gallery button:nth-child(3n){background:#ffe0ee;border-color:#ffb1be}
+.gallery canvas{width:100%;height:110px;object-fit:contain}
+.gallery small{display:block;margin:.28em 0}
+#modal{max-height:92dvh;overscroll-behavior:contain}
+#close{position:sticky;bottom:0}
+@media(max-aspect-ratio:5/4){
+ .brand img{display:none}
+ .scores{left:44%}
+ #mode,#album{font-size:2.45cqw;padding:0 .68em;height:6.8cqw}
+ #mode{max-height:6.3cqh}
+ nav{gap:1cqw}
+ #full{display:none}
+ .creative #queue{--portrait:min(6.7cqw,4.3cqh)}
+ #waiting{width:58%;left:38%}
+}
+@media(max-aspect-ratio:3/4){
+ .creative #queue{--portrait:min(7.7cqw,4cqh)}
+ #controls .round{min-width:35px;min-height:35px}
+ #read{min-width:23px}
+ #shelf{padding-bottom:max(1.4cqh,env(safe-area-inset-bottom))}
+ #note{font-size:2.95cqw}
+}
+@media(min-aspect-ratio:5/4) and (max-height:500px){
+ #controls .round{min-width:32px;min-height:32px}
+}
+.gallery:has(:only-child){grid-template-columns:minmax(0,158px);justify-content:center}
+.gallery:has(:only-child) canvas{height:162px}
+@media(max-aspect-ratio:3/4){
+ #controls .round{min-width:0;min-height:0}
+ #controls .round:before{content:'';position:absolute;inset:-5px -2px}
+}
 </style></head>
 <body>
 <main id="game">
@@ -255,12 +314,14 @@ h1 span+span{text-shadow:0 .038em #c77111}
   <div id="awning"></div>
   <header>
     <div class="brand"><img data-src="mascot" alt=""><h1><span data-label="冰激凌">冰激凌</span><span data-label="小铺">小铺</span></h1></div>
+    <button class="pill" id="album" hidden>作品册</button>
     <div class="scores">
       <div class="pill day"><i data-icon="sun"></i><span id="day"></span></div>
       <div class="pill" aria-label="今日完成"><i data-icon="heart"></i><span id="done"></span></div>
       <div class="pill"><img data-src="coin" alt="金币"><span id="money"></span></div>
     </div>
     <nav>
+      <button class="pill" id="mode">自由做</button>
       <button class="round" id="sound" aria-label="音效"></button>
       <button class="round" id="help" aria-label="玩法帮助" data-icon="help"></button>
       <button class="round" id="full" aria-label="全屏" data-icon="full"></button>
@@ -274,7 +335,7 @@ h1 span+span{text-shadow:0 .038em #c77111}
       <div id="words" aria-live="polite"></div>
       <i id="read" data-icon="sound"></i>
     </button>
-    <div id="waiting"><div class="ribbon">排队中</div><div id="queue"></div></div>
+    <div id="waiting"><div class="ribbon">排队中</div><div id="queue" aria-label="查看排队的小朋友"></div></div>
   </section>
   <section id="machine" aria-label="冰激凌机">
     <div id="flavors"></div>
@@ -329,7 +390,7 @@ const flavors=['草莓','香草','巧克力','蓝莓'],containers=['原味甜筒
 const groups=[['flavors','fruit',flavors],['containers','cone',containers],['toppings','jar',tops],['syrups','sauce',sauces]];
 groups.forEach(([id,key,list],g)=>$(id).innerHTML=list.map((name,n)=>'<button class="choice" data-g="'+g+'" data-n="'+n+'"><img src="'+assets[key+n]+'" alt=""><span>'+name+'</span><i class="check">'+icon('check')+'</i></button>').join(''));
 const choices=[...document.querySelectorAll('.choice')];
-const blank=()=>({flavor:0,cone:0,fill:0,extras:[],sauce:-1});
+const blank=()=>({flavor:0,second:-1,cone:0,fill:0,extras:[],sauce:-1});
 let count=0,coins=0,muted=false,state=blank(),historyStack=[],order,locked=false,pouring=false,frames,pressStart,baseFill,anim=null,noteTimer,voiceToken=0;
 try{[count,coins,muted]=JSON.parse(localStorage.getItem('sweet-shop-1'))||[0,0,false]}catch{}
 function save(){try{localStorage.setItem('sweet-shop-1',JSON.stringify([count,coins,muted]))}catch{}}
@@ -340,8 +401,138 @@ function recipe(n){
  if(n>=8&&n%3===0)extras.push((extras[0]+1+n%5)%6);
  return {flavor,cone,fill:1,extras,sauce};
 }
-const selected=(g,n)=>[state.flavor===n,state.cone===n,state.extras.includes(n),state.sauce===n][g];
+const selected=(g,n)=>[state.flavor===n||state.second===n,state.cone===n,state.extras.includes(n),state.sauce===n][g];
+let creative=false;
+let friend=0;
+let deliveryDraft=null;
+let creativeDraft={state:blank(),history:[]};
+let creations=[];
+let albumSaved=true;
+try{
+ const saved=JSON.parse(localStorage.getItem('sweet-shop-album')||'[]');
+ if(Array.isArray(saved))creations=saved.slice(0,12);
+}catch{}
+
+function drawSample(canvas,recipe){
+ const ctx=canvas.getContext('2d');
+ ctx.clearRect(0,0,360,600);
+ ctx.save();
+ ctx.translate(180,recipe.cone===2?535:570);
+ if(recipe.cone===2)ctx.scale(1.1,1.1);
+ drawCone(ctx,recipe,null);
+ ctx.restore();
+}
+
+function showFriends(){
+ const active=creative?friend:count%names.length;
+ $('kid').src=assets['kid'+active];
+ $('name').textContent=names[active];
+ const queue=$('queue');
+ queue.replaceChildren();
+ const waiting=creative?names.length-1:4-count%5;
+ $('waiting').querySelector('.ribbon').textContent=creative?'送给谁':waiting?'排队中':'今日最后一单';
+ for(let i=1;i<=waiting;i++){
+  const id=(active+i)%names.length;
+  const button=document.createElement('button');
+  button.className='avatar';
+  button.setAttribute('aria-label',creative?'送给'+names[id]:'看看'+names[id]+'的订单');
+  const portrait=img['kid'+id].cloneNode();
+  portrait.alt=names[id];
+  button.append(portrait);
+  button.onclick=()=>{
+   if(locked||pouring||!ready)return;
+   sound();
+   if(creative){
+    friend=id;
+    showFriends();
+    showDesign();
+   }else{
+    previewOrder(id,recipe(count+i));
+   }
+  };
+  queue.append(button);
+ }
+ $('customer').animate([{transform:'translateY(8%)',opacity:.5},{transform:'none',opacity:1}],{duration:330,easing:'ease-out'});
+}
+
+function previewOrder(id,request){
+ const ingredients=[flavors[request.flavor]+'味',containers[request.cone],...request.extras.map(i=>tops[i])];
+ if(request.sauce>=0)ingredients.push(sauces[request.sauce]);
+ modal('<h3>'+names[id]+'的订单</h3><div class="preview"><img alt="" src="'+assets['kid'+id]+'"><canvas width="360" height="600"></canvas></div><div>'+ingredients.join(' · ')+'</div>','继续做当前订单');
+ drawSample($('details').querySelector('canvas'),request);
+}
+
+function showDesign(){
+ $('read').hidden=true;
+ $('order').setAttribute('aria-label','打开作品册');
+ $('customer').setAttribute('aria-label','打开作品册');
+ $('words').style.fontSize='';
+ $('words').innerHTML=state.second>=0
+  ? '<em>'+flavors[state.flavor]+'＋'+flavors[state.second]+'</em><br>双拼好好吃！'
+  : '做个<em>双拼</em>吧！<br>再选一种口味';
+ if(ready)drawSample($('example'),{...state,fill:1});
+}
+
+$('mode').onclick=()=>{
+ if(locked||pouring||!ready)return;
+ cancelAnimation();
+ stopVoice();
+ note('');
+ const draft={state,history:historyStack};
+ if(creative)creativeDraft=draft;
+ else deliveryDraft=draft;
+ creative=!creative;
+ const resume=creative?creativeDraft:deliveryDraft;
+ state=resume.state;
+ historyStack=resume.history;
+ $('game').classList.toggle('creative',creative);
+ $('mode').textContent=creative?'回小铺':'自由做';
+ $('album').hidden=!creative;
+ lastExample=null;
+ showFriends();
+ if(!creative)showOrder();
+ update();
+ sound();
+};
+
+function saveCreation(){
+ creations.unshift({...state,extras:state.extras.slice(),friend});
+ creations=creations.slice(0,12);
+ try{
+  localStorage.setItem('sweet-shop-album',JSON.stringify(creations));
+  albumSaved=true;
+ }catch{albumSaved=false}
+}
+
+function openAlbum(newGift=false){
+ if(locked||pouring)return;
+ const message=creations.length
+  ? '点作品可以再做一份，最近 12 份会留在这里。'
+  : '挑好口味、配料和朋友，送出第一份作品吧！';
+ modal('<h3>'+(newGift?'已送给'+names[friend]+'！':'我的作品册')+'</h3><div>'+message+'</div><div class="gallery"></div>'+(albumSaved?'':'<p>本次作品仅在当前页面保留。</p>'),'继续创作');
+ for(const entry of creations){
+  const card=document.createElement('button');
+  const flavorsText=flavors[entry.flavor]+(entry.second>=0?'＋'+flavors[entry.second]:'');
+  card.innerHTML='<canvas width="360" height="600"></canvas><b>'+flavorsText+'</b><small>送给'+names[entry.friend]+'</small>';
+  drawSample(card.querySelector('canvas'),entry);
+  card.onclick=()=>{
+   $('modal').close();
+   cancelAnimation();
+   keep();
+   const {friend:recipient,...recipe}=entry;
+   friend=recipient;
+   state={...recipe,extras:recipe.extras.slice(),fill:0};
+   showFriends();
+   update();
+   note('配好啦，按住挤吧！');
+  };
+  $('details').querySelector('.gallery').append(card);
+ }
+}
+$('album').onclick=()=>openAlbum();
+
 function update(){
+ if(creative)showDesign();
  $('day').textContent='第 '+(Math.floor(count/5)+1)+' 天';
  $('done').textContent=count%5+' / 5';
  $('money').textContent=coins;
@@ -350,16 +541,21 @@ function update(){
  choices.forEach(el=>el.setAttribute('aria-pressed',selected(+el.dataset.g,+el.dataset.n)));
  let full=state.fill>=1,a=$('action');
  a.classList.toggle('serve',full);
- a.querySelector('b').innerHTML=full?'递给顾客':state.fill>0&&!pouring?'继续挤':'按住挤<span class=long>冰激凌</span>';
+ a.querySelector('b').innerHTML=full?(creative?'送给朋友':'递给顾客'):state.fill>0&&!pouring?'继续挤':'按住挤<span class=long>冰激凌</span>';
  a.querySelector('i').innerHTML=icon(full?'serve':'hand');
  a.querySelector('.meter').style.width=full?'0':state.fill*100+'%';
  render();
 }
 function next(){
  locked=false;historyStack=[];state=blank();order=recipe(count);
- $('kid').src=assets['kid'+count%6];$('name').textContent=names[count%6];
- $('queue').innerHTML=Array.from({length:Math.min(3,4-count%5)},(_,i)=>'<div class="avatar"><img alt="'+names[(count+i+1)%6]+'" src="'+assets['kid'+(count+i+1)%6]+'"></div>').join('');
- $('waiting').style.visibility=count%5===4?'hidden':'';
+ showFriends();
+ showOrder();
+ update();
+}
+function showOrder(){
+ $('read').hidden=false;
+ $('order').setAttribute('aria-label','听订单');
+ $('customer').setAttribute('aria-label','再听一次订单');
  let {flavor:f,cone:c,extras:e,sauce:s}=order;
  let accent=x=>'<em>'+x+'</em>';
  let lines=['我想要'+accent(flavors[f])+(c===0?'甜筒':'味')];
@@ -372,8 +568,7 @@ function next(){
  let factor=Math.min(1,3.21/lines.length,8.15/Math.max(...lines.map(l=>l.replace(/<[^>]+>/g,'').length)));
  $('words').style.fontSize='';
  if(factor<1)$('words').style.fontSize='calc(var(--orderFont, min(1.6cqw,2.7cqh)) * '+factor+')';
- $('customer').animate([{transform:'translateY(38%)',opacity:.2},{transform:'translateY(0)',opacity:1}],{duration:440,easing:'ease-out'});
- update();
+
 }
 function note(text,time=1800){
  clearTimeout(noteTimer);$('note').textContent=text;
@@ -393,7 +588,8 @@ function sound(freq=530,to=840,dur=.12,volume=.065,type='sine',delay=0){
 }
 function stopVoice(){voiceToken++;window.speechSynthesis?.cancel();$('read').style.color=''}
 function read(){
- if(locked)return;
+ if(locked||pouring)return;
+ if(creative){openAlbum();return}
  if(muted){note('先点右上角打开声音吧');return}
  stopVoice();
  const token=voiceToken;
@@ -418,7 +614,7 @@ function modal(html,label){
 }
 $('help').onclick=()=>{
  if(locked||pouring)return;
- modal('<img alt="" src="'+assets.mascot+'"><h3>小店长，欢迎开工！</h3><p>① 看点单图，选好<strong>口味和容器</strong>。点气泡或小朋友可以听订单。</p><p>② <strong>按住粉色按钮</strong>挤冰激凌，松手暂停，装满就会自动停。</p><p>③ 点小料和淋酱装饰，再点一次可以去掉。也可以拖到冰激凌上。</p><p>④ 点<strong>递给顾客</strong>收金币。做错了用左边的箭头撤销，垃圾桶可以重做。</p><p>每天接待 5 位小朋友，慢慢做，不限时！</p>','开始制作')
+ modal('<img alt="" src="'+assets.mascot+'"><h3>小店长，欢迎开工！</h3><p>① 看点单图，选好<strong>口味和容器</strong>。点气泡或小朋友可以听订单。</p><p>② <strong>按住粉色按钮</strong>挤冰激凌，松手暂停，装满就会自动停。</p><p>③ 点一下选小料和淋酱，再点一下取消。提前选好，挤满后会自动加上。</p><p>④ 点<strong>递给顾客</strong>收金币。做错了用左边的箭头撤销，垃圾桶可以重做。</p><p>点排队头像能偷看下一单。点<strong>自由做</strong>可以选两种口味，做双拼送给朋友，收进作品册。</p>','开始制作')
 };
 $('close').onclick=()=>$('modal').close();
 // All coordinates below use the same ice cream model for the order and the machine.
@@ -455,29 +651,102 @@ function piece(c,id,k){
  c.restore()
 }
 const ease=x=>Math.max(0,Math.min(x,1));
-function decorate(c,r,animation){
- if(r.sauce!==-1){
-  c.save();let [dark,light]=syrupColors[r.sauce];
-  let p=animation?.kind==='sauce'?animation.t:1;
-  c.lineCap='round';c.lineJoin='round';
-  const path=new Path2D('M-23 -217 C36 -234 86 -196 38 -184 S-112 -160 -72 -133 S140 -146 75 -103 S-141 -73 -102 -45 Q-85 -25 -44 -34');
-  c.setLineDash([760*p,1200]);c.shadowColor='#662f3166';c.shadowOffsetY=4;c.lineWidth=16;c.strokeStyle=dark;c.stroke(path);
-  c.shadowColor='transparent';c.translate(0,-3);c.lineWidth=3;c.strokeStyle=light;c.stroke(path);
-  c.restore()
- }
- r.extras.forEach((id,idx)=>{
-  let n=[25,12,8,1,37,2][id],t=animation?.kind==='top'&&animation.id===id?animation.t:1;
-  for(let k=0;k<n;k++){
-   let y=-38-((k*71+idx*37+9)%166),x=(110+(y+30)*.35)*Math.sin(5.1*k+idx*6+2.6);
-   if(id===3){x=39;y=-214}
-   if(id===5){x=k?86:-60;y=k?-88:-163}
-   let v=ease((t-.46*(k/n))/.54);
-   if(v===0)continue;
-   c.save();c.translate(x+(1-v)*65,y-440*(1-v*v));c.rotate((1-v)*5);piece(c,id,k);c.restore()
-  }
- })
+// The squeeze bottle and the visible drizzle follow the same curve.
+function syrupPoint(t){
+ const y=-215+t*184;
+ const width=25+77*Math.pow(t,.8);
+ return {x:width*Math.sin(t*16.5+.42),y:y+6*Math.sin(t*16.5+2)};
 }
-function drawCone(c,r,animation,printing=false){
+
+function drizzle(c,id,progress){
+ const [dark,light]=syrupColors[id];
+ const t=ease((progress-.17)/.63);
+ const path=new Path2D();
+ const start=syrupPoint(0),end=syrupPoint(t);
+ path.moveTo(start.x,start.y);
+ for(let i=1;i<120*t;i++){
+  const p=syrupPoint(i/120);
+  path.lineTo(p.x,p.y);
+ }
+ path.lineTo(end.x,end.y);
+ c.save();
+ c.lineCap='round';
+ c.lineJoin='round';
+ if(t>0){
+  c.shadowColor='#64291c80';
+  c.shadowOffsetY=4;
+  c.shadowBlur=3;
+  c.lineWidth=16;
+  c.strokeStyle=dark;
+  c.stroke(path);
+  c.shadowColor='transparent';
+  const drip=12*ease((t-.92)/.08);
+  c.lineWidth=10;
+  c.beginPath();c.moveTo(end.x,end.y);c.lineTo(end.x,end.y+drip);c.stroke();
+  c.save();
+  c.translate(-1,-3);
+  c.lineWidth=3.6;
+  c.strokeStyle=light;
+  c.stroke(path);
+  c.restore();
+ }
+ if(progress<1){
+  const visible=Math.min(ease(progress/.17),ease((1-progress)/.2));
+  const tipX=85+end.x*.43+(1-visible)*190;
+  const tipY=end.y-95-(1-visible)*65;
+  if(t>0&&t<1){
+   c.beginPath();
+   c.moveTo(tipX,tipY);
+   c.bezierCurveTo(tipX-12,tipY+30,end.x,end.y-30,end.x,end.y);
+   c.lineWidth=9;c.strokeStyle=dark;c.stroke();
+   c.lineWidth=2;c.strokeStyle=light;c.stroke();
+  }
+  c.translate(tipX,tipY);
+  c.rotate(-2.59);
+  c.globalAlpha=visible;
+  c.drawImage(img['sauce'+id],-55,0,110,175);
+ }
+ c.restore();
+}
+
+function sprinkle(c,id,idx,progress){
+ const n=[25,12,8,1,37,2][id];
+ const startX=92,startY=-277;
+ if(progress<1){
+  c.save();
+  const visible=Math.min(ease(progress/.16),ease((1-progress)/.26));
+  c.globalAlpha=visible;
+  c.translate(startX+140*(1-visible),startY);
+  c.rotate(-2+.16*Math.sin(progress*24));
+  c.drawImage(img['jar'+id],-63,0,126,130);
+  c.restore();
+ }
+ for(let k=0;k<n;k++){
+  let y=-35-((k*71+idx*37+9)%155);
+  let x=(108+(y+30)*.39)*Math.sin(5.1*k+idx*6+2.6);
+  if(id===3){x=39;y=-214}
+  if(id===5){x=k?86:-60;y=k?-88:-163}
+  const v=ease((progress-.15-.42*k/n)/.41);
+  if(v<=0)continue;
+  const fall=ease(v/.86);
+  const bounce=v>.86?Math.sin((v-.86)*Math.PI/.14)*7:0;
+  c.save();
+  c.translate(startX+(x-startX)*fall,startY+(y-startY)*fall*fall-bounce);
+  c.rotate((1-v)*5);
+  piece(c,id,k);
+  c.restore();
+ }
+}
+function decorate(c,r,animation){
+ if(r.sauce>=0)drizzle(c,r.sauce,animation?.kind==='sauce'?animation.t:1);
+ r.extras.forEach((id,idx)=>{
+  if(animation?.sequence?.some(step=>step.kind==='top'&&step.id===id))return;
+  const active=animation?.kind==='top'&&animation.id===id;
+  sprinkle(c,id,idx,active?animation.t:1);
+ });
+}
+
+function drawCone(c,r,animation){
  let cup=r.cone===2,h=cup?190:288,w=cup?232:189;
  c.save();c.translate(0,-h);
  c.drawImage(img['cone'+r.cone],-w/2,-20,w,h+20);
@@ -489,6 +758,13 @@ function drawCone(c,r,animation,printing=false){
    c.moveTo(-150,28);c.lineTo(-150,edge+26);c.quadraticCurveTo(dx,edge-35,150,edge+26);c.lineTo(150,28);c.closePath();c.clip()
   }
   c.drawImage(img['cream'+r.flavor],-126,-253,252,274);
+  if(r.second>=0){
+   c.save();
+   const twist=new Path2D('M-130 -265 H130 V-212 C90 -170 -73 -205 -130 -116 Z M-130 -20 C-76 -103 103 -48 122 -160 L130 -92 C98 -14 -75 -55 -130 42Z');
+   c.clip(twist);
+   c.drawImage(img['cream'+r.second],-126,-253,252,274);
+   c.restore();
+  }
   c.restore();
   if(f>=1)decorate(c,r,animation)
  }
@@ -511,29 +787,29 @@ function support(c,front){
 }
 function render(){
  if(!order||!ready)return;
- if(order!==lastExample){lastExample=order;
- let example=$('example').getContext('2d');
- example.clearRect(0,0,360,600);example.save();example.translate(180,order.cone===2?535:570);
- if(order.cone===2)example.scale(1.1,1.1);
- drawCone(example,order,null,true);example.restore();}
+ if(!creative&&order!==lastExample){
+  lastExample=order;
+  drawSample($('example'),order);
+ }
  let el=$('work'),c=el.getContext('2d'),ratio=el.clientWidth/el.clientHeight;
  c.clearRect(0,0,760,880);c.save();c.translate(380,0);
  c.scale(760/880/ratio,1);
  const size=Math.min(1.06,ratio*2.36),r=state,base=818,lip=r.cone===2?190:288;
- const dx=pouring?Math.sin(r.fill*Math.PI*6)*32*(1-r.fill*.75):0;
- c.save();c.translate(dx,base);c.scale(size,size);
+ c.save();c.translate(0,base);c.scale(size,size);
  if(r.cone!==2)support(c,false);
  drawCone(c,r,anim);
  if(r.cone!==2)support(c,true);
  c.restore();
  if(pouring){
-  let y=base-size*(lip+Math.min(1,r.fill)*247);
-  let x=dx+Math.sin(r.fill*22)*18;
-  let g=c.createLinearGradient(-46,0,48,0);
-  let palette=[['#ee648d','#ffdde5','#ff94ae'],['#f4c680','#fffefa','#ffe2a8'],['#8d4c34','#f8c79a','#b76547'],['#ae75cc','#ead8fc','#d49ae9']][r.flavor];
+  let y=base-size*(lip+Math.min(1,r.fill)*(r.cone===2?259:244));
+  let x=Math.sin(r.fill*23)*62*(1-r.fill);
+  let g=c.createLinearGradient(-26,0,26,0);
+  let palette=[['#ee648d','#ffdde5','#ff94ae'],['#f4c680','#fffefa','#ffe2a8'],['#8d4c34','#f8c79a','#b76547'],['#ae75cc','#ead8fc','#d49ae9']][r.second>=0&&Math.sin(r.fill*12)<0?r.second:r.flavor];
   palette.forEach((v,i)=>g.addColorStop(i/2,v));
-  c.beginPath();c.moveTo(0,194);c.bezierCurveTo(0,250,x*.64,Math.max(230,y-90),x,y);
-  c.lineWidth=43;c.strokeStyle=g;c.lineCap='round';c.stroke();
+  const reach=ease((performance.now()-pressStart)/115);
+  y=194+(y-194)*reach;
+  c.beginPath();c.moveTo(0,194);c.bezierCurveTo(0,Math.min(250,y),x*.64,Math.max(194,y-90),x,y);
+  c.lineWidth=42-20*Math.pow(r.fill,12);c.strokeStyle=g;c.lineCap='round';c.stroke();
   c.lineWidth=7;c.strokeStyle='#ffffff77';c.stroke()
  }
  c.restore()
@@ -545,73 +821,127 @@ function keep(){
  historyStack.push({...state,extras:state.extras.slice()});
  if(historyStack.length>48)historyStack.shift()
 }
-function cancelAnimation(){cancelAnimationFrame(frames);anim=null}
-function trimmings(kind,id){
- let start=performance.now();anim={kind,id,t:0};
- const prop=img[(kind==='top'?'jar':'sauce')+id].cloneNode();
- const box=$('work').getBoundingClientRect(),origin=$(kind==='top'?'toppings':'syrups').children[id].getBoundingClientRect();
- const sz=Math.min(box.width*.25,box.height*.32);
- const x=box.left+box.width*.76-sz/2,y=box.top+box.height*.23-sz/2;
- const go='translate('+(origin.left+origin.width*.5-x-sz*.5)+'px,'+(origin.top-y)+'px)';
- Object.assign(prop.style,{left:x+'px',top:y+'px',width:sz+'px',height:sz+'px',filter:'drop-shadow(0 5px 5px #62311e4d)'});
- $('fx').append(prop);
- prop.animate([{transform:go,opacity:0},{transform:'rotate(-112deg)',opacity:1,offset:.27},{transform:'rotate(-132deg)',offset:.44},{transform:'rotate(-111deg)',offset:.56},{transform:'rotate(-132deg)',offset:.78,opacity:1},{transform:go,opacity:0}],{duration:830,easing:'ease-in-out'}).onfinish=()=>prop.remove();
+function cancelAnimation(){
+ cancelAnimationFrame(frames);
+ anim=null;
+}
+
+function trimmings(kind,id,sequence=null){
+ cancelAnimation();
+ const start=performance.now();
+ const duration=sequence?(kind==='sauce'?750:550):(kind==='sauce'?1100:830);
+ anim={kind,id,t:0,sequence};
  function tick(now){
-  anim.t=ease((now-start-130)/640);render();
-  if(anim.t<1)frames=requestAnimationFrame(tick);else anim=null;
+  anim.t=ease((now-start)/duration);
+  if(anim.t===1){
+   const nextStep=anim.sequence?.shift();
+   if(nextStep){
+    trimmings(nextStep.kind,nextStep.id,anim.sequence);
+    return;
+   }
+   anim=null;
+  }
+  render();
+  if(anim)frames=requestAnimationFrame(tick);
  }
- frames=requestAnimationFrame(tick)
+ frames=requestAnimationFrame(tick);
 }
+
+function autoDecorate(){
+ const steps=state.extras.map(id=>({kind:'top',id}));
+ if(state.sauce>=0)steps.unshift({kind:'sauce',id:state.sauce});
+ const first=steps.shift();
+ if(first)trimmings(first.kind,first.id,steps);
+}
+
 function choose(g,n){
- if(locked||pouring)return;
- note('');cancelAnimation();render();
- if(g<2&&selected(g,n)){sound();return}
- if(g>=2&&state.fill<1){note('先把冰激凌挤满吧！');sound(400,230);return}
- keep();
- if(g===0||g===1){
-  if(g===0)state.flavor=n;else state.cone=n;
-  if(state.fill>0){
-   Object.assign(state,{fill:0,extras:[],sauce:-1});note('换好啦，再挤一次吧')
-  }
-  sound();$('work').animate([{opacity:.5,transform:'translateY(-4%)'},{opacity:1,transform:'none'}],{duration:280})
- }else if(g===2){
-  if(selected(2,n)){state.extras=state.extras.filter(j=>j!==n);sound(640,400)}
-  else{
-   state.extras.push(n);trimmings('top',n);
-   for(let i=0;i<5;i++)sound(700+Math.random()*500,370,.06,.036,'triangle',.22+i*.075)
-  }
- }else{
-  state.sauce=selected(3,n)?-1:n;
-  if(state.sauce>=0)trimmings('sauce',n);
-  sound(520,180,.39)
+ if(locked||pouring||!ready)return;
+ note('');
+ cancelAnimation();
+ const chosen=selected(g,n);
+ if(g<2&&chosen&&!(creative&&g===0&&state.second>=0)){
+  sound();
+  render();
+  return;
  }
- update()
+ keep();
+ if(g<2){
+  if(g===1)state.cone=n;
+  else if(!creative)state.flavor=n;
+  else if(chosen){
+   if(n===state.flavor)state.flavor=state.second;
+   state.second=-1;
+  }else state.second=n;
+  if(!creative&&g===0&&state.fill>0){
+   state.fill=0;
+   note('口味换好啦，再挤一次吧');
+  }
+  sound();
+  $('work').animate([{opacity:.45,transform:'translateY(-3%)'},{opacity:1,transform:'none'}],{duration:250});
+ }else{
+  const name=groups[g][2][n];
+  if(g===2){
+   if(chosen)state.extras=state.extras.filter(j=>j!==n);
+   else state.extras.push(n);
+  }else state.sauce=chosen?-1:n;
+  if(chosen){
+   sound(640,400);
+   note('已去掉'+name,950);
+  }else if(state.fill<1){
+   sound();
+   note('选好'+name+'，挤满后加上！',1550);
+  }else if(g===2){
+   trimmings('top',n);
+   for(let i=0;i<5;i++)sound(700+Math.random()*500,370,.06,.036,'triangle',.22+i*.075);
+  }else{
+   trimmings('sauce',n);
+   sound(520,180,.39);
+  }
+ }
+ update();
 }
+
 let drag=null;
+function endDrag(){
+ drag?.ghost?.remove();
+ drag=null;
+}
+function inside(el,event,pad=0){
+ const box=el.getBoundingClientRect();
+ return event.clientX>=box.left-pad&&event.clientX<=box.right+pad&&
+        event.clientY>=box.top-pad&&event.clientY<=box.bottom+pad;
+}
 choices.forEach(el=>{
- let g=+el.dataset.g,n=+el.dataset.n;
+ const g=Number(el.dataset.g),n=Number(el.dataset.n);
  el.style.touchAction='none';
  el.onpointerdown=e=>{
-  if(e.button!==0||drag||locked||pouring)return;
-  el.setPointerCapture(e.pointerId);drag={el,x:e.clientX,y:e.clientY,id:e.pointerId};
+  if(e.button!==0||!e.isPrimary||drag||locked||pouring)return;
+  el.setPointerCapture(e.pointerId);
+  drag={x:e.clientX,y:e.clientY,id:e.pointerId};
  };
  el.onpointermove=e=>{
-  if(!drag||drag.id!==e.pointerId)return;
-  if(!drag.ghost&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>10){
-   let ghost=el.firstChild.cloneNode();ghost.style.cssText='width:9vmin;height:11vmin;transform:translate(-50%,-65%) rotate(-15deg);filter:drop-shadow(0 5px 4px #78443166)';
-   $('fx').append(ghost);drag.ghost=ghost
+  if(drag?.id!==e.pointerId)return;
+  const threshold=e.pointerType==='touch'?16:8;
+  if(!drag.ghost&&!inside(el,e,4)&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>threshold){
+   const ghost=el.querySelector('img').cloneNode();
+   ghost.style.cssText='width:9vmin;height:11vmin;transform:translate(-50%,-65%) rotate(-15deg);filter:drop-shadow(0 5px 4px #78443166)';
+   $('fx').append(ghost);
+   drag.ghost=ghost;
   }
-  if(drag.ghost)Object.assign(drag.ghost.style,{left:e.clientX+'px',top:e.clientY+'px'})
+  if(drag.ghost)Object.assign(drag.ghost.style,{left:e.clientX+'px',top:e.clientY+'px'});
  };
  el.onpointerup=e=>{
-  if(!drag||drag.id!==e.pointerId)return;
-  let {left,right,top,bottom}=$('machine').getBoundingClientRect();
-  if(!drag.ghost||(e.clientX>left&&e.clientX<right&&e.clientY>top&&e.clientY<bottom))choose(g,n);
-  drag.ghost?.remove();drag=null
+  if(drag?.id!==e.pointerId)return;
+  const apply=inside(el,e,6)||inside($('machine'),e);
+  endDrag();
+  if(apply)choose(g,n);
  };
- el.onpointercancel=()=>{drag?.ghost?.remove();drag=null};
- el.onclick=e=>{if(!e.detail)choose(g,n)}
+ el.onpointercancel=el.onlostpointercapture=e=>{
+  if(e.pointerId===drag?.id)endDrag();
+ };
+ el.onclick=e=>{if(e.detail===0)choose(g,n)};
 });
+window.addEventListener('blur',endDrag);
 function undo(){
  if(locked||pouring)return;
  note('');cancelAnimation();
@@ -621,13 +951,22 @@ function undo(){
 $('undo').onclick=undo;
 $('trash').onclick=()=>{
  if(locked||pouring)return;
- note('');cancelAnimation();keep();state=blank();sound(390,105,.29);update();note('已重做，点箭头可恢复')
+ cancelAnimation();
+ if(state.fill===0&&state.extras.length===0&&state.sauce===-1&&state.flavor===0&&state.cone===0&&state.second===-1){
+  note('已经是空甜筒啦！');
+  return;
+ }
+ keep();
+ state=blank();
+ sound(390,105,.29);
+ update();
+ note('已清空，点左边箭头可恢复')
 };
 function endPour(){
  if(!pouring)return;
  pouring=false;cancelAnimation();$('machine').classList.remove('pouring');
  update();
- if(state.fill===1){sound(810,1300,.24);$('work').animate([{transform:'translateY(0)'},{transform:'translateY(1%)'},{transform:'none'}],{duration:245})}
+ if(state.fill===1){autoDecorate();sound(810,1300,.24);$('work').animate([{transform:'translateY(0)'},{transform:'translateY(1%)'},{transform:'none'}],{duration:245})}
 }
 function startPour(){
  if(locked||pouring||state.fill>=1)return;
@@ -644,12 +983,21 @@ function startPour(){
  tick(pressStart)
 }
 let action=$('action');
+let pressing=null;
 action.onpointerdown=e=>{
- if(e.button!==0||locked||pouring)return;
- if(state.fill>=1){serve();return}
- action.setPointerCapture(e.pointerId);startPour()
+ if(e.button!==0||!e.isPrimary||pressing||locked||pouring)return;
+ action.setPointerCapture(e.pointerId);
+ pressing={id:e.pointerId,serve:state.fill>=1};
+ if(!pressing.serve)startPour();
 };
-action.onpointerup=action.onpointercancel=action.onlostpointercapture=endPour;
+function releaseAction(e){
+ if(pressing?.id!==e.pointerId)return;
+ const deliver=pressing.serve&&e.type==='pointerup'&&inside(action,e,5);
+ pressing=null;
+ endPour();
+ if(deliver)serve();
+}
+action.onpointerup=action.onpointercancel=action.onlostpointercapture=releaseAction;
 action.oncontextmenu=e=>e.preventDefault();
 action.onkeydown=e=>{
  if(![' ','Enter'].includes(e.key))return;
@@ -658,8 +1006,8 @@ action.onkeydown=e=>{
 };
 action.onkeyup=e=>{if([' ','Enter'].includes(e.key))endPour()};
 action.onclick=e=>{if(e.detail===0&&!pouring){if(state.fill===1)serve();else startPour()}};
-window.addEventListener('blur',endPour);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){endPour();stopVoice()}});
+window.addEventListener('blur',()=>{pressing=null;endPour()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pressing=null;endDrag();endPour();stopVoice()}});
 function mismatch(){
  if(order.cone!==state.cone)return '请换成'+containers[order.cone]+'哦';
  if(order.flavor!==state.flavor)return '我想要'+flavors[order.flavor]+'味哦';
@@ -676,6 +1024,7 @@ function reward(){
   $('fx').append(dot);
   dot.animate([{transform:'scale(0)'},{opacity:1,transform:'translate('+Math.cos(angle)*d+'px,'+Math.sin(angle)*d+'px) rotate(270deg)'},{opacity:0,transform:'translate('+Math.cos(angle)*d*1.3+'px,'+(Math.sin(angle)*d+120)+'px) rotate(520deg)'}],{duration:1000,easing:'ease-out'}).onfinish=()=>dot.remove()
  }
+ if(creative)return;
  for(let j=0;j<5;j++){
   let coin=img.coin.cloneNode();coin.style.cssText='width:6vmin;height:6vmin;left:'+x+'px;top:'+y+'px;opacity:0';
   $('fx').append(coin);
@@ -685,13 +1034,14 @@ function reward(){
 function serve(){
  if(locked||pouring||state.fill<1)return;
  cancelAnimation();render();
- const error=mismatch();
+ const error=creative?'':mismatch();
  if(error){
   sound(280,165,.24);note(error,2450);
   $('order').animate([0,-2,2,-2,0].map(n=>({transform:'rotate('+n+'deg)'})),{duration:340});return
  }
  locked=true;stopVoice();note('');
  const earn=10+2*order.extras.length+(order.sauce===-1?0:3);
+ if(creative)saveCreation();
  const w=$('work').getBoundingClientRect(),k=$('kid').getBoundingClientRect(),destX=k.left+k.width*.54-w.left-w.width/2,destY=k.top+k.height*.66-w.top-w.height/2;
  let flight=$('work').cloneNode();flight.id='';const fc=flight.getContext('2d');fc.translate(380,818);fc.scale(760/880*w.height/w.width,1);const zoom=Math.min(1.06,w.width/w.height*2.36);fc.scale(zoom,zoom);drawCone(fc,state,null);
  Object.assign(flight.style,{left:w.left+'px',top:w.top+'px',width:w.width+'px',height:w.height+'px'});
@@ -699,17 +1049,24 @@ function serve(){
  flight.animate([{transform:'none'},{transform:'translate('+destX*.55+'px,'+(destY*.5-90)+'px) rotate(-10deg) scale(.86)'},{transform:'translate('+destX+'px,'+destY+'px) scale(.57)'}],{duration:600,fill:'forwards',easing:'ease-in-out'});
  sound(420,930,.32);
  setTimeout(()=>{
-  reward();note('谢谢你！ +'+earn+' 金币',1500);
+  reward();note(creative?'谢谢你，真好吃！':'谢谢你！ +'+earn+' 金币',1500);
   $('customer').animate([{transform:'none'},{transform:'translateY(-4%)'},{transform:'none'}],{duration:400,iterations:2});
   flight.animate([{opacity:1},{opacity:0}],{duration:680,fill:'forwards'})
  },600);
  setTimeout(()=>{
+  if(creative)return;
   count++;coins+=earn;save();$('money').textContent=coins;$('done').textContent=((count-1)%5+1)+' / 5';
   $('money').animate([{transform:'scale(1.46)'},{transform:'none'}],{duration:340})
  },1400);
  setTimeout(()=>{
   $('work').style.opacity='';flight.remove();note('');
-  if(count%5===0){
+  if(creative){
+   locked=false;
+   state=blank();
+   historyStack=[];
+   update();
+   openAlbum(true);
+  }else if(count%5===0){
    modal('<img src="'+assets.coin+'" alt=""><h3>第 '+count/5+' 天营业结束！</h3>今天服务了 5 位小朋友<br>一共攒下 <strong>'+coins+' 枚金币</strong>','开始下一天');
    $('modal').addEventListener('close',next,{once:true})
   }else next()
