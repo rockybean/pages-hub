@@ -457,3 +457,6 @@
  #game #words{--orderFont:min(2.6cqw,2.89cqh)}
  #game .tag{font-size:2.12cqw}
 }
+@media(min-aspect-ratio:1/1) and (max-aspect-ratio:5/4) and (min-height:545px){
+ #game header .round{width:6.2cqh;height:6.2cqh;padding:1.25cqh}
+}

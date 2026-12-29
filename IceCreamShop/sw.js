@@ -1,7 +1,7 @@
 // Only control this game. A complete file set must download before activation.
 const base=self.registration.scope;
 const prefix='ice-island:'+base+':';
-const cacheName=prefix+'14c8cad2efb710';
+const cacheName=prefix+'fe5cbec4850460';
 const paths=[
  "app.webmanifest",
  "apple-touch-icon.png",
