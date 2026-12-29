@@ -1,0 +1,131 @@
+/* The visible postcard is also the crop used for export. */
+.studio{
+ --card-ink:#804828;
+ --rim:clamp(5px,1.2vmin,13px);
+ --tool:clamp(42px,6.35vmin,72px);
+ --gutter:clamp(7px,1.48vmin,18px);
+ position:absolute;inset:0;isolation:isolate;
+ background:radial-gradient(circle,#ffffff36 0 12%,transparent 14%) 0 0/3vmin 3vmin,linear-gradient(166deg,#55cce6,#8cead3 70%,#5fdcc1);
+ color:var(--card-ink);container-type:size;touch-action:none;overflow:hidden;
+}
+#cardDesign{
+ position:absolute;top:calc(var(--t) + var(--dial) + var(--gutter));
+ left:var(--l);right:var(--r);bottom:calc(var(--b) + min(21cqh,19cqw) + var(--gutter));
+ border:var(--rim) solid #fff9e6;outline:2px solid #f8be85;border-radius:2.9vmin;overflow:hidden;
+ box-shadow:0 .55vmin #c99063,0 1vmin 1.3vmin #22576666;
+ touch-action:none;background:#fff1cd;
+}
+#cardArt{position:absolute;inset:0;overflow:hidden}
+#postcardBackground{width:100%;height:100%;object-fit:cover;object-position:50% 50%}
+#stickerTray{
+ position:absolute;bottom:var(--b);height:min(21cqh,19cqw);left:var(--l);right:var(--r);border-radius:2.9vmin;display:flex;
+ flex-direction:column;align-items:center;justify-content:space-between;background:linear-gradient(#fffdf2,#fff1c9);
+ padding:clamp(4px,.8vmin,12px) .5em;gap:.6vmin;
+ border:3px solid white;box-shadow:0 .4vmin 0 #dd9156,0 .88vmin 1.1vmin #1a795b5e
+}
+.studio-row{display:flex;align-items:center;justify-content:center;gap:var(--gutter)}
+#cardTabs{width:100%;gap:1.6vmin}
+#cardTabs button{
+ display:flex;align-items:center;justify-content:center;gap:.23em;min-height:1.95em;
+ color:#904624;font-size:clamp(14px,2.18vmin,27px);
+ padding:0 .8em;border-radius:3em;line-height:1.15;background:#ffe8bf;box-shadow:inset 0 .09em .15em #b958163d;
+}
+#cardTabs button img{height:1.45em;width:1.45em;flex:none}
+#cardTabs button[aria-pressed=true]{color:white;background:linear-gradient(#ff90a7,#f44c79);box-shadow:0 .15em #bd315c;text-shadow:0 .09em #b73262}
+#cardTabs small{font:inherit;font-size:.8em;margin-left:.12em}
+#stickerTray .studio-scroll{width:100%;gap:1vmin;flex:1;min-height:0}
+.studio .toy{width:var(--tool);height:var(--tool);flex:none}
+.studio .toy:disabled{opacity:.5;box-shadow:none}
+#cardTypes{position:absolute;top:var(--t);left:calc(var(--l) + var(--dial) + var(--gutter))}
+#cardTypes button{overflow:hidden;border:3px solid #fff;box-shadow:0 2px #438db0,0 3px 3px #3c75916b}
+#cardTypes button img{object-fit:cover}
+#cardTypes button[aria-pressed=true]{border-color:#ffdf52;outline:2px solid #da7733}
+#cardTypes button[aria-pressed=true]:after{content:'✓';position:absolute;right:1%;bottom:0;background:#ff9053;border-radius:50%;color:white;font-size:calc(var(--tool)*.33);width:1.4em;height:1.4em;line-height:1.4}
+#studioName{
+ display:flex;align-items:center;gap:.2em;
+ position:absolute;left:50%;transform:translateX(-50%) rotate(-3deg);top:var(--t);
+ color:#fb507d;font-size:min(4.6cqh,3cqw);letter-spacing:.06em;line-height:1;
+ text-shadow:0 .07em #be2858;
+ filter:drop-shadow(.075em 0 white) drop-shadow(-.075em 0 white) drop-shadow(0 .075em white) drop-shadow(0 -.075em white) drop-shadow(0 .09em #0d88a8)
+}
+#studioName img{width:1.2em;height:1.4em;transform:rotate(-6deg)}
+#stickerBar{position:absolute;right:calc(var(--r) + var(--dial) + var(--gutter));top:var(--t)}
+#stickerBar svg{stroke-width:3.5}
+#photograph{background:linear-gradient(#ff9cb4,#f14274);color:white;box-shadow:0 .36vmin #bf315e,0 .69vmin .42vmin #66365455}
+#stickerList{height:100%;min-width:0;flex:1;gap:1.7vmin}
+#stickerList button{
+ position:relative;height:95%;aspect-ratio:1;padding:0;border:0;
+ border-radius:1.55vmin;background:#fff6e3;box-shadow:0 2px #f3bb85,0 3px 6px #d799754d,inset 0 2px white;
+ flex:none;touch-action:none;
+}
+#stickerList img{height:98%;filter:drop-shadow(0 2px 1px #a2563836);transition:transform .23s}
+#stickerList .mystery img{filter:grayscale(1) opacity(.42)}
+.mystery:after{content:'?';position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(22px,5.5vmin,68px);color:#aa6847;-webkit-text-stroke:.03em white}
+@media(hover:hover){#stickerList button:hover img{transform:translateY(-5%) rotate(-6deg)}}
+#noStickers{font-size:clamp(13px,2.2vmin,27px);text-align:center}
+.stuck,.ghostSticker{
+ display:block;position:absolute;touch-action:none;aspect-ratio:1;transform:translate(-50%,-50%) rotate(var(--angle,0deg));border-radius:28%;
+}
+.stuck img,.ghostSticker img{
+ filter:drop-shadow(2px 0 #fff) drop-shadow(-2px 0 #fff) drop-shadow(0 2px #fff) drop-shadow(0 -2px #fff) drop-shadow(0 .32vmin .32vmin #61281561)
+}
+.studio .stuck:active:not(:disabled){transform:translate(-50%,-50%) rotate(var(--angle,0deg))}
+.stuck[aria-pressed=true]{outline:max(2px,.35vmin) dashed #fff;box-shadow:0 0 0 max(3px,.46vmin) #f58b28cc;background:#ffffff0d}
+.ghostSticker{position:fixed;pointer-events:none;z-index:32;opacity:.95}
+#emptySign{
+ position:absolute;top:64%;left:50%;transform:translate(-50%,-50%);display:flex;align-items:center;
+ gap:.5em;background:#fff8d6ed;color:#8e4227;font-size:clamp(15px,2.7vmin,31px);white-space:nowrap;line-height:1.55;
+ border:.12em solid white;border-radius:2em;box-shadow:0 .15em #dc9758,0 .28em .6em #80391836;padding:.42em 1.1em .42em .6em;pointer-events:none;
+}
+#emptySign img{width:2.28em;height:2.28em;animation:wobbleStar 2.1s ease-in-out infinite}
+#emptySign:after{content:'';position:absolute;border:.51em solid transparent;border-top-color:#fff9e6;top:100%;left:45%}
+#photoPreview img{pointer-events:auto;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto;-webkit-user-drag:auto;width:100%;height:auto;max-height:56dvh;border-radius:.7em;margin-bottom:.7em}
+#photoPreview a{display:inline-block;text-decoration:none;line-height:1.2}
+#photoPreview p{margin:.25em auto .8em;font-size:.8em}
+@media(max-aspect-ratio:4/3){
+ #studioName{display:none}
+ #stickerTray{height:23cqw;min-height:min(142px,24cqh);max-height:24cqh}
+ #cardDesign{bottom:calc(var(--b) + min(24cqh,max(23cqw,142px)) + var(--gutter))}
+}
+@media(max-width:730px) and (orientation:portrait){
+ .studio{--tool:clamp(39px,10.1cqw,48px);--gutter:2cqw}
+ #cardTypes{left:calc(50% - 5.15em);gap:3cqw}
+ #cardTypes button{width:3em;height:2.67em;border-radius:.7em}
+ #cardDesign{bottom:calc(var(--b) + 205px)}
+ #stickerTray{height:142px;min-height:0;max-height:27cqh}
+ #stickerList{gap:1.9cqw}
+ #stickerBar{top:auto;bottom:calc(var(--b) + 153px);justify-content:center;left:var(--l);right:var(--r);gap:3.35cqw}
+ #cardTabs{justify-content:space-around;gap:1cqw}
+ #cardTabs button{font-size:clamp(13px,3.52cqw,18px);padding:0 .62em;min-height:36px}
+ #cardTabs button img{display:none}
+ #cardTabs small{font-size:.86em}
+ #cardTabs button:first-child{padding-inline:.5em}
+ #stickerTray{padding-inline:1cqw}
+ #stickerTray .studio-scroll{gap:.4vmin}
+}
+@media(orientation:landscape) and (max-height:535px){
+ .studio{--tool:clamp(34px,9cqh,46px);--gutter:1.1cqw}
+ #studioName{display:none}
+ #cardDesign{bottom:calc(var(--b) + 24cqh + var(--gutter))}
+ #stickerTray{height:24cqh;padding-block:3px}
+ #cardTabs button{font-size:clamp(12px,3.2cqh,17px)}
+ #stickerList{gap:1.5cqw}
+ #cardTypes,#stickerBar{top:calc(var(--t) + 2px)}
+}
+#cardTabs button{min-height:clamp(34px,4.6vmin,48px)}
+@media(orientation:landscape) and (max-height:535px){
+ #cardTabs button{min-height:clamp(28px,7.6cqh,36px)}
+}
+@media(orientation:landscape) and (max-width:630px){
+ .studio{--tool:clamp(32px,6.8cqw,40px);--gutter:1cqw}
+ #studioName{display:none}
+ #stickerBar,#cardTypes{top:calc(var(--t) + 4px)}
+}
+@media(orientation:landscape) and (max-width:490px){
+ #cardTypes{left:50%;transform:translateX(-50%)}
+ #stickerBar{top:auto;bottom:calc(var(--b) + 24cqh + 7px);left:var(--l);right:var(--r);gap:2cqw}
+ #cardDesign{bottom:calc(var(--b) + 24cqh + 48px)}
+}
+#newPaper{color:#834024;background:linear-gradient(#fffdf5,#ffdf90);text-shadow:none;box-shadow:0 .22em #d08b51}
+#photoPreview .marshmallow{line-height:1.4;white-space:nowrap;padding-inline:1.18em}
+@media(max-width:400px){#photoPreview .marshmallow{font-size:1em;padding-inline:.9em}}

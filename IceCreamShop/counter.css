@@ -1,0 +1,80 @@
+#fruitCake{
+ position:absolute;left:4%;bottom:8%;width:22%;min-width:38px;max-width:12cqh;aspect-ratio:1;
+ border:.26cqw solid white;box-shadow:0 .23cqw #d49549,0 .44cqw .33cqw #a34c5366;
+ border-radius:50%;background:linear-gradient(#fffbd6,#ffde82);
+}
+#fruitCake>img{position:absolute;width:90%;height:78%;bottom:6%;left:5%;filter:drop-shadow(0 1px 1px #a2572b50)}
+#fruitCake span img{width:40%;height:40%;top:16%;left:10%;position:absolute;z-index:1}
+#fruitCake span img:nth-child(2){left:48%;transform:rotate(20deg)}
+#fruitCake span img:nth-child(3){left:29%;top:3%;transform:rotate(-12deg)}
+#fruitCake:after{
+ content:'+';display:grid;place-items:center;color:white;position:absolute;right:-5%;bottom:-8%;line-height:1;
+ font-size:clamp(13px,1.7cqw,3cqh);border-radius:50%;background:#4ab242;width:1.13em;height:1.13em;border:1px solid white;z-index:2;
+}
+#fruitCake.fresh-picked{animation:basketTilt 3s ease-in-out infinite}
+@keyframes basketTilt{75%,100%{transform:none}82%{transform:rotate(8deg)}90%{transform:rotate(-9deg)}}
+#fruitBoard{width:min(590px,92vw);overscroll-behavior:contain;touch-action:manipulation}
+#fruitBoard h2{margin:.3em .75em .8em;height:auto;font-size:1.44em;line-height:1.2;letter-spacing:.02em}
+#fruitBoard h2:before,#fruitBoard h2:after{display:none}
+#fruitTools{display:grid;gap:1em}
+#fruitPlate{
+ width:100%;height:clamp(100px,29dvh,300px);border:.25em solid #f7cd92;
+ box-shadow:0 .17em #c77c41,inset 0 .14em #fff3b4,inset 0 -.4em #f5bd6f;
+ background:repeating-linear-gradient(0deg,#fff3ba66 0 1px,#fac18930 2px 7px),
+ repeating-linear-gradient(0deg,#f9be7f,#ffd994 1%,#ffda9e 15%,#fabb77 16%);
+ border-radius:1.6em;touch-action:none;display:grid;place-items:center;overflow:hidden;
+}
+#fruitPlate:active{transform:none}
+#fruitPlate:before{position:absolute;content:'';width:48%;height:25%;bottom:5%;background:radial-gradient(closest-side,#6021067c,transparent)}
+#fruitPlate img{position:absolute;height:81%;width:70%;filter:drop-shadow(0 .21em .09em #993d1a55)}
+#fruitPlate i{font-size:1em;height:80%;position:absolute;top:11%;left:50%;border-left:.2em dashed #fff;filter:drop-shadow(0 .1em .08em #873510)}
+#fruitPlate svg{width:2.5em;height:2.5em;position:absolute;top:0;left:-1.1em;animation:sliceHint 1.8s ease-in-out infinite}
+@keyframes sliceHint{0%,100%{transform:translateY(0);opacity:0}25%{opacity:1}81%{transform:translateY(min(13dvh,7em));opacity:1}}
+#fruitPlate.cut img{
+ width:43%;height:75%;animation:halves .91s cubic-bezier(.24,.01,.13,1.21) forwards;
+ left:6%;transform:rotate(-10deg);--shift:50%;
+}
+#fruitPlate.cut img+img{left:51%;transform:rotate(10deg) scaleX(-1);--shift:-50%}
+@keyframes halves{from{translate:var(--shift) 0;scale:.8 1}70%{translate:0 -6%;scale:1.03}to{translate:0 0;scale:1}}
+#fruitPlate b{position:absolute;width:.48em;height:.48em;border:1px solid #fff7;border-radius:50%;animation:fruitJuice .64s ease-out forwards}
+@keyframes fruitJuice{to{transform:translate(var(--x),var(--y)) scale(.3);opacity:0}}
+#fruitTypes{display:flex;justify-content:center;gap:.46em}
+#fruitTypes button{
+ flex:0 1 4.1em;border-radius:.78em;font-size:.9em;line-height:1.55;
+ background:#ffe1ad;border:.13em solid transparent;box-shadow:0 .16em #d59c5a;white-space:nowrap;
+}
+#fruitTypes img{height:min(7dvh,3.2em);width:100%;padding-top:.2em}
+#fruitTypes [aria-pressed=true]{background:#fffdf6;border-color:#fe7696;box-shadow:0 .16em #d73b61}
+#fruitBoard footer{display:flex;justify-content:center;gap:.9em}
+#fruitBoard footer:has(button:not([hidden])){margin-top:1em}
+#fruitBoard footer button{font-size:1em;padding:.5em 1.23em}
+#fruitClear{background:linear-gradient(#fffdf2,#ffe6c1);text-shadow:none;color:#784121;box-shadow:0 .2em #d78b57}
+#noFruit img{width:auto;height:min(22dvh,145px);margin:auto}
+#noFruit p{margin:.6em auto}
+@media(max-aspect-ratio:5/4){
+ #fruitCake{max-width:13cqw}
+}
+@media(max-width:510px){
+ #fruitTypes{gap:.35em;font-size:1em}
+ #fruitTypes img{height:2.8em}
+ #fruitBoard{padding-inline:.85em}
+}
+@media(max-height:480px){
+ #fruitBoard{padding-block:.52em .85em}
+ #fruitBoard h2{font-size:1.24em;margin:0 auto .4em}
+ #fruitTools{gap:.6em}
+ #fruitPlate{height:31dvh}
+ #fruitBoard footer:has(button:not([hidden])){margin-top:.76em}
+}
+.farm-world .farm-deliver{
+ position:absolute;bottom:-4%;left:50%;translate:-50% 0;
+ background:linear-gradient(#59e6d4,#0ebcaa);color:white;
+ padding:.36em 1.15em;white-space:nowrap;line-height:1.35;min-height:min(44px,9cqh);
+ border:var(--frame) solid white;border-radius:3em;
+ font-size:var(--f-size);box-shadow:0 .2em #058381,0 .34em .28em #71461b69;
+ text-shadow:0 .1em #177470;
+}
+@media(max-height:480px){
+ #fruitBoard h2{margin:.26em 2em .65em}
+ #fruitBoard .dismiss{top:.34em}
+}

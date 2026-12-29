@@ -1,0 +1,263 @@
+/* 甜筒接接乐 */
+.scoop-park {
+  --scoop-ink: #7c402a;
+  --scoop-coral: #f84e75;
+  --scoop-paper: #fff9e8;
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  container-type: size;
+  overflow: hidden;
+  color: var(--scoop-ink);
+  font-weight: 800;
+  background: #78edff;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: none;
+}
+
+.scoop-park * { box-sizing: border-box }
+.scoop-park [hidden] { display: none !important }
+.scoop-park button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  line-height: 1.25;
+  white-space: nowrap;
+  touch-action: none;
+  cursor: pointer;
+}
+
+.scoop-park button:focus-visible {
+  outline: 4px solid #0866ba;
+  outline-offset: 3px;
+}
+
+.scoop-park img { user-select: none; pointer-events: none }
+.scoop-park .scoop-scene,
+.scoop-park .scoop-field,
+.scoop-park .scoop-play {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+}
+.scoop-park .scoop-field { pointer-events: none }
+.scoop-park .scoop-play { touch-action: none; cursor: grab }
+.scoop-park .scoop-play:active { cursor: grabbing }
+.scoop-park button.scoop-lane, .scoop-park button.scoop-lane:active:not(:disabled) {
+  position: absolute;
+  transform: translate(-50%,-50%);
+  background: transparent;
+  border-radius: 48%;
+}
+.scoop-park button.scoop-order {
+  position: absolute;
+  top: max(1.6cqh, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  height: 10.2cqh;
+  min-height: 46px;
+  max-height: 116px;
+  max-width: calc(100% - 136px);
+  padding: .22em .52em .22em .22em;
+  gap: .55em;
+  border-radius: 5em;
+  font-size: clamp(15px, min(2.63cqw, 3.45cqh), 40px);
+  background: linear-gradient(#fffef2, var(--scoop-paper));
+  border: .12em solid #ffe8bc;
+  box-shadow: inset 0 .12em #fff, inset 0 -.12em #ffe8bf, 0 .15em #d8884a, 0 .28em .36em #286ca541;
+  transition: opacity 180ms;
+}
+.scoop-park button.scoop-order:active { transform: translate(-50%, 2px) }
+.scoop-portrait {
+  position: relative;
+  display: block;
+  flex: none;
+  aspect-ratio: 1;
+  height: 100%;
+  border-radius: 50%;
+  background: linear-gradient(#ffbc9f,#ffe8b4);
+}
+.scoop-portrait img {
+  position: absolute;
+  height: 134%;
+  width: 119%;
+  top: -17%;
+  left: -10%;
+  object-fit: contain;
+  filter: drop-shadow(0 .08em .06em #9335174d);
+}
+.scoop-words {
+  display: flex;
+  align-items: center;
+  gap: .6em;
+  padding-inline: .1em .2em;
+}
+.scoop-label {
+  letter-spacing: .02em;
+  -webkit-text-stroke: .025em;
+}
+.scoop-dots { display: flex; gap: .18em }
+.scoop-dot {
+  display: grid;
+  place-content: center;
+  position: relative;
+  width: 1.65em;
+  height: 1.65em;
+  border-radius: 50%;
+  background: #ffeac9;
+  color: #ab6a34;
+  line-height: 1;
+  box-shadow: inset 0 .08em .08em #cb8b526b, 0 .08em white;
+}
+.scoop-dot img {
+  position: absolute;
+  object-fit: contain;
+  width: 95%;
+  height: 95%;
+  left: 2.5%;
+  top: 2.5%;
+}
+.scoop-dot.scoop-filled { background: #a6f8d4; animation: scoop-pop .38s both }
+.scoop-dot.scoop-filled:after {
+  content: '';
+  position: absolute;
+  bottom: -.01em;
+  right: 0;
+  height: .4em;
+  width: .22em;
+  border: solid white;
+  border-width: 0 .12em .12em 0;
+  transform: rotate(45deg);
+  filter: drop-shadow(0 .04em .045em #007861);
+}
+@keyframes scoop-pop {
+  0% { transform: scale(.65) }
+  56% { transform: scale(1.2) }
+  100% { transform: none }
+}
+.scoop-ending {
+  display: flex;
+  position: absolute;
+  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  inset: 0;
+  padding: 0 4cqw;
+  pointer-events: none;
+}
+.scoop-park button.scoop-share, .scoop-park button.scoop-share:active:not(:disabled) {
+  position: absolute;
+  inset: 16% 0;
+  width: 100%;
+  background: transparent;
+  transform: none;
+  pointer-events: auto;
+}
+.scoop-cheer {
+  position: absolute;
+  top: max(6cqh, env(safe-area-inset-top));
+  text-align: center;
+  color: #f7436e;
+  font-weight: 900;
+  font-size: clamp(22px, min(5.2cqh,6.55cqw), 58px);
+  line-height: 1.35;
+  letter-spacing: .03em;
+  -webkit-text-stroke: .23em var(--scoop-paper);
+  paint-order: stroke fill;
+  filter: drop-shadow(0 .08em #b75337) drop-shadow(0 .15em .12em #3571b04a);
+}
+.scoop-cheer.scoop-thanks { animation: scoop-thanks 2.18s both }
+@keyframes scoop-thanks {
+  0%,85% { opacity: 0; transform: scale(.87) }
+  94% { opacity: 1; transform: scale(1.05) }
+  to { opacity: 1; transform: none }
+}
+.scoop-actions {
+  position: absolute;
+  bottom: max(5.2cqh, env(safe-area-inset-bottom));
+  display: flex;
+  gap: min(3cqw,3.5cqh);
+  justify-content: center;
+  pointer-events: auto;
+}
+.scoop-park .scoop-actions button {
+  gap: .3em;
+  min-height: 48px;
+  padding: .53em 1.15em;
+  font-size: clamp(17px,min(4cqh,4.8cqw), 38px);
+  font-weight: 900;
+  letter-spacing: .045em;
+  color: white;
+  text-shadow: 0 .08em #b83555;
+  border-radius: 3em;
+  border: .11em solid #ba3954;
+  background: linear-gradient(#ff9db5,#ff567d 68%,#f14468);
+  box-shadow: inset 0 .14em .04em #ffd9dd, inset 0 -.13em #e6355c, 0 .17em #ac3051, 0 .32em .42em #75351555;
+}
+.scoop-park .scoop-actions .scoop-back {
+  background: linear-gradient(white, #fff1c7);
+  color: #8d542d;
+  border-color: #d5924d;
+  box-shadow: inset 0 .13em white, inset 0 -.12em #ffda92, 0 .17em #bd7541, 0 .32em .42em #75351544;
+  text-shadow: none;
+}
+.scoop-park .scoop-actions button:active { transform: translateY(.13em) scale(.97) }
+.scoop-park .scoop-actions img {
+  width: 1.55em;
+  height: 1.68em;
+  margin: -.27em 0 -.16em -.37em;
+  object-fit: contain;
+  filter: drop-shadow(0 .07em .07em #ad3352);
+}
+.scoop-park .scoop-actions .scoop-give { position: relative }
+.scoop-park .scoop-actions .scoop-give:after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: -.26em;
+  border-radius: inherit;
+  border: .18em solid #fff6bb;
+  animation: scoop-pulse 1.45s ease-in-out infinite;
+}
+@keyframes scoop-pulse {
+  from { opacity: .95; transform: scale(.97) }
+  85%,to { opacity: 0; transform: scale(1.21,1.38) }
+}
+.scoop-announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@media (max-aspect-ratio: 4/5) {
+  .scoop-park button.scoop-order {
+    top: max(2cqh, env(safe-area-inset-top));
+    font-size: clamp(14px, min(4.5cqw,2.65cqh),32px);
+    height: 10.2cqh;
+    max-width: calc(100% - 121px);
+    padding-right: .88em;
+    gap: .42em;
+  }
+  .scoop-words { flex-direction: column; gap: .24em; justify-content: center }
+  .scoop-dot { height: 1.56em; width: 1.56em }
+  .scoop-cheer { top: 12cqh }
+  .scoop-actions { bottom: max(7.2cqh, env(safe-area-inset-bottom)) }
+}
+@media (max-height: 500px) {
+  .scoop-park button.scoop-order { min-height: 0; height: 11.4cqh; font-size: min(3.8cqh, 2.6cqw) }
+  .scoop-cheer { top: 4.3cqh; font-size: clamp(18px,5.5cqh,25px) }
+  .scoop-park .scoop-actions button { min-height: 38px; padding-block: .36em }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scoop-park * { transition: none !important; animation: none !important }
+}
