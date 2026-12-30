@@ -279,12 +279,12 @@ function tutorial(m,number=0){
   step=number
   preview=false
   const total=m.steps.length, resume=state.progress[m.id]
-  let content
+  let content, controls
   if(!step) {
     content=`<h3>准备 ${total} 块积木 <small>颜色不限</small></h3><div class="pieces">${partsList(m)}</div>
       ${Library.checklist(m)}
-      <p>${m.fit}</p>${safety()}
-      <div class="row">${resume?'<button class="plain" data-do="restart">从头搭</button>':''}
+      <p>${m.fit}</p>${safety()}`
+    controls=`<div class="row">${resume?'<button class="plain" data-do="restart">从头搭</button>':''}
       <button class="primary" data-do="start">${resume?'继续第 '+resume+' 步':'开始搭建'}${icon('next')}</button></div>`
   } else if(step<=total){
     delete state.progress[m.id]
@@ -292,12 +292,11 @@ function tutorial(m,number=0){
     persist()
     const [key,color,,,actor,action,say,,,part]=m.steps[step-1]
     const file=(m.mode?m.mode+'-':'')+key+'-'+palette[color]+'-1'
-    content=`<div class="row"><b>第 ${step} / ${total} 步</b><span class="actor">${icon('people')}${actor==='一起'?'一起搭':actor+'来放'}</span></div>
+    content=`<div class="row stepInfo"><b>第 ${step} / ${total} 步</b>${part?'<b class="part">'+part+'</b>':''}<span class="actor">${icon('people')}${actor==='一起'?'一起搭':actor+'来放'}</span></div>
       <div class="progress${total>10?' numbered':''}">${m.steps.map((_,i)=>`<button data-step="${i+1}" aria-label="第 ${i+1} 步" class="${i<step?'on':''}" ${i+1===step?'aria-current="step"':''}>${total>10?i+1:''}</button>`).join('')}</div>
-      ${part?'<b class="part">'+part+'</b>':''}
       <div class="newPiece"><img src="${picture(file)}" alt=""><b>拿${['cyl','beam'].includes(key)?'一根':'一块'}${shapes[key][0]}</b><small>图中为${color}色</small></div>
-      <h3 class="instruction">${action}</h3><p class="say">${icon('chat')}${say}</p>
-      <div class="row"><button class="plain" data-do="prev">${icon('back')}${step===1?'准备材料':'上一步'}</button>
+      <h3 class="instruction">${action}</h3><p class="say">${icon('chat')}${say}</p>`
+    controls=`<div class="row"><button class="plain" data-do="prev">${icon('back')}${step===1?'准备材料':'上一步'}</button>
       <button class="primary" data-do="next">${step===total?'搭好啦':'下一步'}${icon(step===total?'check':'next')}</button></div>`
   } else {
     delete state.progress[m.id]
@@ -309,14 +308,14 @@ function tutorial(m,number=0){
     content=`<div class="success" role="status">${icon('medal')}<h3>${done===100?'100 关全部通关！':'我们搭好啦！'}</h3></div>
       <b>已通关 ${done} / 100 · ${done===100?'你们是积木大师！':'还差 '+(100-done)+' 关'}</b>
       <button class="boom" data-do="boom">${icon('star')}再放一次烟花</button>
-      <h3>搭完接着玩</h3><p>${done===100?'说出你们最喜欢的作品，击个掌，庆祝一起完成了一百关！':m.play}</p>
-      <div class="row"><button class="plain" data-do="restart">${icon('refresh')}再搭一次</button>
+      <h3>搭完接着玩</h3><p>${done===100?'说出你们最喜欢的作品，击个掌，庆祝一起完成了一百关！':m.play}</p>`
+    controls=`<div class="row"><button class="plain" data-do="restart">${icon('refresh')}再搭一次</button>
       <button class="primary" data-do="${done===100?'close':'advance'}">${done===100?'完成':backToLibrary?'回组件库':'下一关'}${icon(done===100?'check':'next')}</button></div>`
   }
   const finished=step>total
   const stage=step?studioStage(m):`<div class="stage" style="--bg:${m.bg}">${scene(m)}</div>`
   show('第 '+m.number+' 关 · '+m.name+(m.flat&&!finished?' · 平铺':''),`<div class="lesson">${stage}
-    <div class="copy">${content}</div></div>${finished?'<canvas id="fireworks" aria-hidden="true"></canvas>':''}`,'wide'+(step?' studio':'')+(finished?' celebrating':''))
+    <div class="copy"><div class="lessonText">${content}</div>${controls}</div></div>${finished?'<canvas id="fireworks" aria-hidden="true"></canvas>':''}`,'wide'+(step?' studio':'')+(finished?' celebrating':''))
   if(step){
     panel.querySelector('.dialogHead').append(music.button())
     if(document.fullscreenEnabled){

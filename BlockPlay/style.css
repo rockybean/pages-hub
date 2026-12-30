@@ -1,6 +1,17 @@
 /* Pan through the catalogue and step strips without zooming the page.
    The 3D viewer overrides this with touch-action:none for its own gestures. */
 *{box-sizing:border-box;touch-action:manipulation;touch-action:pan-x pan-y}
+html{
+  -webkit-text-size-adjust:100%;text-size-adjust:100%;
+  --safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);
+  --safe-side:max(env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));
+}
+body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body input,body textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+img{-webkit-user-drag:none}
+header{padding-top:var(--safe-top)}
+.wrap{max-width:calc(100% - 2 * var(--safe-side) - 16px)}
+main.wrap{padding-bottom:var(--safe-bottom)}
 :root{--ink:#493326;--muted:#857467;--orange:#f86629;--paper:#fffcf6;--border:#efe8de;--soft:#fff2e5;--green:#3aaf75;--blue:#559cf1}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}
 h1,h2,h3,p{margin:0}
@@ -138,6 +149,11 @@ body:has(dialog[open]){overflow:hidden}
 dialog{color:var(--ink);padding:0;width:min(560px,93vw);border:0;border-radius:26px;max-height:92dvh;background:#fffefa;box-shadow:0 30px 100px #55250740;overscroll-behavior:contain}
 dialog::backdrop{background:#341c0b66;backdrop-filter:blur(5px)}
 dialog.wide{width:min(900px,94vw)}
+dialog:not(.studio){
+  max-width:calc(100% - 2 * var(--safe-side) - 16px);
+  max-height:min(92dvh,100dvh - var(--safe-top) - var(--safe-bottom) - 16px);
+  inset:var(--safe-top) 0 var(--safe-bottom);margin:auto
+}
 .dialogHead{padding:16px 24px 14px;position:sticky;top:0;z-index:2;background:#fffefa}
 .dialogHead button{background:#f8f3ec;border-radius:50%;width:38px;height:38px}
 .dialogHead h2{font-size:22px;outline:none}
@@ -158,9 +174,22 @@ dialog h3{font-size:18px}
 .lesson{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);padding:0 24px 26px;gap:26px;align-items:stretch}
 .stage{display:grid;place-items:center;background:var(--bg);border-radius:18px;position:relative;overflow:hidden;min-height:350px}
 .stage button{position:absolute;bottom:14px;right:14px;background:#fffffff2;border-radius:30px;padding:8px 16px;font-size:14px}
-.copy{display:flex;flex-direction:column;padding:6px 0;gap:14px;min-width:0}
+.copy{display:flex;flex-direction:column;padding:6px 0;gap:14px;min-width:0;min-height:0}
+.lessonText{
+  display:flex;flex-direction:column;gap:inherit;min-height:0;
+  /* Local backgrounds cover the scroll shadows at the two ends. */
+  background:
+    linear-gradient(#fffefa 35%,transparent) top/100% 26px no-repeat local,
+    linear-gradient(transparent,#fffefa 65%) bottom/100% 26px no-repeat local,
+    linear-gradient(#85431624,transparent) top/100% 10px no-repeat scroll,
+    linear-gradient(transparent,#85431624) bottom/100% 10px no-repeat scroll;
+}
+.lessonText>*{flex-shrink:0}
+.stepInfo{gap:6px}
+.stepInfo>b:first-child,.stepInfo .actor{flex:none}
+.stepInfo .part{text-align:center}
 small{font-weight:500;color:var(--muted);font-size:13px;margin-left:6px}
-.copy .row:last-child{margin-top:auto;padding-top:8px;gap:12px}
+.copy>.row{margin-top:auto;padding-top:8px;gap:12px;flex:none}
 .copy .primary{flex:1}
 .pieces{display:flex;flex-wrap:wrap;gap:6px}
 .pieces span,.newPiece{display:flex;align-items:center;gap:4px;padding:6px 10px 6px 2px;background:#f8f4ed;border-radius:12px;font-size:14px}
@@ -411,7 +440,7 @@ block-scene canvas{display:block;width:100%;height:100%}
  .sort{font-size:12px}
 }
 /* Full-window building mode remains usable in embedded and mobile browsers. */
-dialog.studio{position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;border-radius:0;margin:0;overflow:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+dialog.studio{position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;border-radius:0;margin:0;overflow:hidden;padding:var(--safe-top) var(--safe-side) var(--safe-bottom)}
 dialog.studio[open]{display:flex;flex-direction:column}
 .studio .dialogHead{position:relative;flex:none;gap:12px;padding:16px clamp(18px,2.4vw,44px)}
 .studio .dialogHead h2{margin-right:auto;font-size:clamp(18px,1.7vw,26px)}
@@ -437,14 +466,14 @@ dialog.studio[open]{display:flex;flex-direction:column}
 .viewBar>button,.zoom{border-radius:28px;box-shadow:0 2px 6px #7940000d;background:#fffefbf0}
 .studio .zoom button{padding:0;width:40px;background:transparent}
 .ratio{font-size:13px;text-align:center;font-variant-numeric:tabular-nums;min-width:38px}
-.studio .copy{overflow-y:auto;padding:18px 4px 8px;gap:clamp(12px,2vh,24px)}
+.studio .copy{padding:18px 4px 8px;gap:clamp(12px,2vh,24px)}
+.studio .lessonText{overflow-y:auto;overscroll-behavior:contain}
 .studio .progress:not(.numbered){margin:-6px 0}
 .studio .newPiece{min-height:68px;flex:none;padding:6px 10px}
 .studio .newPiece img{width:86px;height:54px;object-fit:contain}
 .studio .instruction{font-size:clamp(20px,1.7vw,27px)}
 .studio .say{font-size:clamp(16px,1.3vw,20px)}
-.studio .copy .row:last-child{position:sticky;bottom:0;background:#fffefa;padding:10px 0 7px}
-.studio .copy>*{flex-shrink:0}
+.studio .copy .row:last-child{padding:10px 0 7px}
 .studio .progress.numbered button{width:40px;height:40px}
 .studio .dialogHead h2:before{content:'3D';display:inline-block;vertical-align:middle;background:#ffe9ce;color:#b84d1a;font:800 15px/1 Arial;padding:7px 9px;border-radius:9px;margin-right:12px}
 .studio .dialogHead h2{display:flex;align-items:center}
@@ -489,20 +518,6 @@ dialog.studio[open]{display:flex;flex-direction:column}
  .studio .viewBar>button .icon{display:none}
  .studio .instruction{font-size:16px}
 }
-@media(orientation:landscape) and (max-height:600px){
- .studio .lesson{grid-template-columns:minmax(0,1fr) minmax(255px,40%);gap:12px;padding:0 10px 8px}
- .studio .stage{border-radius:14px}
- .studio .copy{gap:6px;padding:0 2px}
- .studio .instruction,.studio .newPiece b{font-size:15px}
- .studio .say{font-size:14px;padding:5px;line-height:1.4}
- .studio .newPiece{min-height:0;padding:0}
- .studio .newPiece img{height:32px;width:55px}
- .studio .copy .row:last-child{padding:4px 0 6px}
- .studio .copy .row button{padding:0 10px;font-size:14px;min-height:36px}
- .studio .progress.numbered button{width:32px;height:32px}
- .studio .actor{padding:2px 8px;font-size:13px}
- .studio .part{font-size:12px}
-}
 @media(max-width:355px){
  .studio .dialogHead h2{font-size:14px}
  .studio .dialogHead h2:before{display:none}
@@ -511,4 +526,73 @@ dialog.studio[open]{display:flex;flex-direction:column}
  .studio .stage .hint .icon{display:none}
  .studio .zoom button{padding:0;width:28px}
  .studio .copy .row button{font-size:14px;padding:0 12px}
+}
+/* Leave the action row outside the scrollable instructions on phones. */
+@media(max-width:700px),(max-height:600px){
+ dialog.wide:not(.studio)[open]{display:flex;flex-direction:column;overflow:hidden}
+ .wide .dialogHead,.wide .dialogHead button{flex:none}
+ .wide .dialogHead{gap:6px}
+ .wide:not(.studio) .lesson{min-height:0;padding:0 14px 12px;gap:10px}
+ .wide:not(.studio) .lessonText{overflow-y:auto;overscroll-behavior:contain;padding:2px 0 4px}
+ .wide:not(.studio) .stage{flex:none;min-height:0;height:clamp(110px,24dvh,230px)}
+ .wide:not(.studio) .copy{gap:7px;padding:0}
+ .wide:not(.studio) .copy>.row{padding:0;gap:7px}
+ .wide:not(.studio) .copy>.row button{min-height:44px;padding-inline:12px;font-size:15px}
+ .stepInfo{font-size:14px}
+ .stepInfo .actor{font-size:13px;padding:4px 8px;gap:4px}
+ .studio .stepInfo .part{font-size:12px}
+ .studio .copy{gap:6px}
+ .studio .copy>.row{padding:0 0 4px}
+ .studio .newPiece{flex-wrap:wrap}
+}
+@media(orientation:portrait) and (max-width:500px){
+ .studio .lesson{gap:8px;padding:0 10px 8px}
+ .studio .stage{min-height:0}
+ .studio .copy{max-height:60%}
+ .studio .dialogHead h2:before{display:none}
+ .studio .viewBar{gap:5px;margin:0 4px 8px}
+ .studio .viewBar>button{padding:0 10px}
+ .studio .viewBar>button .icon{display:none}
+}
+@media(max-width:360px),(max-height:600px){
+ .stepInfo .actor svg{display:none}
+ .stepInfo{font-size:13px;gap:4px}
+ .studio .stepInfo .part{font-size:12px}
+ .studio .dialogHead{padding:6px 10px}
+ .studio .newPiece b{font-size:14px}
+ .studio .newPiece small{margin:0;font-size:12px}
+ .studio .lessonText{gap:5px}
+ .studio .say{padding:5px 8px;font-size:14px;gap:5px}
+ .studio .say svg{width:16px;height:16px}
+ .studio .instruction{font-size:15px}
+ .studio .progress.numbered button{width:32px;height:32px}
+ .studio .progress:not(.numbered){margin:-4px 0}
+}
+@media(orientation:landscape) and (max-height:600px){
+ .wide:not(.studio) .lesson{display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+ .wide:not(.studio) .stage{height:auto}
+ .wide:not(.studio) .stage img{position:absolute;width:100%;height:100%;object-fit:contain}
+ .wide:not(.studio) .dialogHead{padding:8px 15px}
+ .wide:not(.studio) .dialogHead h2{font-size:17px}
+ .studio .lesson{grid-template-columns:minmax(0,1fr) max(48%,252px);gap:9px;padding:0 8px 6px}
+ .studio .stage{border-radius:14px}
+ .studio .copy{padding:0 2px}
+ .studio .say{line-height:1.4}
+ .studio .newPiece{min-height:0;padding:0}
+ .studio .newPiece img{height:32px;width:55px}
+ .studio .copy .row button{padding:0 10px;font-size:14px;min-height:36px}
+ .studio .viewHead{padding:5px 7px 0;min-height:38px}
+ .studio .viewBar{gap:4px;margin:0 3px 6px}
+ .studio .viewBar>button{padding:0 8px}
+ .studio .viewBar>button .icon{display:none}
+ .studio .copy .row:last-child{padding:0 0 4px}
+ .studio .stepInfo .actor{padding:3px 7px}
+ .studio .success{padding:0}
+ .studio .success h3{font-size:19px}
+}
+@media(orientation:landscape) and (max-height:500px){
+ .toolbar{flex-wrap:wrap}
+ .filters{width:100%;justify-content:space-between}
+ .toolbar .secondary{display:flex;min-height:34px;background:none;padding:0;box-shadow:none}
+ nav button .icon{display:none}
 }
