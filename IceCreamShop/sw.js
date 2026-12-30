@@ -1,7 +1,7 @@
 // Only control this game. A complete file set must download before activation.
 const base=self.registration.scope;
 const prefix='ice-island:'+base+':';
-const cacheName=prefix+'fe5cbec4850460';
+const cacheName=prefix+'6949a30de990b2';
 const paths=[
  "app.webmanifest",
  "apple-touch-icon.png",
@@ -139,6 +139,8 @@ const paths=[
  "index.html",
  "island.css",
  "island.js",
+ "lines.js",
+ "narrator.js",
  "orchard.css",
  "orchard.js",
  "popsicle.css",
@@ -149,7 +151,10 @@ const paths=[
  "shop.css",
  "shop.js",
  "studio.css",
- "studio.js"
+ "studio.js",
+ "voice-0.mp3",
+ "voice-1.mp3",
+ "voice-2.mp3"
 ];
 const files=new Set(paths.map(path=>new URL(path,base).href));
 self.addEventListener('install',event=>{

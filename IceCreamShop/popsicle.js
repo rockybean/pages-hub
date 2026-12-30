@@ -272,17 +272,17 @@
       animate(chefImg,[{transform:'translateY(0)'},{transform:'translateY(-8%) rotate(-4deg)'},{transform:'translateY(0)'}],340);
       restoreChef=later(duration,()=>{if(current===turn)pose(stage==='freeze'?3:stage==='ready'?4:stage==='done'?5:0)});
     }
-    function instruct(short,long=short){
+    function instruct(short,long,cue){
       if(hint===long&&bubble.textContent===short)return;
       hint=long;
       bubble.textContent=short;
       bubble.setAttribute('aria-label',long);
-      api.hint(long);
+      api.hint(long,cue);
     }
     chef.onclick=bubble.onclick=()=>{
       if(!busy)smile(lastChef===0?1:4);
       tone(550,940);
-      api.speak(hint);
+      api.repeat();
     };
     function animate(target,frames,duration,options={}){
       if(reduced||!target.animate)return;
@@ -585,7 +585,7 @@
       setStage('shape');
       pieces=[];history=[];juice=[];bites=0;frost=0;finished=false;
       pose(0);
-      instruct('想做什么形状？','欢迎来到冰棒工坊！选一个喜欢的形状吧。');
+      instruct('想做什么形状？','欢迎来到冰棒工坊！选一个喜欢的形状吧。','mold');
       const row=makeElement('div','pop-choices');
       for(const [i,design] of shapes.entries()){
         const b=button(design.name+'模具','pop-mold',()=>{
@@ -633,7 +633,7 @@
         tone(450,350);
         const dialog=table.querySelector('.pop-cta');
         if(dialog)pop(dialog);
-        instruct('装满啦，倒果汁吧！','水果满啦！点果汁壶就能倒果汁。');
+        instruct('装满啦，倒果汁吧！','水果满啦！点果汁壶就能倒果汁。','juice');
         return;
       }
       keepFruit();
@@ -667,9 +667,9 @@
         if(!choosing)next.append(makeElement('i','pop-arrow'));
         pop(next);
       }
-      if(choosing)instruct('挑几片水果吧！','点水果，或者把它拖进模具。小海豹也能帮你选！');
-      else if(pieces.length===7)instruct('装满啦，倒果汁吧！','水果满啦！点果汁壶就能倒果汁。');
-      else instruct('还可以加水果哦！','再放几片水果，或者点果汁壶，开始倒果汁。');
+      if(choosing)instruct('挑几片水果吧！','点水果，或者把它拖进模具。小海豹也能帮你选！','place');
+      else if(pieces.length===7)instruct('装满啦，倒果汁吧！','水果满啦！点果汁壶就能倒果汁。','juice');
+      else instruct('还可以加水果哦！','再放几片水果，或者点果汁壶，开始倒果汁。','juice');
     }
 
     function undoButton(holder,fn){
@@ -903,7 +903,7 @@
         }else{
           showDrops();
           smile(4);
-          instruct('再倒一层！','再选一壶，还可以换个颜色哦！');
+          instruct('再倒一层！','再选一壶，还可以换个颜色哦！','again');
         }
       });
     }
@@ -939,11 +939,11 @@
       undoButton(holder,()=>{
         juice.pop();
         showDrops();
-        instruct('先倒一层果汁！','点一壶果汁，倒进模具里。');
+        instruct('先倒一层果汁！','点一壶果汁，倒进模具里。','juice');
       });
       showDrops();
       pose(0);
-      instruct('先倒一层果汁！','选一壶喜欢的果汁，点一下，或者拖到模具上。');
+      instruct('先倒一层果汁！','选一壶喜欢的果汁，点一下，或者拖到模具上。','juice');
     }
 
     function freeze(){
@@ -1041,7 +1041,7 @@
         if(gesture.moved&&performance.now()-gesture.started<200)turnDial(.15);
       });
       pose(3);
-      instruct('转动冰冰轮！','转动粉色的小手柄，或者按住它，让果汁变成冰棒！');
+      instruct('转动冰冰轮！','转动粉色的小手柄，或者按住它，让果汁变成冰棒！','freeze');
       setCold(0);
     }
 
@@ -1060,7 +1060,7 @@
       holder.append(arrow);
       const pullButton=cta('拔出来！',()=>{if(!pointer)release(0)});
       table.append(pullButton);
-      instruct('冰棒冻好啦！','抓住冰棒，往上一拔！点一下也能拿出来。');
+      instruct('冰棒冻好啦！','抓住冰棒，往上一拔！点一下也能拿出来。','pull');
       function release(start){
         if(busy||finished||pointer)return;
         busy=true;
@@ -1111,7 +1111,7 @@
       }));
       table.append(actions);
       pose(4);
-      instruct('喂我尝一口吧！','好漂亮！点一点冰棒，或者拖到小海豹嘴边吧。');
+      instruct('喂我尝一口吧！','好漂亮！点一点冰棒，或者拖到小海豹嘴边吧。','bite');
       repaint();
       const photo=document.createElement('canvas');
       photo.width=192;
@@ -1136,7 +1136,7 @@
         souvenir.alt=title;
         holder.append(souvenir);
         burst(characterSpot(),'heart',12);
-        instruct('好吃！再来一支？','太好吃啦！再做一支，还是回小岛玩？');
+        instruct('好吃！再来一支？','太好吃啦！再做一支，还是回小岛玩？','more');
       }
 
       // Keep a stationary hit area so quick taps still reach the treat while it travels.

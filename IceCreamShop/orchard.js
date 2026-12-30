@@ -163,7 +163,7 @@
       water.addEventListener('click', () => queueWater(tree));
       canopy.addEventListener('click', () => {
         if (tree.status === 'ripe' && round.phase === 'water' && helpTarget()) {
-          api.speak('先给其他小树浇水吧！');
+          api.speak('先给其他小树浇水吧！','other');
           guide();
         }
       });
@@ -237,7 +237,7 @@
         image('drop', tree.slot);
       }
       round.prompt = '点一下小水滴，或者把水壶拖到小树上，给三棵树浇水吧！';
-      api.hint(round.prompt);
+      api.hint(round.prompt,'water');
       scheduleHelp();
     }
 
@@ -288,7 +288,7 @@
       if (round.closing) return;
       bounce(round.face);
       play(460, 810);
-      api.speak(round.prompt);
+      api.repeat();
       guide();
       scheduleHelp();
     }
@@ -394,10 +394,17 @@
         .map(t => fruitNames[t.fruit]);
       round.copy.textContent = '摘' + names.slice(0, -1).join('、') + '和' + names.at(-1) + '吧！';
       round.prompt = '帮' + friendNames[round.friend] + '摘' + remaining() + '。点果子，或者拖到篮子里吧！';
-      api.hint(round.prompt);
+      api.hint(round.prompt,['ask',...fruitCues()]);
       scheduleHelp();
     }
 
+    // Count only the fruit still on the list, including after a partial pick.
+    function fruitCues() {
+      return round.trees.flatMap(({fruit}) => {
+        const n = round.wants.filter(slot => slot.fruit === fruit && !slot.filled).length;
+        return n ? ['a' + fruit + n] : [];
+      });
+    }
     function remaining() {
       const list = [];
       for (const tree of round.trees) {
@@ -452,7 +459,7 @@
         bounce(node);
         const next = round.wants.find(slot => !slot.filled);
         round.copy.textContent = '找找' + colors[next.fruit] + '的' + fruitNames[next.fruit] + '吧！';
-        api.speak(round.copy.textContent);
+        api.speak(round.copy.textContent,['find','fruit'+next.fruit]);
         guide();
         return;
       }
@@ -496,7 +503,8 @@
       } else {
         round.copy.textContent = '摘到 ' + round.wants.filter(slot => slot.filled).length + ' 个啦！';
         round.prompt = '还要' + left + '，放进篮子里。';
-        api.hint(round.prompt);
+        const remainingCues=fruitCues();
+        api.hint(round.prompt,remainingCues.length===1?['left',...remainingCues]:remainingCues);
       }
       later(reduced ? 0 : 405, () => {
         fruit.remove();
@@ -548,8 +556,8 @@
       const line = fruitNames[fruit] + tastes[fruit] + '！';
       round.copy.textContent = more ? line : '真好吃，谢谢你！';
       if (!round.inFlight) {
-        if (more) api.speak(colors[fruit] + '的' + line);
-        else api.hint(line + '谢谢你和我分享水果，咱们再摘一篮吧！');
+        if (more) api.speak(colors[fruit] + '的' + line,['fruit'+fruit,'thanks']);
+        else api.hint(line + '谢谢你和我分享水果，咱们再摘一篮吧！','thanks');
       }
       animate(round.face, [
         {transform:'none'}, {transform:'scale(1.04,.91)'}, {transform:'scale(.98,1.05)'},
@@ -582,7 +590,7 @@
       turn++;
       try{localStorage.setItem('sweet-orchard-round',String(turn))}catch{}
       api.complete(award);
-      api.hint('谢谢你！我把果篮送到冰激凌小铺。点一下树上的果子，也让我尝尝吧！');
+      api.hint('谢谢你！我把果篮送到冰激凌小铺。点一下树上的果子，也让我尝尝吧！','feed');
       for (const tree of round.trees) {
         for (const item of tree.items) {
           if (item.taken) continue;
@@ -724,7 +732,7 @@
         status.hidden = false;
         status.disabled = false;
         status.textContent = '图片没到齐，点我重试';
-        api.hint('有几张图片还没到，点一下再试试吧！');
+        api.hint('有几张图片还没到，点一下再试试吧！','try');
         status.addEventListener('click', () => {
           status.remove();
           for (const [key, sprite] of Object.entries(pictures)) {

@@ -98,17 +98,16 @@
 
     let disposed=false, frame=0, lastFrame=0, time=0;
     let phase='loading', since=0, nextLaunch=0, lastCatch=-5;
-    let guest, cone, stack, topper, choices, active, previousLane, pointer, hint;
+    let guest, cone, stack, topper, choices, active, previousLane, pointer;
     let cart=0.5, target=0.5, angle=0, speed=0, celebrateAt=0;
     let interacted=false, mouthful=null, eaten=false, allDoneAt=0;
     let rainbowAt=-10, clapAt=-10, clapSide=1;
     let width=1, height=1, metrics, backdrop;
     const particles=[];
     const returning=[];
-    const onHint = text => {
-      hint=text;
+    const onHint = (text,cue) => {
       speech.textContent=text;
-      api.hint(text);
+      api.hint(text,cue);
     };
 
     function resize() {
@@ -198,7 +197,7 @@
       }
       resize();
       showChoices();
-      onHint(guest.hint);
+      onHint(guest.hint,guest.id==='kitten'?'cat':guest.id);
     }
 
     function showChoices(){
@@ -278,7 +277,7 @@
     lanes.forEach((button,i)=>{
       button.onclick=event=>{ if(event.detail===0) launch(i,true) };
     });
-    order.onclick=()=>api.speak(hint);
+    order.onclick=()=>api.repeat();
     play.onkeydown=event=>{
       if(!['ArrowLeft','ArrowRight'].includes(event.key))return;
       event.preventDefault();
@@ -374,7 +373,7 @@
         share.setAttribute('aria-label',give.textContent);
         back.hidden=again.hidden=true;
         if(fromLane)give.focus({preventScroll:true});
-        onHint('做好了！点一下甜筒，送给'+guest.name+'吧。');
+        onHint('做好了！点一下甜筒，送给'+guest.name+'吧。','give');
         return;
       }
 
@@ -390,7 +389,7 @@
         choices=shuffle(toppings);
         label.textContent='选个装饰吧！';
         order.setAttribute('aria-label','选一个装饰，再听一次');
-        onHint('接满啦！选一个喜欢的装饰，放在最上面。');
+        onHint('接满啦！选一个喜欢的装饰，放在最上面。','deco');
       }else if(guest.id==='kitten'){
         choices[lane]=null;
       }else{
@@ -416,7 +415,7 @@
       burst(width*.7,height*.34,28);
       api.sound(390,1200,.32,.063);
       api.sound(1100,1450,.23,.05,'triangle',.23);
-      onHint(guest.name+'好开心！点一下，喂它吃冰激凌吧！');
+      onHint(guest.name+'好开心！点一下，喂它吃冰激凌吧！','taste');
       const title=guest.name+'的'+(stack.length===4?'四层':stack.includes('rainbow')?'彩虹':'三层')+'甜筒';
       ++round;
       try { localStorage.setItem(roundStorage,String(round)); } catch {}
@@ -454,7 +453,7 @@
         allDoneAt=time;
         share.setAttribute('aria-label','跟'+guest.name+'击掌');
         cheer.textContent='谢谢你，真好吃！';
-        onHint('好好吃，谢谢你！我们击个掌吧！');
+        onHint('好好吃，谢谢你！我们击个掌吧！','slap');
       }
     }
 

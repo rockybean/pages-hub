@@ -160,7 +160,7 @@ window.StickerStudio = (()=>{
    return best;
   }
   function add(entry,x,y){
-   if(card.pieces.length>=24){api.speak('已经贴了好多啦！选一张，点小纸篓拿掉吧。');return}
+   if(card.pieces.length>=24){api.speak('已经贴了好多啦！选一张，点小纸篓拿掉吧。','bin');return}
    remember();
    const natural=entry.key?.startsWith('farm') ? .19 : .29;
    const size=x===undefined?Math.min(natural,Math.max(.145,.36-card.pieces.length*.014)):natural;
@@ -262,7 +262,7 @@ window.StickerStudio = (()=>{
     el.style.maxWidth=(94/count)+'%';
     if(entry.mystery){
      el.className='mystery';
-     el.onclick=()=>api.speak('玩完一局，就能得到'+api.nextFriend[1]+'贴纸哦！');
+     el.onclick=()=>api.speak('玩完一局，就能得到'+api.nextFriend[1]+'贴纸哦！','unlock');
     }else onDrag(el,entry);
     list.append(el);
    }
@@ -295,8 +295,8 @@ window.StickerStudio = (()=>{
    const tab=makeButton('',text,()=>{
     if(dragging)return;
     category=i;start=0;fill();sound();
-    if(i===1&&!api.projects.length)api.hint('完成一份甜品或摘一篮水果，就有作品贴纸啦！');
-    else api.hint('点一下贴纸，或者拖到画里。点照相机保存图片！');
+    if(i===1&&!api.projects.length)api.hint('完成一份甜品或摘一篮水果，就有作品贴纸啦！','unlock');
+    else api.hint('点一下贴纸，或者拖到画里。点照相机保存图片！','snap');
    });
    tab.className='';
    tab.append(picture({key:['bunny','mascot','farm_fruit0'][i]}),document.createTextNode(text));
@@ -347,7 +347,7 @@ window.StickerStudio = (()=>{
   observer.observe(board);observer.observe(list);
   if(api.focusNewest)start=api.friends.length-1;
   redraw();fill();
-  api.hint('选一张贴纸，拖到画里，还可以放大、转一转哦！');
+  api.hint('选一张贴纸，拖到画里，还可以放大、转一转哦！','stick');
   return ()=>{
    closed=true;observer.disconnect();cancelDrag();
    if(preview.open)preview.close();

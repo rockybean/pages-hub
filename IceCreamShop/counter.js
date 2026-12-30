@@ -16,7 +16,7 @@ const fruitCounter=(()=>{
   update();
   if(fresh>=0){
    note(state.fill>=1?'加上'+label(fresh)+'啦！':'挤满后，加上'+label(fresh)+'！');
-   Island.speak(state.fill>=1?'新鲜的'+label(fresh)+'，摆好啦！':'再点一下粉色按钮，挤满冰激凌吧！');
+   Island.speak(state.fill>=1?'fresh':'pour');
   }else note('果片收起来啦');
  }
  function chooseFruit(id){
@@ -45,7 +45,7 @@ const fruitCounter=(()=>{
   $('fruitGo').hidden=fruits.length===fruitLabels.length;
   $('fruitGo').textContent=empty?'去摘水果':'再去果园';
   $('fruitCall').textContent='果篮空空的';
-  if(empty)Island.speak('去果园摘水果吧。小铺里的冰激凌，会等你回来哦！');
+  if(empty)Island.speak('garden','去果园摘水果吧。小铺里的冰激凌，会等你回来哦！');
   else{
    for(const id of fruits){
     const b=document.createElement('button');
@@ -54,12 +54,12 @@ const fruitCounter=(()=>{
     b.onclick=()=>{
      if(busy)return;
      sound();chooseFruit(id);
-     Island.speak(label(id)+'，用手指划一下吧！');
+     Island.speak(['fruit'+id,'cut'],label(id)+'，用手指划一下吧！');
     };
     list.append(b);
    }
    chooseFruit(fruits.includes(state.fresh)?state.fresh:fruits[0]);
-   Island.speak('选一个水果，用手指划一划，或者点一下！');
+   Island.speak('slice','选一个水果，用手指划一划，或者点一下！');
   }
   board.showModal();
  }

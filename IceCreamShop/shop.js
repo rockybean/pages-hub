@@ -31,7 +31,7 @@ const groups=[['flavors','fruit',flavors],['containers','cone',containers],['top
 groups.forEach(([id,key,list],g)=>$(id).innerHTML=list.map((name,n)=>'<button class="choice" data-g="'+g+'" data-n="'+n+'"><img src="'+assets[key+n]+'" alt=""><span>'+name+'</span><i class="check">'+icon('check')+'</i></button>').join(''));
 const choices=[...document.querySelectorAll('.choice')];
 const blank=()=>({flavor:0,second:-1,cone:0,fill:0,extras:[],sauce:-1,face:0,fresh:-1});
-let count=0,coins=0,muted=false,state=blank(),historyStack=[],order,locked=false,pouring=false,frames,pressStart,baseFill,anim=null,noteTimer,voiceToken=0;
+let count=0,coins=0,muted=false,state=blank(),historyStack=[],order,locked=false,pouring=false,frames,pressStart,baseFill,anim=null,noteTimer;
 try{[count,coins,muted]=JSON.parse(localStorage.getItem('sweet-shop-1'))||[0,0,false]}catch{}
 if(!Number.isSafeInteger(count)||count<0)count=0;
 if(!Number.isSafeInteger(coins)||coins<0)coins=0;
@@ -156,9 +156,22 @@ function showDesign(){
 }
 
 function describeDesign(){
- if(state.fill>=1)return '选好小料，点一下橙色按钮，送给好朋友吧！';
- if(state.second>=0)return '好漂亮的双拼！点一下粉色按钮，挤冰激凌吧！';
- return '再挑一种口味，做个双拼，送给好朋友吧！';
+ return state.fill>=1?'send':state.second>=0?'pour':'pair';
+}
+function orderCues({flavor,cone,extras,sauce}){
+ const first=cone===0?['base'+flavor]:['fl'+flavor,'cup'+cone];
+ return [...first,...extras.map(id=>'top'+id),...(sauce<0?[]:['s'+sauce])];
+}
+function ingredient(key){
+ const [,kind,n]=key.match(/^(base|fl|cup|top|s)(\d)$/)||[];
+ const group={base:0,fl:0,cup:1,top:2,s:3}[kind];
+ return group===undefined?null:$(groups[group][0]).children[n];
+}
+function readOrder(){
+ narrator.say(orderCues(order),{
+  target:ingredient,
+  onFail:()=>note('跟着金色光圈选食材吧！',2700)
+ });
 }
 $('mode').onclick=()=>{
  if(locked)return;
@@ -181,7 +194,7 @@ $('mode').onclick=()=>{
  showFriends();
  if(!creative)showOrder();
  update();
- Island.speak(creative?describeDesign():$('words').innerText.replaceAll('\n','，'));
+ if(creative)Island.speak(describeDesign());else readOrder();
  sound();
 };
 
@@ -279,7 +292,7 @@ function next(){
  showFriends();
  showOrder();
  update();
- if(!$('game').hidden)Island.speak($('words').innerText.replaceAll('\n','，'));
+ if(!$('game').hidden)readOrder();
 }
 function showOrder(){
  $('read').hidden=false;
@@ -315,7 +328,7 @@ function sound(freq=530,to=840,dur=.12,volume=.065,type='sine',delay=0){
   o.connect(v);v.connect(a.destination);o.start(time);o.stop(time+dur);
  }catch{}
 }
-function stopVoice(){voiceToken++;window.speechSynthesis?.cancel();$('read').style.color=''}
+function stopVoice(){narrator.stop()}
 function read(){
  if(celebration){highFive();return}
  if(locked||pouring)return;
@@ -329,19 +342,7 @@ function read(){
   return;
  }
  if(muted){note('先点右上角打开声音吧');return}
- stopVoice();
- const token=voiceToken;
- const fallback=()=>{if(token===voiceToken){$('read').style.color='';note('暂无中文语音，看看闪动的食材吧',2700);
- const keys=[[0,order.flavor],[1,order.cone],...order.extras.map(t=>[2,t])];
- if(order.sauce!==-1)keys.push([3,order.sauce]);
- keys.forEach(([g,n],i)=>$(groups[g][0]).children[n].animate([{transform:'none'},{transform:'scale(1.12)',background:'#ffd185'},{transform:'none'}],{duration:690,delay:i*490,iterations:2}))
- }};
- if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){fallback();return}
- let u=new SpeechSynthesisUtterance($('words').innerText.replaceAll('\n','，'));
- u.lang='zh-CN';u.pitch=1.25;u.rate=.87;
- const v=speechSynthesis.getVoices().find(v=>/^zh[-_]CN/i.test(v.lang));if(v)u.voice=v;
- u.onerror=fallback;u.onend=()=>{if(token===voiceToken)$('read').style.color=''};
- $('read').style.color='#cf2854';speechSynthesis.speak(u);setTimeout(()=>{if(token===voiceToken&&$('read').style.color&&!speechSynthesis.speaking)fallback()},900);
+ readOrder();
 }
 $('customer').onclick=$('order').onclick=read;
 $('sound').onclick=()=>{
@@ -351,6 +352,7 @@ $('sound').onclick=()=>{
  updateSound();
  Island.openAudio();Island.audio();
  sound();
+ if(!muted&&!locked&&!pouring)read();
 };
 function updateSound(){
  $('sound').innerHTML=icon(muted?'mute':'sound');
@@ -376,7 +378,7 @@ $('help').onclick=()=>{
  const parent=embeddedApp?'本文件已包含游戏图片与音效，可以离线打开。':
   '用 iPad 的 Safari 打开游戏，点“分享”，选择“添加到主屏幕”。从主屏幕打开后，请先联网等待第一次加载完成。';
  modal('<div class="manual-header"><img src="'+appIcon+'" alt=""><h3>小店长，欢迎开工！</h3></div>'+
-  content+'<details id="forParents"><summary>给家长的小提示</summary><p>'+parent+'</p><p id="offlineStatus"></p><p>金币、作品和小铺进度保存在当前浏览器或主屏幕应用里，清除网站数据会一并删除。中文朗读需要设备支持普通话语音。</p></details>','开始制作');
+  content+'<details id="forParents"><summary>给家长的小提示</summary><p>'+parent+'</p><p id="offlineStatus"></p><p>金币、作品和小铺进度保存在当前浏览器或主屏幕应用里，清除网站数据会一并删除。普通话配音已随游戏打包，点小朋友就能重听订单。</p></details>','开始制作');
  Island.showStatus();
 };
 $('close').onclick=()=>$('modal').close();
@@ -1017,7 +1019,7 @@ function highFive(){
  event.tapped=true;
  clearTimeout(event.timer);
  clap();
- Island.speak(applause[event.id]);
+ Island.speak('yay'+event.id%3);
  hearts(event.id,true);
  $('game').classList.add('clapped');
  $('words').innerHTML='<em>'+applause[event.id]+'</em><br>谢谢小店长！';
@@ -1028,7 +1030,7 @@ function highFive(){
    {transform:'translateY(1%) rotate(-2deg)',offset:.68},{transform:'none'}
   ],{duration:480});
  }
- event.timer=setTimeout(endCelebration,1160);
+ event.timer=setTimeout(endCelebration,2050);
 }
 
 function receiveTreat(){
@@ -1072,7 +1074,7 @@ function receiveTreat(){
  }
  storeDraft(true);
  Island.recordShop(state);
- Island.speak(replies[id]+'来击个掌吧！');
+ Island.speak('yum'+id%3);
  event.timer=setTimeout(endCelebration,5200);
 }
 
@@ -1107,7 +1109,11 @@ function serve(){
  cancelAnimation();render();
  const error=creative?'':mismatch();
  if(error){
-  sound(280,165,.24);note(error,2450);Island.speak(error);
+  sound(280,165,.24);note(error,2450);
+  const choice=$('game').querySelector('.choice.guide-step');
+  const cue=choice&&!choice.classList.contains('remove-step')
+   ? ['fl','cup','top','s'][choice.dataset.g]+choice.dataset.n : 'off';
+  narrator.say(cue,{text:error,target:()=>choice});
   $('order').animate([0,-2,2,-2,0].map(n=>({transform:'rotate('+n+'deg)'})),{duration:340});return
  }
  locked=true;stopVoice();note('');guideShop();
@@ -1140,6 +1146,6 @@ function resumeShop(){
   note(loadingProblem?'点粉色按钮重新准备食材':'正在准备食材…',5500);
   prepareShop();
  }
- if(!creative)Island.speak($('words').innerText.replaceAll('\n','，'));
+ if(!creative)readOrder();
  else Island.speak(describeDesign());
 }

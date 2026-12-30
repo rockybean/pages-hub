@@ -56,6 +56,7 @@ def standalone(output):
                     "const sprites=" + json.dumps(art, separators=(',', ':')) + ";\n"
                     "const art=key=>sprites[key];\n"
                     "const appIcon='" + data(ROOT / 'apple-touch-icon.png') + "';\n"
+                    "const voiceTracks=" + json.dumps([data(ROOT / f'voice-{i}.mp3') for i in range(3)]) + ";\n"
                     "const song='" + data(ROOT / 'sea-breeze.mp3') + "';\n"
                     "const effectsTrack='" + data(ROOT / 'foley.mp3') + "';\n")
         return '<script>\n' + code + '</script>'

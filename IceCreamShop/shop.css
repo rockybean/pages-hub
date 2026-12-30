@@ -460,3 +460,7 @@
 @media(min-aspect-ratio:1/1) and (max-aspect-ratio:5/4) and (min-height:545px){
  #game header .round{width:6.2cqh;height:6.2cqh;padding:1.25cqh}
 }
+
+/* The pink underline follows the voice. The gold ring still shows the next move. */
+.choice.spoken span{color:#ac2146;background:#fff5a6;border-radius:.5em;box-shadow:0 0 0 .17em #fff5a6,0 .23em 0 .14em #ef6688}
+.choice.spoken img{scale:1.1;filter:drop-shadow(0 0 .2em #fff)}

@@ -22,7 +22,7 @@ window.Island = (() => {
  }
  const book=load(storeKey,{unlocked:3,newStar:false,music:true,skins:['beach'],theme:'beach',projects:[],fruits:[]});
  const postcard=load(studioKey,{back:'beach',pieces:[]});
- let scene='',leave=null,lastHint='',prizeTimer,whisperTimer,epoch=0;
+ let scene='',leave=null,lastHint=null,prizeTimer,whisperTimer,epoch=0;
  let songSource=null,songGain=null,decoding=false,activated=false;
  // A single locally cached sample reel for the dispenser, fruit, ice and juice.
  const cues={
@@ -72,22 +72,14 @@ window.Island = (() => {
   $('whisper').textContent=text;
   if(text)whisperTimer=setTimeout(()=>whisper(''),time);
  }
- // Let the tablet speak in its own Chinese voice. Visual prompts stay in
- // each game even on devices which have no installed Mandarin voice.
- function speak(text,manual=false){
-  if(!text||document.hidden)return;
-  if(manual)whisper(text,Math.max(2800,text.length*145));
-  if(muted)return;
-  stopVoice();
-  if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;
-  const request=new SpeechSynthesisUtterance(text);
-  request.lang='zh-CN';
-  request.pitch=1.17;
-  request.rate=.91;
-  const voices=speechSynthesis.getVoices();
-  const cn=voices.find(v=>/^zh[-_](CN|Hans)/i.test(v.lang))||voices.find(v=>/^zh/i.test(v.lang));
-  if(cn)request.voice=cn;
-  try{speechSynthesis.speak(request)}catch{}
+ function speak(cues,text=''){
+  narrator.say(cues,{text});
+ }
+ function repeatHint(){
+  if(!lastHint)return;
+  const {text,cues}=lastHint;
+  whisper(text,Math.max(2800,text.length*145));
+  speak(cues,text);
  }
  // Web Audio keeps the music soft on iOS, where HTMLMediaElement.volume
  // cannot reliably be changed. A gesture is required to start or resume.
@@ -115,7 +107,7 @@ window.Island = (() => {
  function syncSong(){
   if(!songGain)return;
   const active=book.music&&!muted&&!document.hidden;
-  const target=active ? .13 : 0;
+  const target=active ? (narrator.speaking ? .032 : .13) : 0;
   songGain.gain.setTargetAtTime(target,audioCtx.currentTime,.055);
  }
  function audio(){
@@ -160,11 +152,11 @@ window.Island = (() => {
  };
  $('volume').onclick=()=>{
   muted=!muted;stopVoice();save();openAudio();audio();sound();
-  if(!muted)speak(speakText);
+  if(!muted)speak('home',speakText);
  };
  $('listen').onclick=()=>{
   if(muted){muted=false;save();openAudio();audio()}
-  sound();speak(lastHint,true);
+  sound();repeatHint();
  };
  function fullscreen(){
   const active=document.fullscreenElement||document.webkitFullscreenElement;
@@ -269,13 +261,13 @@ window.Island = (() => {
    item.append(image(key),document.createTextNode(name),cost);
    item.onclick=()=>{
     sound();selectLook(index);
-    speak(name+(book.skins.includes(key)?'':'，需要'+price+'枚金币'));
+    speak('skin'+index,name+(book.skins.includes(key)?'':'，需要'+price+'枚金币'));
    };
    $('pickTheme').append(item);
   });
   selectLook(themes.findIndex(t=>t.key===book.theme));
   $('wardrobe').showModal();
-  speak('想给小铺换什么颜色呢？');
+  speak('shop','想给小铺换什么颜色呢？');
  };
  $('exitWardrobe').onclick=()=>$('wardrobe').close();
  $('wardrobe').addEventListener('close',()=>{if(scene==='home')stopVoice()});
@@ -328,7 +320,7 @@ window.Island = (() => {
     if(!$('soap').children.length){
      coins+=3;save();updateMap();
      notify(image('rainbow'),'泡泡小能手',3);
-     speak('一，二，三。三个泡泡都找到啦！');
+     speak('pop','一，二，三。三个泡泡都找到啦！');
     }
    };
    $('soap').append(bubble);
@@ -352,7 +344,7 @@ window.Island = (() => {
   leave=null;
   if(scene==='shop')pauseShop();
   if($('wardrobe').open)$('wardrobe').close();
-  stopVoice();stopEffects();whisper('');lastHint='';
+  stopVoice();stopEffects();whisper('');lastHint=null;
   $('prize').hidden=true;
   $('mini').replaceChildren();
   scene=key;
@@ -367,14 +359,19 @@ window.Island = (() => {
     if(session!==epoch)return;
     visit('shop');
     if(ready&&state.fill>=1)fruitCounter.open();
-    else{note('果篮送到啦！点左边的小篮子吧',3200);speak('水果送到啦，点小篮子，来切水果吧！')}
+    else{note('果篮送到啦！点左边的小篮子吧',3200);speak('basket','水果送到啦，点小篮子，来切水果吧！')}
    },
-   speak:text=>{if(session===epoch)speak(text,true)},
-   hint:text=>{
+   speak:(text,cues)=>{
+    if(session!==epoch)return;
+    whisper(text,Math.max(2800,text.length*145));
+    speak(cues,text);
+   },
+   repeat:()=>{if(session===epoch)repeatHint()},
+   hint:(text,cues)=>{
     if(session!==epoch)return;
     whisper('');
-    if(text===lastHint)return;
-    lastHint=text;speak(text);
+    if(text===lastHint?.text)return;
+    lastHint={text,cues};speak(cues,text);
    },
    home:()=>{if(session===epoch)visit('home')},
    complete:entry=>{if(session===epoch)earn(entry)},
@@ -421,7 +418,7 @@ window.Island = (() => {
  }
  function offline(){
   if(embeddedApp||!window.isSecureContext||location.protocol==='file:'||!('serviceWorker' in navigator))return;
-  const done=()=>showStatus('图片和音效已存好，可以离线玩。');
+  const done=()=>showStatus('图片、配音和音效已存好，可以离线玩。');
   const failed=()=>{if(!navigator.serviceWorker.controller)showStatus('离线资源还没存好，联网后重新打开就能继续准备。')};
   function install(){
    showStatus('正在保存离线资源…');
@@ -439,6 +436,6 @@ window.Island = (() => {
  function start(){
   fullscreen();updateMap();audio();fromUrl();offline();
  }
- return {recordShop,showStatus,speak,audio,openAudio,effect,start,visit,harvest:()=>book.fruits};
+ return {recordShop,showStatus,speak,syncSong,audio,openAudio,effect,start,visit,harvest:()=>book.fruits};
 })();
 Island.start();
