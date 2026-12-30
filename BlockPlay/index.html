@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fffbf4">
+<meta name="apple-mobile-web-app-title" content="积木小屋">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>积木小屋 · 亲子搭建乐园</title>
+<link rel="icon" href="./mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" sizes="152x152" href="./icons/house-152.png">
+<link rel="apple-touch-icon" sizes="167x167" href="./icons/house-167.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/house-180.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./library.css">
+<script defer src="./models.js"></script>
+<script defer src="./catalog.js"></script>
+<script defer src="./play.js"></script>
+<script defer src="./solid.js"></script>
+<script defer src="./viewer.js"></script>
+<script defer src="./library.js"></script>
+<script defer src="./music.js"></script>
+<script defer src="./app.js"></script>
+</head>
+<body>
+<header><div class="wrap top">
+  <a class="brand" href="./index.html"><img src="./mark.svg" alt="">积木小屋</a>
+  <nav aria-label="主要功能"></nav>
+  <div class="topTools">
+    <button class="guide" data-music aria-haspopup="dialog" aria-label="背景音乐"><i data-icon="music"></i><span>音乐</span></button>
+    <button class="guide" data-do="guide"><i data-icon="book"></i>家长指南</button>
+  </div>
+</div></header>
+<main class="wrap">
+  <section id="library" hidden aria-label="积木组件库"></section>
+  <div id="catalogue">
+  <section class="hero">
+    <img class="bear" src="./assets/bear.webp" alt="小熊正在给蓝色拱门加上黄色方块">
+    <div class="intro">
+      <h1>今天搭点<span>什么<svg viewBox="0 0 128 14" preserveAspectRatio="none" aria-hidden="true"><path d="M4 10Q45 0 124 7Q64 7 30 12" fill="#ffb123" stroke="#ffb123" stroke-width="5" stroke-linecap="round"/></svg></span>？<svg class="rays" viewBox="0 0 38 38" aria-hidden="true"><path d="M5 16 9 3M15 23 29 10M21 33 34 30"/></svg></h1>
+      <p>从一块积木开始，和宝贝一起搭出小世界。</p>
+      <div class="actions">
+        <button class="primary" data-do="random"><i data-icon="dice"></i>随机搭一个</button>
+        <button class="secondary" data-do="pieces"><i data-icon="block"></i>按积木找</button>
+      </div>
+    </div>
+  </section>
+  <section class="pageTitle" hidden><h1></h1><p></p></section>
+  <section class="quest" aria-label="一起通关">
+    <i data-icon="medal"></i>
+    <div class="track"><div><b>一起通关 100 关</b><strong id="total"></strong></div>
+    <progress value="0" max="100" aria-label="已通关"></progress></div>
+    <button class="primary" data-do="continue"></button>
+  </section>
+  <div class="toolbar">
+    <div class="filters" role="group" aria-label="按玩法筛选"></div>
+    <button class="secondary" data-do="pieces"><i data-icon="block"></i>按积木找</button>
+    <label class="sort theme"><span>全部主题</span><i data-icon="down"></i><select id="theme" aria-label="主题"><option value="">全部主题</option></select></label>
+    <label class="sort order"><i data-icon="sort"></i><span>从易到难</span><i data-icon="down"></i>
+      <select aria-label="排序"><option>从易到难</option><option>从难到易</option><option>用时最短</option><option>积木最少</option></select>
+    </label>
+  </div>
+  <div id="active" hidden></div>
+  <div id="results"><input aria-label="搜索关卡" placeholder="搜索名称或关卡号" type="search"><label><input type="checkbox" id="unfinished">只看未通关</label><span aria-live="polite"></span></div>
+  <section class="grid" aria-label="搭建图鉴"></section>
+  <div id="empty" hidden><img src="./mark.svg" alt=""><h2></h2><p></p><button class="primary" data-do="reset">查看全部搭建</button></div>
+  </div>
+  <footer><i data-icon="shield"></i>全程陪伴，先收好小零件，只用适合孩子年龄的大积木。<button data-do="guide">查看指南</button></footer>
+</main>
+<div id="workbench">
+  <dialog id="panel" aria-labelledby="dialogTitle"></dialog>
+  <dialog id="musicMenu" aria-labelledby="musicTitle">
+    <div class="dialogHead"><h2 id="musicTitle">搭积木，听音乐</h2><button aria-label="关闭音乐面板" id="hideMusic"><i data-icon="close"></i></button></div>
+    <div id="songs"></div>
+    <div class="musicFoot">
+      <button id="loopMode" aria-pressed="false"><i data-icon="refresh"></i><span>列表循环</span></button>
+      <span role="status" id="musicState"></span>
+    </div>
+    <audio id="bgm" preload="none" playsinline></audio>
+  </dialog>
+</div>
+<div id="toast" role="status"></div>
+</body></html>
