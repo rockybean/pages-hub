@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#07161c">
+<link rel="apple-touch-icon" href="touch.png">
+<link rel="icon" href="touch.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+<title>指尖小世界</title>
+</head>
+<body>
+<img src="nature.webp" id="nature" hidden alt="">
+<img src="koi.webp" id="koi" hidden alt="">
+<img src="flora.webp" id="flora" hidden alt="">
+<img src="glade.webp" id="glade" hidden alt="">
+<canvas id="stage" hidden aria-label="触摸游戏区"></canvas>
+<div id="showroom" role="group" aria-label="选择一辆车" hidden></div>
+<main>
+ <div class="dust" aria-hidden="true"></div>
+ <header>
+  <svg viewBox="0 0 122 24" aria-hidden="true"><path d="M0 13 Q26 8 47 12T97 12 M24 12 Q45 16 63 12T98 12" fill="none" stroke="currentColor"/><path d="M99 12Q108 11 109 2Q110 11 119 12Q110 13 109 22Q108 13 99 12" fill="currentColor"/></svg>
+  <h1>指尖小世界</h1>
+  <svg viewBox="0 0 122 24" aria-hidden="true"><path d="M0 13 Q26 8 47 12T97 12 M24 12 Q45 16 63 12T98 12" fill="none" stroke="currentColor"/><path d="M99 12Q108 11 109 2Q110 11 119 12Q110 13 109 22Q108 13 99 12" fill="currentColor"/></svg>
+ </header>
+ <div id="toys"></div>
+</main>
+<button id="garage" class="round" hidden aria-label="打开车库选车" aria-expanded="false" aria-controls="showroom">
+ <svg viewBox="0 0 32 32" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" fill="none">
+  <path d="M4 14l4-9h16l4 9M5 14h22a2 2 0 0 1 2 2v8H3v-8q0-2 2-2ZM6 25v3h3v-3m14 0v3h3v-3M6 19h5m10 0h5"/>
+ </svg>
+</button>
+<button id="home" class="round" hidden aria-label="按住返回游戏大厅">
+ <svg viewBox="0 0 32 32"><path d="M4 14L16 4l12 10v11q0 3-3 3h-6v-9h-6v9H7q-3 0-3-3Z" fill="currentColor"/></svg>
+ <svg class="timer" viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" pathLength="100"/></svg>
+</button>
+<button id="mute" class="round" aria-label="音效" aria-pressed="true">
+ <svg viewBox="0 0 32 32"><path d="M3 11h5l9-7v24l-9-7H3Z" fill="currentColor"/>
+ <g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path id="on" d="M21 10q5 6 0 12m4-16q9 10 0 20"/><path id="off" d="m21 12 8 8m0-8-8 8"/></g></svg>
+</button>
+<aside hidden>按住小房子，回到游戏大厅</aside>
+<script src="core.js"></script>
+<script src="water.js"></script>
+<script src="sky.js"></script>
+<script src="motors.js"></script>
+<script src="garden.js"></script>
+<script src="fluid.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+ "name":"指尖小世界","short_name":"指尖小世界","lang":"zh-CN",
+ "display":"standalone","start_url":"./index.html","scope":"./",
+ "theme_color":"#07161c","background_color":"#07161c",
+ "icons":[{"src":"pond.png","sizes":"512x512","type":"image/png"}]
+}

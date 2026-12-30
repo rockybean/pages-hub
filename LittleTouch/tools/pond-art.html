@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>锦鲤纹理生成器</title>
+<style>body{background:#234;color:white}canvas{max-width:100%;display:block}a{color:white}</style>
+<a download="koi.webp">保存到 LittleTouch/koi.webp</a>
+<canvas id="atlas"></canvas>
+<script>
+const {sin,cos,floor,PI}=Math,TAU=2*PI
+function stops(gradient,colors){
+ colors.forEach((color,i)=>gradient.addColorStop(i/(colors.length-1),color))
+ return gradient
+}
+// Profiles of Kohaku, Yamabuki, Shiro Utsuri, Tancho, Asagi, Sanke, platinum and ochiba.
+const koiCoats=[
+ ['#fff9dc','#ffa97e','#f9430c','#ba240d',[[37,0,22,14],[-2,8,21,21],[-32,-9,21,12],[-61,2,8,7]]],
+ ['#fff495','#ff9a0a','#f69616','#ffd450',[[0,-4,65,7,1]]],
+ ['#333d48','#151c27','#f5eacc','#f0ab66',[[38,-10,26,15],[15,11,16,13],[-9,6,14,21],[-32,-10,12,12],[-58,5,11,9]]],
+ ['#fffff9','#d7e2ea','#ef3025','#fff2c9',[[40,0,14,14]]],
+ ['#85becc','#f08439','#265475','#a3e0f9',[[0,0,61,12],[-8,16,30,10,1],[16,-16,22,7,1]]],
+ ['#fffbef','#ffb27a','#eb4617','#1b222b',[[37,-6,19,13],[8,4,19,17],[-39,-8,17,12],[11,-10,9,11,1],[-18,10,12,9,1],[-39,7,8,6,1],[-62,0,8,5,1]]],
+ ['#fffef0','#a3bacf','#ddeaff','#b6983d',[[32,1,23,9],[-18,-4,19,6]]],
+ ['#ede1bb','#a57745','#965934','#624229',[[34,1,17,16],[5,-9,19,18],[-21,13,20,17],[-43,1,20,9]]]
+]
+function makePondArt(){
+ const sheet=document.querySelector('#atlas'),d=2
+ sheet.width=1536;sheet.height=1024
+ const c=sheet.getContext('2d',{willReadFrequently:true})
+ c.scale(d,d);c.lineCap=c.lineJoin='round'
+ function oval(x,y,w,h,color,a=0){
+  c.beginPath();c.ellipse(x,y,w,h,a,0,TAU);fill(color)
+ }
+ function fill(color){c.fillStyle=color;c.fill()}
+ function line(color,w){c.strokeStyle=color;c.lineWidth=w;c.stroke()}
+ const linear=(x,y,X,Y,...colors)=>stops(c.createLinearGradient(x,y,X,Y),colors)
+ const radial=(x,y,r,...colors)=>stops(c.createRadialGradient(x,y,0,x,y,r),colors)
+ function sprite(x,y,w,h,ox,oy,paint){
+  c.save();c.translate(x+ox,y+oy);paint();c.restore()
+ }
+ koiCoats.forEach(([ivory,edge,patch,accent,spots],index)=>{
+  const x=index%2*332,y=floor(index/2)*80
+  sprite(x+166,y,100,70,91,10,()=>{
+   const ax=-86,tip=41
+   c.beginPath();c.moveTo(6,6)
+   c.bezierCurveTo(ax*.25,7,ax*.53,tip*1.16,ax,tip)
+   c.bezierCurveTo(ax*.91,tip*.37,ax*.58,tip*.15,ax*.41,-3)
+   c.quadraticCurveTo(-8,-7,6,-4)
+   fill(linear(0,0,ax,tip,edge,ivory+'e4','#f4fbffd7','#c6faff4a'));line('#fff4dfc7',.78)
+   for(let j=0;j<10;j++){
+    let u=j/10
+    c.beginPath();c.moveTo(3,u*8-3)
+    c.bezierCurveTo(ax*.33,u*11,ax*.51,tip*u*.82,ax*(.46+.52*u),tip*(u*.93-.02))
+    line(j%2?'#ffffffe5':edge+'85',.7)
+   }
+  })
+  sprite(x+270,y,60,53,38,7,()=>{
+   c.beginPath();c.moveTo(8,-3);c.bezierCurveTo(19,14,-12,43,-33,38)
+   c.bezierCurveTo(-32,23,-20,9,-12,-5)
+   fill(linear(0,0,-18,44,edge,ivory+'da','#fff5d65e'));line('#fff5d8bc',.7)
+   for(let j=0;j<=9;j++){
+    c.beginPath();c.moveTo(3-j,1);c.quadraticCurveTo(8-j*3.45,15,7-j*4.2,15+j*4.4-j*j*.21);line('#fffce2c2',.72)
+   }
+  })
+  sprite(x,y,164,64,88,32,()=>{
+    // Variable girth, prominent shoulders and narrow tail stock.
+    c.beginPath();c.moveTo(70,0)
+    c.bezierCurveTo(66,-18,43,-26,10,-26)
+    c.bezierCurveTo(-29,-26,-62,-6,-85,-5)
+    c.lineTo(-85,5)
+    c.bezierCurveTo(-62,6,-29,26,10,26)
+    c.bezierCurveTo(43,26,66,18,70,0)
+    c.closePath()
+    fill(ivory)
+    c.save();c.clip()
+    for(let [x,y,rx,ry,alt] of spots){
+     c.beginPath()
+     for(let j=0;j<25;j++){
+      let a=j*TAU/25,r=index===3?1:1+.15*sin(4*a+x)+.1*sin(7*a+y),X=x+rx*r*cos(a)
+      c.lineTo(X,y+ry*r*sin(a))
+     }
+     c.closePath();fill(alt?accent:patch)
+    }
+    c.fillStyle=linear(0,-26,0,26,'#3b20128c','#ccd6d51c','#ffffff20','#7d3c191f','#28140089')
+    c.fillRect(-88,-40,164,80)
+    // Layered, staggered scales catch individual glints during a turn.
+    for(let j=-4;j<=4;j++){
+     c.beginPath()
+     for(let i=-8;i<4;i++){
+      let x=i*8+(j&1)*4,y=j*5.35
+      c.moveTo(x-1.2,y-3.45);c.quadraticCurveTo(x-8.9,y,x-1.2,y+3.45)
+     }
+     line(j%2?'#ffffef65':'#fffae741',.97)
+    }
+
+    oval(46,-5,14,6,'#ffffff2f',.16)
+    c.restore()
+    for(let side of [-1,1]){
+     c.save();c.scale(1,side)
+     c.beginPath();c.moveTo(29,4);c.quadraticCurveTo(21,20,36,23)
+     line('#612d1933',1.7)
+     oval(50,16.2,7,4.4,'#654738',-.23)
+     oval(50,16,6.5,3.65,'#ffe8ae',-.23)
+     oval(51,16.1,4.5,3.6,'#172233',-.23);oval(52.4,14.7,1.47,1.47,'#fff')
+     c.beginPath();c.moveTo(66,6);c.quadraticCurveTo(73,13,62,17)
+     line('#fff2bfa6',1.4);c.restore()
+    }
+    c.beginPath();c.moveTo(13,-1)
+    c.bezierCurveTo(-9,-8,-32,-9,-52,1)
+    c.quadraticCurveTo(-26,3,13,1)
+    fill(linear(0,-7,0,4,ivory+'52','#ffffeda6',edge+'7c'));line('#fffac285',.9)
+  })
+ })
+ sprite(0,334,142,148,68,68,()=>{
+  oval(3,11,60,61,'#00293459')
+  c.beginPath();c.moveTo(0,0)
+  for(let i=0;i<111;i++){
+   let u=.24+(TAU-.48)*i/110,len=59+1.1*sin(u*12)+.9*sin(u*19)
+   c.lineTo(cos(u)*len,sin(u)*len)
+  }
+  c.closePath();fill(radial(-32,-24,96,'#cfeb69','#78ad36','#168062','#065852'));line('#ddf796aa',1)
+  for(let j=1;j<25;j++){
+   let u=j*TAU/25
+   c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(29*cos(u-.11),29*sin(u-.11),58*cos(u),58*sin(u));line('#c6ff845a',1)
+  }
+  for(let i of [0,1,2]){
+   let x=-30+i*11,y=9-i*18,r=7-i*2
+   oval(x,y,r,r,radial(x+2,y+1,r*1.45,'#edffb4','#60932c','#155758'));oval(x-2,y-2,1.5,1.5,'white')
+  }
+ })
+ sprite(148,334,128,128,64,64,()=>{
+  for(let j=0;j<29;j++){
+   c.rotate(2.4);let d=58-j*1.25
+   c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(-22,-d*.62,0,-d);c.quadraticCurveTo(22,-d*.58,0,0)
+   fill(linear(0,0,0,-d,'#fab442','#fff5e7','#ffd0e4','#f37aa5'));line('#c5537a4d',.55)
+  }
+  oval(0,0,12,12,radial(-4,-4,17,'#fffaa5','#ffc035','#ec8041'))
+  for(let i=0;i<19;i++)oval(10*cos(i*2.4),10*sin(i*2.4),1.4,1.4,'#fff8a5')
+ })
+ sprite(284,334,128,64,64,32,()=>{
+  c.scale(2,1)
+  oval(0,0,32,32,radial(0,0,32,'#0023386b','#00253949','#00273900'))
+ })
+ sprite(284,403,116,24,58,12,()=>{
+  oval(0,0,56,10,linear(0,-10,0,10,'#ffffff00','#ffffff54','#ffffff00'))
+ })
+ sprite(410,334,30,50,15,25,()=>{
+  c.beginPath();c.moveTo(-12,-21);c.quadraticCurveTo(-9,4,12,21)
+  line('#fffcc02c',6);line('#fffbdf38',1.6)
+ })
+ sprite(462,323,184,184,92,92,()=>{
+  for(let i=0;i<3;i++){
+   const r=85-i*11
+   c.beginPath();c.arc(0,0,r,0,TAU);line(i===1?'#04455560':'#edffff99',i===0?1.9:1.25)
+   c.beginPath();c.arc(0,0,r+1,3.53,4.89);line('#fffde0b3',1.6)
+   c.beginPath();c.arc(0,0,r+1,.38,1.91);line('#eeffffaf',1.25)
+  }
+  for(let a of [.76,3.91]){
+   const x=83*cos(a),y=83*sin(a)
+   oval(x,y,21,10,radial(x,y,17,'#f9ffffdf','#5becffa0','#4eeeff00'),a+PI/2)
+  }
+ })
+
+}
+
+
+makePondArt()
+document.querySelector('a').href=document.querySelector('#atlas').toDataURL('image/webp',.96)
+</script>
+</html>
