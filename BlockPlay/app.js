@@ -1,4 +1,28 @@
 const $ = s => document.querySelector(s)
+// Some iPad WebKit versions still recognize zoom gestures inside dialogs.
+// Keep native scrolling, form editing and the viewer's pointer events intact.
+if ('ongesturestart' in window || CSS.supports('-webkit-touch-callout','none')) {
+  document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false})
+  let lastTap, tapping = false
+  document.addEventListener('touchstart',e=>{
+    tapping = e.touches.length === 1 && !e.target.closest('input,select,label,a')
+    if(!tapping) lastTap = null
+  },{passive:true})
+  const cancelTap = ()=>{ tapping = false; lastTap = null }
+  document.addEventListener('touchmove',cancelTap,{passive:true})
+  document.addEventListener('touchcancel',cancelTap,{passive:true})
+  document.addEventListener('touchend',e=>{
+    if(!tapping || e.touches.length || !e.cancelable || e.defaultPrevented) return
+    const {clientX:x,clientY:y} = e.changedTouches[0]
+    const previous = lastTap
+    lastTap = {x,y,time:e.timeStamp}
+    if(!previous || e.timeStamp-previous.time > 350 || Math.hypot(x-previous.x,y-previous.y)>40) return
+    // Canceling the native double tap also cancels its second click.
+    e.preventDefault()
+    if(e.target.closest('button:disabled')) return
+    e.target.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,detail:1,clientX:x,clientY:y}))
+  },{passive:false})
+}
 const picture = file => './assets/'+file+'.webp'
 const paths = {
   home:'M3 10 12 3l9 7v10q0 1-1 1h-5v-7H9v7H4q-1 0-1-1z',
