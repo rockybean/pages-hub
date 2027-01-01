@@ -42,7 +42,7 @@ try {
   const shot = async (n) => {
     await p.waitForTimeout(500)
     await p.screenshot({
-      path: 'validation/v103/after-' + n + '.jpg',
+      path: 'validation/teaching/after-' + n + '.jpg',
       quality: 88,
     })
   }
@@ -93,16 +93,16 @@ try {
         (events[note.ticks] ??= []).push(note.midi)
     for (const ns of Object.values(events)) await send(ns)
     await p.getByText('演奏报告', { exact: true }).waitFor()
-    assert.match(await p.locator('article').innerText(), /本课通过/)
+    assert.match(await p.locator('article').innerText(), /跟弹通过/)
     await label('关闭')
   }
-  await play(2, true)
+  await play(1, true)
   await p.reload()
   await p.getByText(/重复音的起落 · 第/).waitFor()
   await label('返回')
   await click('双手慢合')
   await click('查看乐谱并尝试')
-  await play(8, false)
+  await play(12, false)
   await label('返回')
   await click('专业课程')
   assert.equal(await p.locator('.studies button').count(), 10)

@@ -1,3 +1,6 @@
+import RecognitionLab from './RecognitionLab'
+import { edition, restore } from './learning'
+import { Review } from './Journey'
 import React, {
   useState as state,
   useEffect as effect,
@@ -31,6 +34,7 @@ import Studio from './studio'
 import '@fontsource/cormorant-garamond/latin-600.css'
 import './style.css'
 import './design.css'
+import './journey.css'
 import { useMusic, Concert, time } from './Music'
 import { Home, Detail, Library, lessonOptions, passed } from './Library'
 import { Courses, technique } from './Teaching'
@@ -903,14 +907,15 @@ export function Modal({ title, close, children }) {
     </div>
   )
 }
-function Preferences({ cfg, update, restart, history, diagnose }) {
+function Preferences({ cfg, update, restart, history, diagnose, lab }) {
   return (
     <>
       <button className="on" onClick={diagnose}>
         <Icon i="mic" />
         钢琴识别诊断
       </button>
-      <p>V1.0.3　指尖琴境 · 实机验证中</p>
+      <button onClick={lab}>音符识别测试</button>
+      <p>V1.0.3　指尖琴境 · 七阶段课程 · 实机验证中</p>
       {cfg.lastSpotCheck && (
         <details>
           <summary>上次单项检测</summary>
@@ -1089,7 +1094,11 @@ function App() {
     cfg = { ...defaults, ...stored },
     [level, setLevel] = useLocal('level', 0),
     [history, updateHistory] = state([]),
-    [last, resume] = useLocal('last', null)
+    [savedLast, resume] = useLocal('last', null)
+  const last = restore(
+    savedLast,
+    works.find((w) => w.id === savedLast?.id),
+  )
   if (
     stored.calibrated &&
     (stored.ranges?.some((x) => !(x.count > 0)) ||
@@ -1125,7 +1134,11 @@ function App() {
       if (navigator.onLine)
         fetch('./version.json', { cache: 'no-store' })
           .then((x) => x.json())
-          .then((x) => suggest(x.version !== '1.0.3'))
+          .then((x) =>
+            suggest(
+              x.version !== '1.0.3' || (x.build && x.build !== 'teaching-1'),
+            ),
+          )
           .catch(() => {})
     }
     check()
@@ -1241,6 +1254,7 @@ function App() {
     bump((n) => n + 1)
     enter({ work, ...options })
     resume({
+      edition,
       ...options,
       id: work.id,
       bar: options.bar || 1,
@@ -1272,7 +1286,7 @@ function App() {
     show('演奏报告')
   }
   function close() {
-    if (modal === '钢琴识别诊断') disconnect()
+    if (['钢琴识别诊断', '音符识别测试'].includes(modal)) disconnect()
     URL.revokeObjectURL(url)
     play('')
     show('')
@@ -1369,6 +1383,7 @@ function App() {
           key={serial}
           {...{
             ...session,
+            recalibrate: () => go('设备配置'),
             cfg,
             status,
             link,
@@ -1633,6 +1648,10 @@ function App() {
         <Modal title={modal} close={close}>
           {modal === '设置' ? (
             <Preferences
+              lab={() => {
+                music.stop()
+                show('音符识别测试')
+              }}
               diagnose={() => {
                 music.stop()
                 show('钢琴识别诊断')
@@ -1647,6 +1666,11 @@ function App() {
                 go('设备配置')
                 close()
               }}
+            />
+          ) : modal === '音符识别测试' ? (
+            <RecognitionLab
+              {...{ cfg, status, link, error }}
+              calibrate={() => go('设备配置')}
             />
           ) : modal === '钢琴识别诊断' ? (
             <Diagnostics {...{ cfg, status, link, error }} />
@@ -1702,7 +1726,11 @@ function App() {
                     report.tempo +
                     ' BPM'}
                 　{report.seconds} 秒　{report.source}　
-                {report.pass ? '本课通过' : ''}
+                {report.pass
+                  ? report.stage === 4
+                    ? '独奏通过'
+                    : '跟弹通过'
+                  : ''}
               </p>
               <p>
                 已匹配 {report.hits} / {report.total} 组　错误 {report.wrong} 次
@@ -1716,14 +1744,15 @@ function App() {
                   : '—'}
                 （匹配组数 ÷ 匹配与错误组数之和，待确认不计）
               </p>
+              <Review r={report} w={picked} history={history} open={open} />
               {report.pass && (
                 <div className="success">
                   <Icon i="check" />
-                  完成本课　
+                  本次匹配成功　
                   <Voice
                     cfg={cfg}
                     text={
-                      '你已经完成了' +
+                      '这次已经弹对了' +
                       report.course +
                       '。休息一下，再把这一句和下一句连起来。'
                     }
@@ -1775,13 +1804,15 @@ function App() {
                   。
                 </p>
               )}
-              {report.pass && picked && (
+              {report.pass && picked && !report.task && report.stage !== 4 && (
                 <button
                   onClick={() =>
                     open(picked, {
-                      bar: report.from,
-                      end: report.to,
-                      chapter: report.chapter,
+                      bar: report.fullFrom ?? report.from,
+                      from: report.fullFrom ?? report.from,
+                      end: report.fullTo ?? report.to,
+                      chapter: report.edition === edition ? report.chapter : -1,
+                      task: report.task,
                       hand: report.hand,
                       mode: '考核',
                     })
@@ -1803,6 +1834,7 @@ function App() {
                 </p>
               ))}
               {picked &&
+                report.edition === edition &&
                 report.pass &&
                 report.chapter >= 0 &&
                 picked.lessons[report.chapter + 1] && (
@@ -1819,12 +1851,15 @@ function App() {
                 <button
                   onClick={() =>
                     open(picked, {
-                      bar: report.from,
-                      end: report.to,
+                      bar: report.fullFrom ?? report.from,
+                      from: report.fullFrom ?? report.from,
+                      end: report.fullTo ?? report.to,
                       hand: report.hand,
-                      chapter: report.chapter,
+                      chapter: report.edition === edition ? report.chapter : -1,
+                      task: report.task,
+                      savedStage: report.stage,
                       skill: report.skill,
-                      guided: !!report.course,
+                      guided: report.edition === edition && !!report.course,
                       mode: report.mode,
                     })
                   }

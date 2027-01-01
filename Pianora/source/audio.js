@@ -44,13 +44,14 @@ export function emit(type, detail) {
   bus.dispatchEvent(new CustomEvent(type, { detail }))
 }
 export function context() {
-  if (!ctx) {
-    ctx = new AudioContext()
+  if (!ctx || ctx.state === 'closed') {
+    ctx = new AudioContext({ latencyHint: 'interactive' })
     ctx.onstatechange = () => {
       if (ctx.state !== 'running') disconnect('设备连接中断')
     }
   }
-  if (ctx.state === 'suspended') ctx.resume()
+  if (ctx.state === 'suspended' || ctx.state === 'interrupted')
+    ctx.resume().catch(() => {})
   return ctx
 }
 let muteUntil = 0,
@@ -121,6 +122,14 @@ export async function connect(conf) {
         return emit('input', { source: 'midi', pedal: v, t })
       if (m < 21 || m > 108) return
       if (c === 144 && v) {
+        const previous = inputs.get(key)
+        if (previous)
+          emit('input', {
+            ...previous,
+            end: t,
+            duration: t - previous.t,
+            off: true,
+          })
         const note = {
           m,
           source: 'midi',
@@ -294,9 +303,10 @@ const buffers = new Map(),
 const nearest = (m) => Math.round(m / 3) * 3
 const key = (n) =>
   nearest(n.m) + 'v' + (n.vel < 0.47 ? 4 : n.vel > 0.81 ? 14 : 8)
-export async function loadPiano(notes, progress) {
+export async function loadPiano(notes, progress, activate = true) {
   const ac = context()
-  await ac.resume()
+  // Predecode even if autoplay policies defer resume until touchend.
+  if (activate) await ac.resume()
   const ids = [...new Set(notes.map(key))]
   let ready = 0
   progress?.(0, ids.length)
@@ -405,12 +415,13 @@ export function strike(m, volume, fail) {
     cancelled = false
   const begin = () => {
     if (cancelled) return
+    fail('')
     stop = sound(n, ac.currentTime, 24, volume)
     if (lift) stop()
   }
   if (buffers.has(key(n))) begin()
   else
-    loadPiano([n])
+    loadPiano([n], null, false)
       .then(begin)
       .catch(() => fail('采样加载失败，请检查网络后再试。'))
   return (cancel = false) => {

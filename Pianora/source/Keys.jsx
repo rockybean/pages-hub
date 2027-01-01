@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react'
-import { name, emit, strike, loadPiano } from './audio'
+import { name, emit, strike, loadPiano, context } from './audio'
 import { Icon } from './art'
 const keys = Array.from({ length: 88 }, (_, i) => i + 21)
 const black = (m) => [1, 3, 6, 8, 10].includes(m % 12)
@@ -11,6 +11,7 @@ const clock = () => performance.now() / 1000
 export default function Keys({
   play = false,
   guide = false,
+  requestPlay,
   volume = 0.65,
   labels = true,
   typing = false,
@@ -32,6 +33,8 @@ export default function Keys({
   const [, redraw] = useState(0),
     [manual, shift] = useState(null),
     [width, measure] = useState(innerWidth),
+    [locked, lock] = useState(false),
+    [loading, load] = useState(false),
     [error, warn] = useState('')
   const focus = targets.length
     ? targets
@@ -97,14 +100,27 @@ export default function Keys({
   useEffect(() => {
     if (!play || paused) return
     let live = true
-    loadPiano(list.map((m) => ({ m, vel: 0.68 })))
+    const ac = context()
+    const check = () => lock(ac.state !== 'running')
+    check()
+    ac.addEventListener('statechange', check)
+    load(true)
+    loadPiano(
+      list.map((m) => ({ m, vel: 0.68 })),
+      null,
+      false,
+    )
       .then(() => {
         if (live) warn('')
+      })
+      .finally(() => {
+        if (live) load(false)
       })
       .catch(() => {
         if (live) warn('部分采样未载入，按键时重试')
       })
     return () => {
+      ac.removeEventListener('statechange', check)
       live = false
     }
   }, [start, end, play, paused])
@@ -126,7 +142,7 @@ export default function Keys({
       m,
       t: clock(),
       source: 'screen',
-      id: crypto.randomUUID(),
+      id: globalThis.crypto?.randomUUID?.() || 'touch-' + id + '-' + clock(),
       confidence: 1,
       onsetConfidence: 1,
       strength: 0.68,
@@ -151,9 +167,11 @@ export default function Keys({
       for (const k of voices.current.keys()) up(k, true)
       damp(false, true)
     }
+    window.addEventListener('pagehide', reset)
     window.addEventListener('blur', reset)
     document.addEventListener('visibilitychange', reset)
     return () => {
+      window.removeEventListener('pagehide', reset)
       window.removeEventListener('blur', reset)
       document.removeEventListener('visibilitychange', reset)
       reset()
@@ -227,7 +245,8 @@ export default function Keys({
                 shift(left + (e.key === 'ArrowLeft' ? -1 : 1))
             }}
             onPointerDown={(e) => {
-              e.currentTarget.setPointerCapture(e.pointerId)
+              if (e.currentTarget.hasPointerCapture(e.pointerId) === false)
+                e.currentTarget.setPointerCapture(e.pointerId)
               hold.current = true
               move(e)
             }}
@@ -274,15 +293,41 @@ export default function Keys({
           )}
         </div>
       )}
+      {play && !paused && (
+        <div className="audioReady">
+          {locked ? (
+            <button
+              onClick={() =>
+                context()
+                  .resume()
+                  .catch(() => warn('请轻触重新启用声音'))
+              }
+            >
+              轻触开启琴声
+            </button>
+          ) : volume === 0 ? (
+            '钢琴音量为零，请在设置中调高'
+          ) : loading ? (
+            '正在准备钢琴采样…'
+          ) : (
+            ''
+          )}
+        </div>
+      )}
       {error && <small role="alert">{error}</small>}
       <div
         className={'manual ' + (play ? 'live' : '')}
         style={{ '--kw': w + 'px' }}
         onContextMenu={(e) => e.preventDefault()}
         onPointerDown={(e) => {
+          if (!play && requestPlay && !paused) {
+            requestPlay()
+            return
+          }
           if (!play || e.button !== 0 || paused) return
           e.preventDefault()
-          e.currentTarget.setPointerCapture(e.pointerId)
+          if (e.currentTarget.hasPointerCapture(e.pointerId) === false)
+            e.currentTarget.setPointerCapture(e.pointerId)
           down(e.pointerId, +e.target.closest('[data-note]')?.dataset.note)
         }}
         onPointerMove={(e) => {
@@ -296,7 +341,13 @@ export default function Keys({
         }}
         onLostPointerCapture={(e) => up(e.pointerId)}
         onPointerUp={(e) => up(e.pointerId)}
-        onPointerCancel={(e) => up(e.pointerId)}
+        onPointerCancel={(e) => up(e.pointerId, true)}
+        onTouchEnd={() => {
+          if (play && !paused && locked)
+            context()
+              .resume()
+              .catch(() => {})
+        }}
       >
         {list.map((m) => {
           const dark = black(m),

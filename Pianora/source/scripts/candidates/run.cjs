@@ -19,7 +19,7 @@ const { chromium } = require('playwright')
             [name, backend],
           )
           require('fs').writeFileSync(
-            'validation/v103/' + name + '.json',
+            (process.argv[2] || 'validation/teaching') + '/' + name + '.json',
             JSON.stringify(result),
           )
           console.log(name, backend, result.length)

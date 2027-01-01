@@ -1,0 +1,125 @@
+.journey .steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  border-block: 1px solid #ded6c7;
+  padding: 7px 0;
+}
+.journey button,
+.reviewNote button {
+  min-height: 44px;
+  padding: 8px 12px;
+}
+.journey [aria-pressed='true'] {
+  background: #365b4c;
+  color: #fffdf5;
+  border-radius: 7px;
+}
+.journey .steps button {
+  font-size: 14px;
+  padding: 6px 9px;
+}
+.journey .motion {
+  overflow-x: auto;
+  justify-content: safe center;
+  gap: 6px;
+}
+.journey .motion div {
+  min-width: 42px;
+  padding: 6px 9px;
+}
+.journeyFoot {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 14px 0 4px;
+}
+.journeyFoot .primary {
+  width: auto;
+  flex: 1;
+  margin: 0;
+}
+.journey .movement .manual {
+  height: 110px;
+}
+.journey p,
+.reviewNote p {
+  line-height: 1.75;
+}
+.studyStrip {
+  text-align: center;
+  align-content: center;
+  padding: 12px;
+}
+.studyStrip h2 {
+  color: #365b4c;
+  margin: 0.35em 0;
+  font:
+    500 30px Georgia,
+    serif;
+}
+.audioReady:not(:empty) {
+  color: #76431d;
+  text-align: center;
+  font-size: 14px;
+  padding: 3px;
+}
+.reviewNote {
+  padding: 12px 16px;
+  border-left: 2px solid #b29a70;
+  background: #f3eee3;
+}
+.waltz {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+}
+.waltz b {
+  display: grid;
+  place-content: center;
+  height: 32px;
+  width: 32px;
+  border: 1px solid #b29a70;
+  border-radius: 50%;
+  color: #365b4c;
+}
+.waltz b:first-child {
+  height: 44px;
+  width: 44px;
+}
+.waltz .on {
+  background: #365b4c;
+  color: #fffdf5;
+}
+.studio .rangebar {
+  flex-wrap: wrap;
+}
+.lab label {
+  display: block;
+  margin: 12px 0;
+}
+.lab select {
+  min-height: 44px;
+  color: #365b4c;
+  border: 1px solid #ded6c7;
+  border-radius: 6px;
+  padding: 6px 14px;
+  background: #fffdf5;
+}
+.lab svg {
+  width: 100%;
+}
+.journey .steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+}
+.journey .steps button {
+  padding-inline: 3px;
+}
+@media (min-width: 540px) {
+  .journey .steps {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
