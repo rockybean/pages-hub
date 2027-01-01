@@ -34,6 +34,7 @@ onmessage = function handle({ data: d }) {
     }
     postMessage({ initialized: true })
   }
+  if (d.light != null && detector) detector.light = d.light
   if (d.noise != null) detector.noise = d.noise
   if (d.tune) detector.a = d.tune
   if (d.reset) {

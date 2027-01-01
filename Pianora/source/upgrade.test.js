@@ -88,7 +88,7 @@ test('琶音方向及逐键扫描的范围与恢复', () => {
   assert.ok(chordWindow(g, 'star', 90) > 300)
   assert.equal(makePlan(false, 0).length, 5)
   const scan = makePlan(true, 2).slice(13)
-  assert.equal(scan[0][1], 77)
+  assert.equal(scan[0][1], 72)
   assert.equal(new Set(scan.map((x) => x[1])).size, 88)
   assert.equal(makePlan(true, 0, { 21: true }).length, 100)
   const report = calibration(
@@ -99,4 +99,26 @@ test('琶音方向及逐键扫描的范围与恢复', () => {
   )
   assert.equal(report.contrast, 40)
   assert.ok(report.a > 443)
+})
+import { summarize, zones } from './calibration.js'
+test('代表音和精密扫描分区一致，跳过或重复时间戳不可通过', () => {
+  const plan = makePlan(false, 0)
+  const events = plan.map(([, ...ks], i) =>
+    [0, 1].flatMap((t) =>
+      ks.map((m) => ({ m, t: i * 2 + t, confidence: 0.9, strength: 0.5 })),
+    ),
+  )
+  const report = calibration(events.flat(), 0, true, 440)
+  assert.deepEqual(
+    report.ranges.map((x) => x.count),
+    [2, 12, 2],
+  )
+  assert.ok(
+    summarize(plan, events, new Set(), 5).every((x) => x.state === '通过'),
+  )
+  assert.equal(summarize(plan, events, new Set([0]), 5)[0].state, '已跳过')
+  events[3][3].t = events[3][1].t
+  assert.equal(summarize(plan, events, new Set(), 5)[3].state, '未通过')
+  for (let n = 21; n <= 108; n++)
+    assert.equal(zones.filter(([, l, h]) => n >= l && n <= h).length, 1)
 })

@@ -8,7 +8,7 @@ const db = (x) => (x > 0 ? (20 * Math.log10(x)).toFixed(1) + ' dBFS' : '—')
 const keys = Array.from({ length: 88 }, (_, i) => i + 21)
 const black = (m) => [1, 3, 6, 8, 10].includes(m % 12)
 const natural = keys.filter((m) => !black(m))
-const Keyboard = React.memo(
+export const Keyboard = React.memo(
   function Keyboard({ active, pending }) {
     const draw = (m) => {
       const sharp = black(m),

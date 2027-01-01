@@ -44,7 +44,7 @@ for (const [label, D] of [
     }
   }
   fs.writeFileSync(
-    'validation/v101/long-' + label + '.json',
+    'validation/v102/long-' + label + '.json',
     JSON.stringify({
       points,
       elapsed: performance.now() - start,

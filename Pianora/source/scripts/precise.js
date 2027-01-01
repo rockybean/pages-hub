@@ -37,8 +37,9 @@ try {
   })
   const click = (t) => p.getByText(t, { exact: true }).first().click()
   await p.goto(process.env.URL || 'http://localhost:5173/')
+  await click('开始学习钢琴')
   await click('MIDI 连接')
-  await click('下一步')
+  await click('继续')
   await click('精密校准')
   await click('连接 MIDI')
   await click('开始校准')
@@ -49,11 +50,17 @@ try {
   await hit([48, 49])
   assert.equal(await p.locator('progress').getAttribute('value'), '0')
   await hit([48])
+  assert.equal(await p.locator('progress').getAttribute('value'), '0')
+  await hit([48])
   await hit([60])
+  await hit([60])
+  await hit([72])
   await hit([72])
   await hit([60])
   assert.equal(await p.locator('progress').getAttribute('value'), '3')
   await hit([60, 67])
+  await hit([60, 67])
+  await hit([60, 64, 67])
   await hit([60, 64, 67])
   for (const v of [35, 65, 100]) await hit([64], v)
   await hit([60])
@@ -69,7 +76,7 @@ try {
     const got = await p.locator('progress').getAttribute('value')
     assert.equal(+got, m - 21 + 14)
   }
-  await click('进入琴房')
+  await click('开始练习')
   const cfg = await p.evaluate(() =>
     JSON.parse(
       localStorage.getItem(

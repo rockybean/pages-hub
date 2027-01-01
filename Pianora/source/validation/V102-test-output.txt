@@ -1,0 +1,27 @@
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6263.910946
+listener, storage, queue, sheet and resizing passed
+partial, retry, calibration report, guided listening, right hand, two hands, chapter restore, 10 studies and loops passed
+range selection, restore, 4 layouts, empty archive, help, offline and version notice passed
+tap 0.023200642317533493 running
+小星星 0.10926705598831177
+欢乐颂 0.13352902233600616
+C 大调前奏曲 0.10988221317529678
+UI peak 0.023200642317533493 muted 0.000044896263716509566
+sound, mute, restore, pause passed
+MIDI precise calibration, wrong inputs, CC64, 88 keys passed
+progress restored
+已匹配 42 / 42 组　错误 0 次
+已匹配 62 / 62 组　错误 0 次
+已匹配 545 / 545 组　错误 0 次
+demo isolation, resumed capture, resize passed
+diagnostics and interruption passed
+microphone calibration passed
+recording replay passed
+denied permission passed

@@ -37,17 +37,21 @@ try {
   })
   const click = (t) => p.getByText(t, { exact: true }).first().click()
   await p.goto(process.env.URL || 'http://localhost:5173/')
+  await click('开始学习钢琴')
   await click('MIDI 连接')
-  await click('下一步')
+  await click('继续')
   await click('连接 MIDI')
   await click('开始校准')
   const press = (n, v) => p.evaluate(([n, v]) => window.press(n, v), [n, v])
-  for (let n of [[48], [60], [72], [60, 67], [60, 64, 67]]) {
-    await press(n, 85)
-    await p.waitForTimeout(210)
-  }
-  await click('进入琴房')
-  await click('小星星')
+  for (let n of [[48], [60], [72], [60, 67], [60, 64, 67]])
+    for (let j = 0; j < 2; j++) {
+      await press(n, 85)
+      await p.waitForTimeout(210)
+    }
+  await click('开始练习')
+  await click('开始练琴')
+  await click('打开')
+  await click('连接设备')
   await p.waitForTimeout(2600)
   console.log(
     await p
@@ -56,10 +60,10 @@ try {
       .then((t) => t.slice(0, 450)),
   )
   await p.screenshot({ path: '/tmp/s.png' })
-  await click('示范')
+  await click('聆听')
   await p.waitForTimeout(1600)
   console.log(await p.locator('body').innerText())
-  await click('暂停示范')
+  await click('暂停聆听')
   await click('开始跟弹')
   await press([62])
   await p.waitForTimeout(240)
@@ -71,7 +75,7 @@ try {
   console.log(await p.locator('article').innerText())
   assert.match(await p.locator('article').innerText(), /已匹配 2 /)
   await p.reload()
-  await p.getByText(/继续练习 · 小星星/).waitFor()
+  await p.getByText(/全曲练习/).waitFor()
   console.log('progress restored')
 } finally {
   await b.close()

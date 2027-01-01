@@ -1,7 +1,7 @@
 export const zones = [
-  ['低音区', 21, 47],
-  ['中音区', 48, 76],
-  ['高音区', 77, 108],
+  ['低音区', 21, 48],
+  ['中音区', 49, 71],
+  ['高音区', 72, 108],
 ]
 export function makePlan(deep, zone, scanned = {}) {
   const plan = [
@@ -53,4 +53,27 @@ export function calibration(notes, noise, midi, base) {
     .map((n) => 20 * Math.log10(n.rms / Math.max(1e-8, noise)))
     .sort((a, b) => a - b)
   return { a, offset, ranges, contrast: snr[Math.floor(snr.length / 2)] }
+}
+
+// A skipped representative pitch cannot be validated by a later chord.
+export function summarize(plan, results, skipped, index) {
+  return plan.map(([label, ...target], i) => {
+    const events = results[i] || [],
+      need = i < 5 ? 2 : 1
+    const count = Math.min(
+      ...target.map(
+        (m) => new Set(events.filter((e) => e.m === m).map((e) => e.t)).size,
+      ),
+    )
+    const state = skipped.has(i)
+      ? '已跳过'
+      : count >= need
+        ? '通过'
+        : i === index
+          ? '正在测量'
+          : i < index
+            ? '未通过'
+            : '未开始'
+    return { label, state, count, need }
+  })
 }

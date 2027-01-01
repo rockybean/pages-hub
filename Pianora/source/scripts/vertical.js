@@ -44,7 +44,7 @@ try {
   })
   await p.goto(process.env.URL || 'http://localhost:5173/')
   for (const [i, key] of ['star', 'ode', 'bach'].entries()) {
-    if (i === 0) await p.getByText('连接设备').click()
+    if (i === 0) await p.getByText('开始练琴').click()
     await p.getByText('打开', { exact: true }).nth(i).click()
     await p.getByText('开始跟弹').click()
     await p.waitForTimeout(350)

@@ -1,6 +1,6 @@
 import json,sys,numpy as np
 from collections import defaultdict
-folder='validation/v101/'
+folder='validation/v102/'
 def read(file):return json.load(open(folder+file+'.json'))
 def summary(file,cut=None,subset=False):
  rows=read('cases'); D=defaultdict(list)
