@@ -117,6 +117,13 @@ button:hover,.play:hover{filter:brightness(1.17);box-shadow:inset 0 0 0 1px #fff
  #grid{grid-template-columns:repeat(3,minmax(0,1fr))}
  #filters{width:65%}
 }
+.pianora{display:flex;align-items:center;gap:12px;padding:12px 17px;margin:20px 0;border:1px solid #b7a57644;border-radius:14px;background:#1c2022;color:#eee4cb}
+.pianora:hover{border-color:#b7a576}
+.pianora img{width:38px;height:38px;border-radius:9px}
+.pianora b{font:600 18px Georgia,serif}
+.pianora span{color:#c4c7c6;font-size:13px}
+.pianora em{font:500 14px system-ui;margin-left:auto;white-space:nowrap}
+@media(max-width:650px){.pianora{gap:8px;padding:10px 12px}.pianora span{display:none}.pianora b{font-size:16px}}
 </style>
 </head>
 <body>
@@ -137,6 +144,7 @@ button:hover,.play:hover{filter:brightness(1.17);box-shadow:inset 0 0 0 1px #fff
 <div class="actions"><a class="play" href="./VoidLancer/"><svg viewBox="0 0 20 20"><path d="M4 2 17 10 4 18Z"/></svg>开始游戏</a><span id="save"></span></div>
 <div class="dots"></div><div class="arrows"><button aria-label="上一个精选游戏"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><button aria-label="下一个精选游戏"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div>
 </section>
+<a class="pianora" href="./Pianora/"><img src="./Pianora/192.png" alt=""><b>琴序 Pianora</b><span>实体钢琴练习 · 麦克风与 MIDI 跟弹</span><em>进入琴房 →</em></a>
 <div class="row"><h2>全部游戏</h2><span id="count" aria-live="polite"></span><div id="filters"></div></div>
 <div id="grid"></div>
 <div id="empty" hidden><p></p><button>查看全部游戏</button></div>
@@ -210,6 +218,7 @@ function render(){
  const list=games.filter(([id,title,type,alias])=>
   (!savedOnly||favorites.has(id))&&(category==='全部'||category===type)&&
   [id,title,type,alias].join(' ').toLowerCase().replaceAll(' ','').includes(term))
+ $('.pianora').hidden=savedOnly||category!=='全部'||!!term&&!'琴序pianora钢琴练习音乐麦克风midi跟弹'.includes(term)
  $('.feature').hidden=savedOnly||!!term||category!=='全部'
  $('h2').textContent=term?'搜索结果':savedOnly?'我的收藏':category==='全部'?'全部游戏':category+'游戏'
  $('#count').textContent=list.length+' 款'
@@ -220,7 +229,7 @@ function render(){
    <img src="./covers/${id}.webp" alt="" loading="lazy">
    <div class="meta"><strong>${title}</strong><small>${type}</small></div>
   </a>${heart(id,title)}</article>`).join('')
- $('#empty').hidden=list.length>0
+ $('#empty').hidden=list.length>0||!$('.pianora').hidden
  $('#empty p').textContent=savedOnly&&!favorites.size?'点击游戏上的爱心，收藏喜欢的游戏。':'没有匹配的游戏，试试其他名称或分类。'
 }
 document.addEventListener('click',e=>{
