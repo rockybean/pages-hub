@@ -1,3 +1,4 @@
+import { edition, lessonMode, rank, ranks } from './learning'
 import React, { useState } from 'react'
 import { study } from './repertoire'
 import { Cover, Icon } from './art'
@@ -9,16 +10,17 @@ import { Voice } from './soundscape'
 export const passed = (w, h) =>
   new Set(
     h
-      .filter((r) => r.id === w.id && r.chapter >= 0 && r.pass)
+      .filter(
+        (r) =>
+          r.edition === edition && r.id === w.id && r.chapter >= 0 && r.pass,
+      )
       .map((r) => r.chapter),
   )
 export function lessonOptions(w, i) {
   const [, bar, end, hand] = w.lessons[i]
   return {
-    mode:
-      i === w.lessons.length - 1 && ['elise', 'minuet'].includes(w.id)
-        ? '考核'
-        : '等待跟弹',
+    edition,
+    mode: lessonMode(w.lessons[i]),
     bar,
     from: bar,
     end,
@@ -28,7 +30,7 @@ export function lessonOptions(w, i) {
   }
 }
 function progress(w, h) {
-  return passed(w, h).size + ' / ' + w.lessons.length + ' 课'
+  return passed(w, h).size + ' / ' + w.lessons.length + ' 课已跟弹或独奏'
 }
 function Cards({ list, music, detail, learn, history }) {
   return (
@@ -217,6 +219,9 @@ export function Detail({ work: w, music, open, go, history, learn, cfg }) {
         <Voice cfg={cfg} text={w.intro} />
       </div>
       <p>{w.source}</p>
+      <small>
+        按自己的水平选课。跟弹、独奏与掌握分别记录。指法建议尚未由钢琴教师终审。
+      </small>
       {w.lessons.map(([title, a, b, h, text], i) => (
         <button
           className="entry"
@@ -225,7 +230,7 @@ export function Detail({ work: w, music, open, go, history, learn, cfg }) {
         >
           <div>
             <small>
-              第 {a} – {b} 小节 · {h}
+              第 {a} – {b} 小节 · {h}　{ranks[rank(w, i, history)]}
             </small>
             <h3>{title}</h3>
             <p>{text}</p>

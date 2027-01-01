@@ -56,7 +56,7 @@ try {
     key = (m) => p.locator('[data-note="' + m + '"]')
   const shot = async (t) => {
     await p.waitForTimeout(360)
-    await p.screenshot({ path: 'validation/v103/' + t + '.jpg', quality: 88 })
+    await p.screenshot({ path: 'validation/teaching/' + t + '.jpg', quality: 88 })
   }
   await p.goto(url)
   await click('直接进入琴房')
@@ -123,6 +123,13 @@ try {
   }
   const release = () =>
     cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  const ten = Array.from({length:10},(_,i)=>57+i)
+  await chord(ten)
+  await p.waitForTimeout(80)
+  assert.equal(await p.locator('.manual .down').count(),10)
+  await release()
+  assert.equal(await p.locator('.manual .down').count(),0)
+  console.log('Ten simultaneous touch events passed')
   await click('延音')
   await chord([60, 64, 67])
   assert.equal(await p.locator('.manual .down').count(), 3)

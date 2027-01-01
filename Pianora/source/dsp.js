@@ -1,3 +1,4 @@
+import { distinctNotes } from './engine/consensus.js'
 import { hz } from './engine/projection.js'
 import { decompose } from './engine/partials.js'
 import { verifyAttack } from './engine/evidence.js'
@@ -174,19 +175,21 @@ export class Detector {
         )
         if (full.length === 1 && this.active.has(full[0].m)) notes = full
       }
+      const onsetFrame = this.spectrum(age - 0.051, true)
       notes = verifyAttack({
         notes,
         attack,
         raw,
         other,
         active: this.active,
-        first: this.spectrum(age - 0.051, true),
+        first: onsetFrame,
         last: this.spectrum(age - 0.105, true),
         middle: () => this.spectrum(age - 0.074, true),
         threshold,
         a: this.a,
         model: this.model,
       })
+      notes = distinctNotes(notes, raw, attack.early || [], current, onsetFrame, this.a, this.active)
       notes = notes.filter(
         (n) =>
           !(

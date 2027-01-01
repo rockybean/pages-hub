@@ -65,7 +65,7 @@ try {
     await p.locator('.albumTitle').nth(i).click()
     const chapter = p.locator('button.entry')
     const name = await p.locator('.biography h1').innerText()
-    assert.equal(await chapter.count(), [7, 6, 8, 10, 9][i])
+    assert.equal(await chapter.count(), [8, 9, 9, 12, 10][i])
     await chapter.first().click()
     await p.locator('article .motion').waitFor()
     await click('查看乐谱并尝试')
@@ -73,7 +73,7 @@ try {
     assert((await p.locator('.manual .goal,.manual .lhs').count()) > 0)
     if (i > 2)
       await p.screenshot({
-        path: 'validation/v103/' + ['elise', 'minuet'][i - 3] + '.jpg',
+        path: 'validation/teaching/' + ['elise', 'minuet'][i - 3] + '.jpg',
         quality: 88,
       })
     await label('返回')

@@ -52,7 +52,7 @@ try {
   await click('开始练习')
   await click('开始练琴')
   await click('打开')
-  if (!upgrade) await click('实体钢琴')
+  if (!upgrade || process.env.PREV103) await click('实体钢琴')
   await click('连接设备')
   await p.waitForTimeout(2600)
   console.log(
@@ -62,7 +62,7 @@ try {
       .then((t) => t.slice(0, 450)),
   )
   await p.screenshot({ path: '/tmp/s.png' })
-  await click(upgrade ? '聆听' : '听一听')
+  await click(upgrade && !process.env.PREV103 ? '聆听' : '听一听')
   await p.waitForTimeout(1600)
   console.log(await p.locator('body').innerText())
   await click('暂停聆听')
@@ -114,7 +114,7 @@ try {
     assert.equal(saved.last.id, old.last.id)
     assert.equal(saved.last.bar, old.last.bar)
     console.log(
-      '1.0.2 to 1.0.3 same-origin report, configuration and score position preserved',
+      'Upgrade same-origin report, configuration and score position preserved',
     )
   } else await p.reload()
   await p.getByText(/全曲练习/).waitFor()

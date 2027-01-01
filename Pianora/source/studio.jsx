@@ -1,3 +1,5 @@
+import Journey from './Journey'
+import { edition, lessonTask, lessonMode, independent } from './learning'
 import React, {
   useState as state,
   useEffect as effect,
@@ -62,6 +64,10 @@ export default function Studio({
   savedLoop,
   blocked,
   heardBefore,
+  task: initialTask,
+  phase = 0,
+  savedStage,
+  recalibrate,
 }) {
   const [data, load] = state(null),
     [problem, warn] = state(''),
@@ -120,6 +126,10 @@ export default function Studio({
         savedLoop,
         blocked,
         heardBefore,
+        task: initialTask,
+        phase,
+        savedStage,
+        recalibrate,
       }}
     />
   )
@@ -149,6 +159,10 @@ function Player({
   savedLoop,
   blocked,
   heardBefore,
+  task: initialTask,
+  phase = 0,
+  savedStage,
+  recalibrate,
 }) {
   const [screen, toggle] = state(
       () =>
@@ -157,8 +171,10 @@ function Player({
     ),
     [layout, view] = state('乐谱与琴键'),
     [size, zoom] = state('智能'),
+    [task, assign] = state(initialTask),
+    [chapterStep, goStep] = state(phase),
     [stage, stageSet] = state(
-      mode === '考核' ? 4 : mode === '固定速度' ? 3 : 0,
+      savedStage ?? (mode === '考核' ? 4 : mode === '固定速度' ? 3 : 0),
     ),
     [flash, light] = state({}),
     [live, sounding] = state([]),
@@ -236,7 +252,7 @@ function Player({
     scroller = ref(),
     timeout = ref(),
     cursor = ref(0),
-    seq = memo(
+    whole = memo(
       () =>
         groups(
           data.notes.filter(
@@ -246,6 +262,8 @@ function Player({
         ),
       [range, data],
     )
+  const seq = memo(() => lessonTask(whole, task), [whole, task])
+  const exercise = task && task.type !== 'slice'
   const target = seq[pos],
     test = range.mode === '考核',
     fixed = range.mode === '固定速度',
@@ -257,6 +275,10 @@ function Player({
     if (g && !session.current?.demo)
       resume({
         id: work.id,
+        edition,
+        task,
+        savedStage: stage,
+        phase: chapterStep,
         skill,
         guided: false,
         savedTempo: tempo,
@@ -273,7 +295,7 @@ function Player({
       })
   }
   effect(() => {
-    const i = seq.findIndex((g) => g.bar >= bar)
+    const i = task ? 0 : seq.findIndex((g) => g.bar >= bar)
     cursor.current = Math.max(0, i)
     move(cursor.current)
   }, [])
@@ -281,6 +303,10 @@ function Player({
     if (!target || session.current?.demo) return
     resume({
       id: work.id,
+      edition,
+      task,
+      savedStage: stage,
+      phase: chapterStep,
       skill,
       slow,
       original,
@@ -295,7 +321,7 @@ function Player({
       savedLoop: loop,
       heardBefore: heard,
     })
-  }, [range, tempo, loop, heard, panel])
+  }, [range, tempo, loop, heard, panel, task, stage, chapterStep])
   const finger = target?.notes.find((n) => n.hand === '右手')
   const tip = !finger
     ? null
@@ -324,7 +350,7 @@ function Player({
   )
   effect(() => {
     const g = target
-    if (!g || !data.pages || layout === '专注琴键') return
+    if (!g || exercise || !data.pages || layout === '专注琴键') return
     const m = data.measures[g.bar - 1]
     if (
       cfg.auto &&
@@ -492,10 +518,23 @@ function Player({
     }
     if (s.rec?.state === 'recording') s.rec.stop()
     if (!save || !s.events.some((e) => !e.off && e.m)) return
+    const clean =
+      completed &&
+      s.first === 0 &&
+      s.matched.size === seq.length &&
+      !s.wrong &&
+      !s.stats.pending &&
+      (!fixed || (s.stats.timed > 0 && s.stats.within / s.stats.timed >= 0.8))
     const report = {
+      edition,
+      task,
+      taskClean: clean,
+      fullCount: whole.length,
+      fullFrom: range.from,
+      fullTo: range.to,
       stage,
-      from: range.from,
-      to: range.to,
+      from: task?.type === 'slice' ? seq[0].bar : range.from,
+      to: task?.type === 'slice' ? seq.at(-1).bar : range.to,
       hand: range.hand,
       tempo,
       skill,
@@ -517,11 +556,13 @@ function Player({
       hits: s.hits,
       total: seq.length,
       pass:
-        completed &&
-        s.first === 0 &&
-        s.matched.size === seq.length &&
-        !s.wrong &&
-        !s.stats.pending &&
+        clean &&
+        (!task ||
+          (lesson?.[5] === '找键' && task.type === 'keys' && stage === 2)) &&
+        (lesson?.[5] !== '找键' ||
+          (task?.type === 'keys' && stage === 2) ||
+          stage === 4) &&
+        (!independent(lesson) || stage === 4) &&
         ((range.chapter >= 0 &&
           lesson?.[1] === range.from &&
           lesson?.[2] === range.to &&
@@ -595,6 +636,20 @@ function Player({
       stageSet(
         changes.mode === '固定速度' ? 3 : changes.mode === '考核' ? 4 : 0,
       )
+    if (
+      changes.chapter != null ||
+      changes.hand ||
+      changes.from != null ||
+      changes.to != null
+    ) {
+      assign(null)
+      goStep(0)
+      hear(false)
+      if (!changes.mode && changes.chapter != null) {
+        r.mode = lessonMode(work.lessons[r.chapter])
+        stageSet(r.mode === '考核' ? 4 : 0)
+      }
+    }
     setRange(r)
     assist(false)
     setSelection(null)
@@ -722,14 +777,16 @@ function Player({
           elem?.classList.add('right')
           setTimeout(() => elem?.classList.remove('right'), 200)
         }
+      s.uncertain = 0
       s.hits++
       s.matched.add(i)
       s.streak = 0
       assist(false)
       paint('')
-      say(test ? '' : cfg.feedback ? '已匹配 ' + labels(g) : '')
+      say(test || stage === 5 ? '' : cfg.feedback ? '已匹配 ' + labels(g) : '')
     } else if (result === '待确认') {
       if (!test) {
+        if (++s.uncertain >= 3) assist(true)
         paint('waiting')
         say('暂未确认，请再弹一次。')
       }
@@ -745,14 +802,14 @@ function Player({
           '目标 ' + labels(g) + '，输入 ' + (keys.map(name).join(' + ') || '—'),
       })
       if (!test && cfg.feedback) {
-        if (s.streak >= 2) color(parts.missing, 'goal')
+        if (s.streak >= 2 && stage !== 5) color(parts.missing, 'goal')
         paint('wrong')
         say(
           (s.streak >= 2 && range.mode === '自适应' ? '重新定位中 · ' : '') +
             result +
             ' · ' +
-            summary +
-            (cfg.hint ? ' · 目标 ' + labels(g) : '') +
+            (stage === 5 ? '请对照乐谱再试' : summary) +
+            (cfg.hint && stage !== 5 ? ' · 目标 ' + labels(g) : '') +
             (s.streak >= 2 && tip && cfg.fingers
               ? ' · 试用右手 ' + tip + ' 指'
               : ''),
@@ -781,6 +838,7 @@ function Player({
       !test &&
       cfg.feedback
     ) {
+      if (++session.current.uncertain >= 3) assist(true)
       paint('')
       say('暂未确认，请再弹一次。')
     }
@@ -876,7 +934,7 @@ function Player({
           : Math.max(8, windowMs - 1000 * (e.t - s.pending[0].t)),
       )
   })
-  async function start(demo, barOnly = false) {
+  async function start(demo, barOnly = false, plain = false) {
     cancelVoice()
     if (session.current) {
       halt()
@@ -924,6 +982,7 @@ function Player({
       laps: 0,
       wrong: 0,
       errors: [],
+      uncertain: 0,
       streak: 0,
       history: [],
       bins: [],
@@ -942,7 +1001,11 @@ function Player({
       if (demo) {
         blockPlayback(true)
         say('载入钢琴采样…')
-        await loadPiano(seq.flatMap((g) => g.notes))
+        await loadPiano(
+          seq
+            .flatMap((g) => g.notes)
+            .map((n) => (plain ? { ...n, vel: 0.68 } : n)),
+        )
       }
       if (session.current !== s) return
       if (!demo && !screen && recording) {
@@ -965,8 +1028,22 @@ function Player({
         offset = 0
       }
       const count = !demo && fixed ? meter : 0
+      function beatOffset() {
+        if (exercise) return 0
+        const { bar, q } = seq[offset]
+        const downbeat = data.measures[bar - 1]?.q ?? q
+        return (
+          (unit === 0.5 && [1, 10].includes(bar) ? 2 : 0) +
+          (q - downbeat) / unit
+        )
+      }
+      let visual = -1
       s.at = (i) =>
-        origin + (count * unit + seq[i].q - seq[offset].q) * s.period
+        origin +
+        ((count + (fixed && !demo ? beatOffset() % 1 : 0)) * unit +
+          seq[i].q -
+          seq[offset].q) *
+          s.period
       const endAt =
         barOnly === 'note'
           ? first
@@ -983,7 +1060,11 @@ function Player({
             : screen
               ? test
                 ? '请独立弹奏。'
-                : '按亮起的琴键弹奏'
+                : hints
+                  ? '按亮起的琴键弹奏'
+                  : exercise
+                    ? '试着找到这个音'
+                    : '对照乐谱弹奏'
               : !cfg.calibrated
                 ? '基础识别 · 建议先校准'
                 : '正在聆听',
@@ -991,40 +1072,41 @@ function Player({
       s.timer = setInterval(() => {
         const now = ac.currentTime
         if (
-          (metro || beat < count) &&
+          (metro || fixed || beat < count) &&
           origin + beat * unit * s.period < now + 0.08
         ) {
-          if (screen || cfg.type === 3 || demo)
+          if ((metro || beat < count) && (screen || cfg.type === 3 || demo))
             gesture(
-              (beat +
-                (unit === 0.5 && [1, 10].includes(seq[first].bar) ? 2 : 0)) %
-                meter ===
-                0
+              (beat + Math.floor(beatOffset())) % meter === 0
                 ? 'strong'
                 : 'weak',
               cfg.tick,
               origin + beat * unit * s.period,
             )
-          pulse(
-            ((beat +
-              (unit === 0.5 && [1, 10].includes(seq[first].bar) ? 2 : 0)) %
-              meter) +
-              1,
-          )
           beat++
+        }
+        if (metro || fixed) {
+          const current = Math.floor((now - origin) / (unit * s.period))
+          if (current >= 0 && current !== visual) {
+            visual = current
+            pulse(((current + Math.floor(beatOffset())) % meter) + 1)
+          }
         }
         if (demo) {
           while (index <= endAt && s.at(index) < now + 0.12) {
             for (const n of seq[index].notes)
               sound(
-                n,
+                plain ? { ...n, vel: 0.68 } : n,
                 s.at(index),
                 Math.max(n.d, (n.hold ?? n.q) - n.q) * s.period,
                 cfg.volume,
               )
             index++
           }
-          if (cursor.current + 1 <= endAt && s.at(cursor.current + 1) <= now) {
+          while (
+            cursor.current + 1 <= endAt &&
+            s.at(cursor.current + 1) <= now
+          ) {
             cursor.current++
             move(cursor.current)
           }
@@ -1046,7 +1128,7 @@ function Player({
               move(first)
             } else {
               halt(false)
-              if (!barOnly) hear(true)
+              if (!barOnly && first === 0) hear(true)
               if (s.guidance) {
                 hear(true)
                 show('本课目标')
@@ -1072,9 +1154,66 @@ function Player({
       say(e.message)
     }
   }
+  function choose(nextTask, i = 0, options = {}) {
+    halt(true, false, true)
+    const hand = options.hand || (nextTask ? range.hand : lesson[3])
+    if (
+      !data.notes.some(
+        (n) => n.bar >= lesson[1] && n.bar <= lesson[2] && inPart(n, hand),
+      )
+    )
+      return
+    setRange({
+      chapter: range.chapter,
+      from: lesson[1],
+      to: lesson[2],
+      hand,
+      mode: i === 4 ? '考核' : i === 3 ? '固定速度' : '等待跟弹',
+    })
+    repeat(!!options.loop)
+    if (options.speed) bpm(Math.round((work.tempo * options.speed) / 100))
+    assign(nextTask)
+    stageSet(i)
+    goStep(
+      i === 4
+        ? 6
+        : i === 3
+          ? 4
+          : i === 1 || i === 2 || i === 5
+            ? 5
+            : nextTask?.type === 'keys'
+              ? 1
+              : nextTask?.type === 'drill'
+                ? 2
+                : 3,
+    )
+    cursor.current = 0
+    move(0)
+    assist(false)
+    show('')
+    light({})
+    paint('')
+    say('')
+    hear(false)
+    if (nextTask && nextTask.type !== 'slice') view('乐谱与琴键')
+    flip(data.measures[lesson[1] - 1].page || 1)
+  }
+  function explain(plain) {
+    show('')
+    navigate(range.from)
+    guide.current = true
+    start(true, false, plain)
+  }
   const hints = !test && stage < 2 && cfg.hint && run !== '聆听'
   const visuals = ['乐谱与琴键', '专注乐谱', '专注琴键']
-  const stages = ['完整提示', '只提示当前音', '只看乐谱', '固定节拍', '自己弹']
+  const stages = [
+    '完整提示',
+    '只提示当前音',
+    '隐藏高亮',
+    '固定节拍',
+    '自己弹',
+    '只看乐谱',
+  ]
   const next = seq[pos + 1]
   function level(i) {
     halt(true, false, true)
@@ -1165,40 +1304,69 @@ function Player({
           <button onClick={() => setSelection(null)}>取消</button>
         </div>
       )}
-      <div
-        className="sheet"
-        ref={scroller}
-        onPointerDown={down}
-        onPointerMove={sweep}
-        onPointerUp={release}
-        onPointerCancel={release}
-        onContextMenu={(e) => e.preventDefault()}
-      >
-        {data.pages ? (
-          <>
-            <div className="highlight" />{' '}
-            {pages.map(({ p, markup }) => (
-              <div key={p} className="page" dangerouslySetInnerHTML={markup} />
-            ))}
-          </>
-        ) : (
-          <div className="panel">
-            <h2>MIDI 事件匹配 · 每四拍一组</h2>
-            {seq.slice(pos, pos + 12).map((g, i) => (
-              <button
-                key={i}
-                className={!i ? 'on' : ''}
-                onClick={() => {
-                  halt()
-                  seek(pos + i)
-                }}
-              >
-                {test ? '•' : labels(g)}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
+      {exercise ? (
+        <div className="sheet studyStrip">
+          <small>
+            独立练习 ·{' '}
+            {task.kind || (task.type === 'split' ? '逐音拆分' : '寻找琴键')}　
+            {pos + 1} / {seq.length}
+          </small>
+          <h2>{test ? '独立尝试' : target.keys.map(name).join(' + ')}</h2>
+          {!test && (
+            <p>
+              {task.type === 'keys'
+                ? '在钢琴上找到这个音，按一次就好。'
+                : task.type === 'split'
+                  ? '单独弹出每个音，再回到谱上一起弹。'
+                  : '听清新的起音。每次重新按键前让键面回升。'}
+            </p>
+          )}
+          {!run && (
+            <button className="outlined" onClick={() => choose(null)}>
+              回到本课
+            </button>
+          )}
+        </div>
+      ) : (
+        <div
+          className="sheet"
+          ref={scroller}
+          onPointerDown={down}
+          onPointerMove={sweep}
+          onPointerUp={release}
+          onPointerCancel={release}
+          onContextMenu={(e) => e.preventDefault()}
+        >
+          {data.pages ? (
+            <>
+              <div className="highlight" />{' '}
+              {pages.map(({ p, markup }) => (
+                <div
+                  key={p}
+                  className="page"
+                  dangerouslySetInnerHTML={markup}
+                />
+              ))}
+            </>
+          ) : (
+            <div className="panel">
+              <h2>MIDI 事件匹配 · 每四拍一组</h2>
+              {seq.slice(pos, pos + 12).map((g, i) => (
+                <button
+                  key={i}
+                  className={!i ? 'on' : ''}
+                  onClick={() => {
+                    halt()
+                    seek(pos + i)
+                  }}
+                >
+                  {test ? '•' : labels(g)}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
       {help && !test && (
         <div className="rangebar">
           <button
@@ -1209,6 +1377,25 @@ function Player({
           >
             听这个音
           </button>
+          {lesson && !exercise && target.keys.length > 1 && (
+            <button
+              onClick={() =>
+                choose({ type: 'split', start: whole.indexOf(target) })
+              }
+            >
+              拆开练每个音
+            </button>
+          )}
+          {!screen && (
+            <button
+              onClick={() => {
+                halt(true, false, true)
+                recalibrate()
+              }}
+            >
+              重新校准
+            </button>
+          )}
           <button
             onClick={() => {
               halt(true, false, true)
@@ -1253,7 +1440,7 @@ function Player({
             {work.id === 'minuet' || work.id.startsWith('elise') ? 3 : 4}
           </strong>
         )}
-        {data.pages > 1 && (
+        {!exercise && data.pages > 1 && (
           <>
             <button disabled={page <= 1} onClick={() => flip(page - 1)}>
               上一页
@@ -1270,7 +1457,7 @@ function Player({
         <span>
           {(!screen && error) ||
             notice ||
-            (!heard && lesson
+            (!heard && lesson && !run && !test
               ? '先听一听这一段。'
               : test
                 ? '自己弹，结束后查看报告。'
@@ -1300,7 +1487,16 @@ function Player({
           play={screen}
           paused={run === '聆听' || !!panel || blocked}
           typing={cfg.typing}
-          labels={cfg.names !== false}
+          requestPlay={() => {
+            halt(true, false, true)
+            show('选择钢琴')
+          }}
+          labels={
+            cfg.names !== false &&
+            !test &&
+            stage !== 5 &&
+            !(task?.type === 'keys' && stage === 2)
+          }
           size={size}
           change={zoom}
           targets={hints ? target.keys : []}
@@ -1397,7 +1593,9 @@ function Player({
               >
                 实体钢琴
               </button>
-              <p>屏幕钢琴直接发声。切换到实体钢琴后，屏幕只显示指引。</p>
+              <p>
+                想直接按键发声，请选屏幕钢琴。实体模式只监听你的钢琴，屏幕显示指引。
+              </p>
               {!screen && (
                 <button
                   onClick={() => {
@@ -1535,16 +1733,26 @@ function Player({
               </button>
             </>
           ) : panel === '本课目标' && seq.length && (topic || lesson) ? (
-            <Coach
-              {...{ work, lesson, topic, seq, cfg, heard }}
-              hide={() => show('')}
-              listen={() => {
-                show('')
-                navigate(range.from)
-                guide.current = true
-                start(true)
-              }}
-            />
+            lesson?.[5] && !topic ? (
+              <Journey
+                {...{ work, lesson, seq: whole, cfg, heard, task, choose }}
+                initial={chapterStep}
+                onStep={goStep}
+                listen={explain}
+                hide={() => show('')}
+              />
+            ) : (
+              <Coach
+                {...{ work, lesson, topic, seq, cfg, heard }}
+                hide={() => show('')}
+                listen={() => {
+                  show('')
+                  navigate(range.from)
+                  guide.current = true
+                  start(true)
+                }}
+              />
+            )
           ) : panel === '输入诊断' ? (
             <Diagnostics {...{ cfg, status, link, error }} />
           ) : panel === '速度' ? (

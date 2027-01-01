@@ -365,48 +365,7 @@ export function Coach({ lesson, topic, work, seq, cfg, listen, hide, heard }) {
       </div>
       <small>起音顺序示意　蓝色为左手，绿色为右手</small>
       {kind === '踏板' && <p>低音落下　→　踩住　→　换和声时松开　→　再踩</p>}
-      {cfg.fingers && (
-        <details>
-          <summary>建议指法 · 手指编号</summary>
-          <svg viewBox="0 0 290 121" width="100%">
-            {[0, 1].map((side) => (
-              <g
-                key={side}
-                transform={
-                  side ? 'translate(162 0)' : 'translate(129 0) scale(-1 1)'
-                }
-                fill="#e3ddcd"
-                stroke="#a59171"
-              >
-                <path d="M28 108Q-2 72 5 62Q12 56 30 77L29 22Q37 13 45 22L47 59V12Q56 2 64 12V57L68 20Q77 11 84 21V62L91 39Q102 30 106 44L98 89 83 109Z" />
-                {[1, 2, 3, 4, 5].map((n, i) => (
-                  <text
-                    key={i}
-                    transform={
-                      'translate(' +
-                      [12, 37, 56, 76, 97][i] +
-                      ' ' +
-                      [75, 34, 23, 32, 51][i] +
-                      ') scale(' +
-                      (side ? 1 : -1) +
-                      ' 1)'
-                    }
-                    textAnchor="middle"
-                    fill="#365b4c"
-                    stroke="none"
-                    fontSize="13"
-                  >
-                    {n}
-                  </text>
-                ))}
-              </g>
-            ))}
-          </svg>
-          <p>
-            两手从拇指到小指依次为 1 至 5。按手型调整，麦克风无法识别实际用指。
-          </p>
-        </details>
-      )}
+      {cfg.fingers && <FingerGuide />}
       {showQuiz && (
         <>
           <h3>{q}</h3>
@@ -436,5 +395,48 @@ export function Coach({ lesson, topic, work, seq, cfg, listen, hide, heard }) {
         {heard ? '尝试弹奏' : '查看乐谱并尝试'}
       </button>
     </>
+  )
+}
+
+export function FingerGuide() {
+  return (
+    <details>
+      <summary>建议指法 · 手指编号</summary>
+      <svg viewBox="0 0 290 121" width="100%">
+        {[0, 1].map((side) => (
+          <g
+            key={side}
+            transform={
+              side ? 'translate(162 0)' : 'translate(129 0) scale(-1 1)'
+            }
+            fill="#e3ddcd"
+            stroke="#a59171"
+          >
+            <path d="M28 108Q-2 72 5 62Q12 56 30 77L29 22Q37 13 45 22L47 59V12Q56 2 64 12V57L68 20Q77 11 84 21V62L91 39Q102 30 106 44L98 89 83 109Z" />
+            {[1, 2, 3, 4, 5].map((n, i) => (
+              <text
+                key={i}
+                transform={
+                  'translate(' +
+                  [12, 37, 56, 76, 97][i] +
+                  ' ' +
+                  [75, 34, 23, 32, 51][i] +
+                  ') scale(' +
+                  (side ? 1 : -1) +
+                  ' 1)'
+                }
+                textAnchor="middle"
+                fill="#365b4c"
+                stroke="none"
+                fontSize="13"
+              >
+                {n}
+              </text>
+            ))}
+          </g>
+        ))}
+      </svg>
+      <p>两手从拇指到小指依次为 1 至 5。按手型调整，麦克风无法识别实际用指。</p>
+    </details>
   )
 }
