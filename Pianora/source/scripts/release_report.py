@@ -1,4 +1,6 @@
 """Render public validation with all displayed metrics computed from raw predictions."""
+import metrics
+metrics.folder='validation/v101/'
 from metrics import summary,read
 from pathlib import Path
 import json,shutil,numpy as np
@@ -74,4 +76,4 @@ report=f"""<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="v
 <p><a href="{source}/validation/AUDIT.md">旧版 14 项检查</a>　<a href="{source}/scripts/candidates">复现实验</a>　<a href="{source}/THIRD_PARTY.md">许可与来源</a>　<a href="./report-020.html">历史报告</a></p>
 <p>{'　'.join('<a href="./results/v101/'+p.name+'">'+p.name+'</a>'for p in sorted(dest.glob('*')))}</p>
 </main></html>"""
-Path('public/report.html').write_text(report)
+Path('public/report-101.html').write_text(report)

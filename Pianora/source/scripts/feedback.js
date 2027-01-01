@@ -49,6 +49,10 @@ try {
   const p = await b.newPage({ viewport: { width: 1180, height: 820 } })
   await p.context().grantPermissions(['microphone'], { origin: url })
   await p.addInitScript(() => {
+    localStorage.setItem(
+      location.pathname === '/' ? 'config' : 'pianora:config',
+      JSON.stringify({ ui: false }),
+    )
     window.traces = []
     window.frames = []
     const AC = AudioContext
@@ -113,7 +117,7 @@ try {
     ...stats,
     cases: data.map((r) => r.id),
   }
-  fs.writeFileSync('validation/v101/browser.json', JSON.stringify(result))
+  fs.writeFileSync('validation/v102/browser-check.json', JSON.stringify(result))
   console.log(stats.latest, stats.fps, stats.traces.length)
 } finally {
   await b.close()

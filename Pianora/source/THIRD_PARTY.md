@@ -16,3 +16,7 @@
 [ByteDance piano_transcription](https://github.com/bytedance/piano_transcription) 未查到根目录开源许可，[推理工具](https://github.com/qiuqiangkong/piano_transcription_inference) 为 MIT。模型归属为 Kong, Li, Song, Wan, Wang, Ma, *High-resolution Piano Transcription with Pedals by Regressing Onset and Offset Times*。[原始记录](https://zenodo.org/records/4034264) 在本环境返回 403。仅测试 [baroned 的公开 ONNX 转换](https://huggingface.co/baroned/musicnote-ondevice-models)，其模型卡将钢琴权重标作 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。转换保留音符头、省去踏板头，未验证原发布者的独立许可页面。评估脚本在此基础上自编峰值解码。上述外部模型权重和推理依赖均未放入产品。
 
 另参考 [Matchmaker](https://github.com/pymatchmaker/matchmaker)（Apache-2.0）的在线对齐文档。当前跟谱实现由本项目编写，未复制其代码。
+
+## V1.0.2 核对
+
+本次无新增运行时依赖或外部乐曲。原有三份 MusicXML 与采样目录内容保持不变。欢迎页钢琴与教学示意由本项目 SVG 程序绘制，界面轻触、纸张和节拍声音由项目内程序生成。SpeechSynthesis 由浏览器和操作系统提供，不包含语音模型或录制的人声。Chromium 测试截图与输出数据随项目发布，测试录音、第三方候选模型及其临时依赖未打包。

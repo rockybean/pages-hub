@@ -5,6 +5,8 @@ import React, {
   useRef as ref,
 } from 'react'
 import { set } from './storage'
+import { Coach, technique } from './Teaching'
+import { gesture, cancelVoice, Voice } from './soundscape'
 import Diagnostics from './Diagnostics'
 import { score } from './score'
 import { Icon } from './art'
@@ -47,6 +49,12 @@ export default function Studio({
   back,
   settings,
   slow,
+  guided,
+  skill,
+  original,
+  savedTempo,
+  savedLoop,
+  heardBefore,
 }) {
   const [data, load] = state(null),
     [problem, warn] = state(''),
@@ -67,9 +75,15 @@ export default function Studio({
   }, [work, width, cfg.zoom, cfg.spacing])
   if (!data)
     return (
-      <main className="home">
-        <button onClick={back}>返回</button>
-        {problem || '正在载入乐谱…'}
+      <main className="loader">
+        <img src="./mark.svg" />
+        <h2>{problem || '正在载入乐谱…'}</h2>
+        <p>
+          {work.title} · {work.by}
+        </p>
+        <button className="outlined" onClick={back}>
+          返回
+        </button>
       </main>
     )
   return (
@@ -92,6 +106,12 @@ export default function Studio({
         settings,
         data,
         slow,
+        guided,
+        skill,
+        original,
+        savedTempo,
+        savedLoop,
+        heardBefore,
       }}
     />
   )
@@ -114,7 +134,20 @@ function Player({
   settings,
   data,
   slow,
+  guided,
+  skill,
+  original,
+  savedTempo,
+  savedLoop,
+  heardBefore,
 }) {
+  const [heard, hear] = state(!!heardBefore),
+    [help, assist] = state(false),
+    [beatFlash, pulse] = state(null),
+    [selecting, setSelection] = state(null)
+  const drag = ref(),
+    connection = ref(0),
+    topic = skill != null ? technique(skill) : null
   const [range, setRange] = state({
     from: from ?? (chapter >= 0 || end ? bar : 1),
     to: end || data.count,
@@ -123,12 +156,17 @@ function Player({
     chapter,
   })
   const [tempo, bpm] = state(
-      Math.round(work.tempo * (slow ? 0.5 : cfg.speed / 100)),
+      savedTempo ||
+        Math.round(
+          slow
+            ? (original || work.tempo) * 0.5
+            : (work.tempo * cfg.speed) / 100,
+        ),
     ),
-    [loop, repeat] = state(!!slow),
+    [loop, repeat] = state(savedLoop ?? !!slow),
     [metro, tick] = state(false)
   const [pos, move] = state(0),
-    [panel, show] = state(''),
+    [panel, show] = state(guided ? '本课目标' : ''),
     [run, playing] = state(''),
     [notice, say] = state(''),
     [mark, paint] = state(''),
@@ -136,7 +174,8 @@ function Player({
     [full, expand] = state(false),
     [hide, fade] = state(false),
     [recording, allow] = state(false)
-  const session = ref(),
+  const guide = ref(false),
+    session = ref(),
     scroller = ref(),
     timeout = ref(),
     cursor = ref(0),
@@ -163,6 +202,13 @@ function Player({
     if (g && !session.current?.demo)
       resume({
         id: work.id,
+        skill,
+        guided: false,
+        savedTempo: tempo,
+        savedLoop: loop,
+        heardBefore: heard,
+        slow,
+        original,
         bar: g.bar,
         mode: range.mode,
         hand: range.hand,
@@ -176,6 +222,25 @@ function Player({
     cursor.current = Math.max(0, i)
     move(cursor.current)
   }, [])
+  effect(() => {
+    if (!target || session.current?.demo) return
+    resume({
+      id: work.id,
+      skill,
+      slow,
+      original,
+      bar: target.bar,
+      mode: range.mode,
+      hand: range.hand,
+      chapter: range.chapter,
+      end: range.to,
+      from: range.from,
+      guided: panel === '本课目标',
+      savedTempo: tempo,
+      savedLoop: loop,
+      heardBefore: heard,
+    })
+  }, [range, tempo, loop, heard, panel])
   const finger = target?.notes.find((n) => n.hand === '右手')
   const tip = !finger
     ? null
@@ -189,23 +254,42 @@ function Player({
   const pages = memo(
     () =>
       data.pages
-        ? [page, ...(page < data.pages && cfg.auto ? [page + 1] : [])].map(
-            (p) => ({ p, markup: { __html: data.svg(p) } }),
-          )
+        ? [
+            page,
+            ...(page < data.pages && cfg.auto && cfg.layout !== '分页乐谱'
+              ? [page + 1]
+              : []),
+          ].map((p) => ({ p, markup: { __html: data.svg(p) } }))
         : [],
-    [data, page, cfg.auto],
+    [data, page, cfg.auto, cfg.layout],
   )
   effect(() => {
     const g = target
     if (!g || !data.pages) return
     const m = data.measures[g.bar - 1]
-    if (cfg.auto && (m.page < page || m.page > page + 1)) {
+    if (
+      cfg.auto &&
+      (m.page < page || m.page > page + (cfg.layout === '分页乐谱' ? 0 : 1))
+    ) {
       flip(m.page)
       return
     }
     const area = scroller.current
     const elem = document.getElementById(m.id)
     if (!elem) return
+    const lines = Array.from(area.querySelectorAll('.system'))
+    const ix = lines.indexOf(elem.closest('.system'))
+    const count = { 单行专注: 1, 双行练习: 2 }[cfg.layout]
+    lines.forEach(
+      (line, i) =>
+        (line.style.opacity =
+          !count ||
+          !cfg.auto ||
+          (i >= Math.min(ix, lines.length - count) &&
+            i < Math.min(ix, lines.length - count) + count)
+            ? '1'
+            : '0'),
+    )
     const rect = elem.getBoundingClientRect(),
       box = area.getBoundingClientRect()
     const bg = area.querySelector('.highlight')
@@ -228,35 +312,113 @@ function Player({
         flip(m.page)
         return
       }
-      if (rect.bottom > box.bottom - 32 || rect.top < box.top)
+      if (rect.bottom > box.bottom - 32 || rect.top < box.top || count)
         area.scrollTo({
-          top: area.scrollTop + rect.top - box.top - 40,
+          top:
+            area.scrollTop +
+            rect.top -
+            box.top -
+            (count === 1 ? Math.max(10, (box.height - rect.height) / 2) : 36),
           behavior:
             cfg.motion && !matchMedia('(prefers-reduced-motion:reduce)').matches
               ? 'smooth'
               : 'instant',
         })
     }
-  }, [pos, mark, pages, test, cfg.hint, seq, full])
+  }, [pos, mark, pages, test, cfg.hint, seq, full, cfg.layout])
   function wake() {
     fade(false)
     clearTimeout(timeout.current)
-    if (full) timeout.current = setTimeout(() => fade(true), 4000)
+    if (full && !session.current)
+      timeout.current = setTimeout(() => fade(true), 4000)
   }
   effect(() => {
     wake()
     return () => clearTimeout(timeout.current)
-  }, [full])
+  }, [full, run])
+  effect(() => {
+    const exit = () => {
+      if (!document.fullscreenElement) expand(false)
+    }
+    document.addEventListener('fullscreenchange', exit)
+    return () => {
+      document.removeEventListener('fullscreenchange', exit)
+      connection.current++
+      clearTimeout(drag.current?.timer)
+    }
+  }, [])
+  effect(() => {
+    const area = scroller.current
+    area.querySelectorAll('.measure').forEach((el) => {
+      const b = data.measures.findIndex((x) => x.id === el.id) + 1
+      el.classList.toggle(
+        'selectedBar',
+        !!selecting &&
+          b >= Math.min(...selecting) &&
+          b <= Math.max(...selecting),
+      )
+    })
+  }, [selecting, pages])
+  function point(e) {
+    // A measure also owns the empty space between the two staves.
+    const hit = Array.from(scroller.current.querySelectorAll('.measure')).find(
+      (el) => {
+        const r = el.getBoundingClientRect()
+        return (
+          e.clientX >= r.left &&
+          e.clientX <= r.right &&
+          e.clientY >= r.top - 5 &&
+          e.clientY <= r.bottom + 5
+        )
+      },
+    )
+    return hit ? data.measures.findIndex((m) => m.id === hit.id) + 1 : 0
+  }
+  effect(() => {
+    const root = scroller.current
+    const preventScroll = (e) => {
+      if (drag.current?.active && e.cancelable) e.preventDefault()
+    }
+    root.addEventListener('touchmove', preventScroll, { passive: false })
+    return () => root.removeEventListener('touchmove', preventScroll)
+  }, [])
+  function down(e) {
+    if (run || !data.pages || !e.isPrimary) return
+    const b = point(e)
+    if (!b) return
+    release()
+    e.currentTarget.setPointerCapture?.(e.pointerId)
+    const d = (drag.current = { x: e.clientX, y: e.clientY, b })
+    d.timer = setTimeout(() => {
+      d.active = true
+      setSelection([b, b])
+    }, 330)
+  }
+  function sweep(e) {
+    const d = drag.current
+    if (!d) return
+    if (d.active) {
+      const b = point(e)
+      if (b) setSelection([d.b, b])
+    } else if (Math.hypot(d.x - e.clientX, d.y - e.clientY) > 9)
+      clearTimeout(d.timer)
+  }
+  function release() {
+    clearTimeout(drag.current?.timer)
+    drag.current = null
+  }
+
   function fullscreen() {
     if (!full) document.documentElement.requestFullscreen?.().catch(() => {})
     else if (document.fullscreenElement) document.exitFullscreen()
     expand(!full)
   }
-  function halt(save = true, completed = false) {
+  function halt(save = true, completed = false, quiet = false) {
     const s = session.current
     if (!s) return
     session.current = null
     playing('')
+    pulse(null)
     clearInterval(s.timer)
     clearTimeout(s.chord)
     clearTimeout(s.next)
@@ -271,7 +433,15 @@ function Player({
     if (s.rec?.state === 'recording') s.rec.stop()
     if (!save || !s.events.some((e) => !e.off && e.m)) return
     const report = {
+      from: range.from,
+      to: range.to,
+      hand: range.hand,
+      tempo,
+      skill,
+      course: topic?.title || lesson?.[0],
       stats: s.stats,
+      cleanLoops: s.cleanLoops,
+      pedal: s.events.filter((e) => e.pedal != null).map((e) => e.pedal),
       coverage: s.matched.size,
       date: s.date,
       id: work.id,
@@ -290,10 +460,26 @@ function Player({
         s.first === 0 &&
         s.matched.size === seq.length &&
         !s.wrong &&
-        range.chapter >= 0,
+        !s.stats.pending &&
+        ((range.chapter >= 0 &&
+          lesson?.[1] === range.from &&
+          lesson?.[2] === range.to &&
+          lesson?.[3] === range.hand) ||
+          (topic &&
+            topic.opts.bar === range.from &&
+            topic.opts.end === range.to &&
+            topic.opts.hand === range.hand &&
+            (skill !== 1 || (fixed && s.stats.within >= s.stats.timed * 0.8)) &&
+            (skill !== 8 ||
+              cfg.type !== 3 ||
+              s.events.some(
+                (e, i) =>
+                  e.pedal >= 64 &&
+                  s.events.slice(i + 1).some((x) => x.pedal < 64),
+              )))),
       audio: !!s.rec,
     }
-    record(report)
+    record({ ...report, pass: !!report.pass }, quiet)
   }
   effect(
     () => () => {
@@ -341,6 +527,8 @@ function Player({
     )
       return say('所选小节没有该声部的可练音符。')
     setRange(r)
+    assist(false)
+    setSelection(null)
     cursor.current = 0
     move(0)
     flip(data.measures[r.from - 1]?.page || 1)
@@ -351,6 +539,18 @@ function Player({
       return
     }
     if (loop) {
+      const clean =
+        s.wrong === s.prevWrong &&
+        s.stats.pending === s.prevPending &&
+        s.errors.length === s.prevErrors &&
+        (s.laps || !s.first)
+      s.cleanLoops = clean ? s.cleanLoops + 1 : 0
+      s.laps++
+      s.prevWrong = s.wrong
+      s.prevPending = s.stats.pending
+      s.prevErrors = s.errors.length
+      if (s.cleanLoops >= 2 && !test)
+        say('连续 ' + s.cleanLoops + ' 轮无错 · 可以尝试提高一档速度')
       if (fixed) {
         s.restart()
         s.bins = []
@@ -450,6 +650,7 @@ function Player({
       s.hits++
       s.matched.add(i)
       s.streak = 0
+      assist(false)
       paint('')
       say(test ? '' : cfg.feedback ? '已匹配 ' + labels(g) : '')
     } else if (result === '待确认') {
@@ -463,7 +664,9 @@ function Player({
       }
     } else {
       s.wrong++
-      s.streak++
+      s.streak = s.miss === i ? s.streak + 1 : 1
+      s.miss = i
+      if (!test && s.streak >= 3) assist(true)
       s.errors.push({
         bar: g.bar,
         reason: result,
@@ -477,7 +680,10 @@ function Player({
             result +
             ' · ' +
             summary +
-            (cfg.hint ? ' · 目标 ' + labels(g) : ''),
+            (cfg.hint ? ' · 目标 ' + labels(g) : '') +
+            (s.streak >= 2 && tip && cfg.fingers
+              ? ' · 试用右手 ' + tip + ' 指'
+              : ''),
         )
       }
     }
@@ -582,21 +788,31 @@ function Player({
           : Math.max(8, windowMs - 1000 * (e.t - s.pending[0].t)),
       )
   })
-  async function start(demo) {
+  async function start(demo, barOnly = false) {
+    cancelVoice()
     if (session.current) {
       halt()
       return
     }
     if (!target) return
     if (!status && !demo) {
-      await link()
-      say('连接后请再次开始跟弹')
-      return
+      const id = ++connection.current
+      playing('准备')
+      say(
+        cfg.calibrated
+          ? '正在连接钢琴…'
+          : '基础识别 · 未完整校准，准确度可能受影响',
+      )
+      const ok = await link()
+      if (connection.current !== id) return
+      playing('')
+      if (!ok) return
     }
     const ac = context(),
       first = cursor.current
     const s = {
       demo,
+      guidance: guide.current,
       date: Date.now(),
       start: performance.now(),
       first,
@@ -611,6 +827,11 @@ function Player({
       events: [],
       matched: new Set(),
       hits: 0,
+      prevWrong: 0,
+      prevPending: 0,
+      prevErrors: 0,
+      cleanLoops: 0,
+      laps: 0,
       wrong: 0,
       errors: [],
       streak: 0,
@@ -621,7 +842,9 @@ function Player({
       source: cfg.type === 3 ? 'MIDI' : '麦克风',
     }
     session.current = s
-    playing(demo ? '示范' : '跟弹')
+    guide.current = false
+    playing(demo ? '聆听' : '跟弹')
+    assist(false)
     paint('')
     say('')
     try {
@@ -653,30 +876,44 @@ function Player({
       }
       const count = !demo && fixed ? 4 : 0
       s.at = (i) => origin + (count + seq[i].q - seq[offset].q) * s.period
-      const last = seq.at(-1),
+      const endAt = barOnly
+        ? seq.findLastIndex((g) => g.bar === seq[first].bar)
+        : seq.length - 1
+      const last = seq[endAt],
         duration = Math.max(...last.notes.map((n) => n.d)) * s.period
-      say(demo ? '钢琴示范' : count ? '预备四拍' : '正在聆听')
+      say(
+        demo
+          ? '正在播放'
+          : count
+            ? '预备四拍'
+            : !cfg.calibrated
+              ? '基础识别 · 建议先校准'
+              : '正在聆听',
+      )
       s.timer = setInterval(() => {
         const now = ac.currentTime
         if ((metro || beat < count) && origin + beat * s.period < now + 0.08) {
-          click(origin + beat * s.period, cfg.tick, beat % 4 === 0)
+          if (cfg.type === 3 || demo)
+            gesture(
+              beat % 4 === 0 ? 'strong' : 'weak',
+              cfg.tick,
+              origin + beat * s.period,
+            )
+          pulse((beat % 4) + 1)
           beat++
         }
         if (demo) {
-          while (index < seq.length && s.at(index) < now + 0.12) {
+          while (index <= endAt && s.at(index) < now + 0.12) {
             for (const n of seq[index].notes)
               sound(n, s.at(index), n.d * s.period, cfg.volume)
             index++
           }
-          if (
-            cursor.current + 1 < seq.length &&
-            s.at(cursor.current + 1) <= now
-          ) {
+          if (cursor.current + 1 <= endAt && s.at(cursor.current + 1) <= now) {
             cursor.current++
             move(cursor.current)
           }
-          if (now > s.at(seq.length - 1) + duration) {
-            if (loop) {
+          if (now > s.at(endAt) + duration) {
+            if (loop && !barOnly && !s.guidance) {
               origin = now + 0.06
               beat = 0
               index = first
@@ -684,6 +921,10 @@ function Player({
               move(first)
             } else {
               halt(false)
+              if (s.guidance) {
+                hear(true)
+                show('本课目标')
+              }
               cursor.current = first
               move(first)
             }
@@ -727,16 +968,30 @@ function Player({
           <div>
             <h3>{work.title}</h3>
             <small>
-              {lesson?.[0] || '全曲练习'} · 第 {target?.bar} / {data.count} 小节
+              {topic?.title || lesson?.[0] || '全曲练习'} · 第 {target?.bar} /{' '}
+              {data.count} 小节
             </small>
           </div>
         </div>
         <div className="row">
-          <button onClick={() => (status ? show('输入诊断') : link())}>
+          <button
+            onClick={() => {
+              if (run) halt()
+              else if (status) show('输入诊断')
+              else link()
+            }}
+          >
             <Icon i={cfg.type === 3 ? 'midi' : 'mic'} />
             {status ? '已连接' : '连接设备'}
           </button>
-          <I i="book" title="教学与范围" onClick={() => show('教学与范围')} />
+          <I
+            i="book"
+            title="教学与范围"
+            onClick={() => {
+              if (run) halt()
+              else show('教学与范围')
+            }}
+          />
           <I
             i="settings"
             title="设置"
@@ -748,16 +1003,36 @@ function Player({
           <I i="full" title="全屏" onClick={fullscreen} />
         </div>
       </header>
-      <div className="sheet" ref={scroller}>
+      {selecting && (
+        <div className="rangebar">
+          第 {Math.min(...selecting)} – {Math.max(...selecting)} 小节
+          <button
+            onClick={() => {
+              configure({
+                from: Math.min(...selecting),
+                to: Math.max(...selecting),
+                chapter: -1,
+              })
+              repeat(true)
+            }}
+          >
+            循环所选
+          </button>
+          <button onClick={() => setSelection(null)}>取消</button>
+        </div>
+      )}
+      <div
+        className="sheet"
+        ref={scroller}
+        onPointerDown={down}
+        onPointerMove={sweep}
+        onPointerUp={release}
+        onPointerCancel={release}
+        onContextMenu={(e) => e.preventDefault()}
+      >
         {data.pages ? (
           <>
             <div className="highlight" />{' '}
-            {page === 1 && !full && (
-              <div className="title">
-                <h2>{work.title}</h2>
-                <small>{work.sub || work.by}</small>
-              </div>
-            )}
             {pages.map(({ p, markup }) => (
               <div key={p} className="page" dangerouslySetInnerHTML={markup} />
             ))}
@@ -780,7 +1055,38 @@ function Player({
           </div>
         )}
       </div>
+      {help && (
+        <div className="rangebar">
+          <button
+            onClick={() => {
+              halt(true, false, true)
+              start(true, true)
+            }}
+          >
+            听一遍本段
+          </button>
+          <button
+            onClick={() => {
+              configure({ from: target.bar, to: target.bar, chapter: -1 })
+              repeat(true)
+            }}
+          >
+            单独练习本小节
+          </button>
+        </div>
+      )}
       <div className="status">
+        {(lesson || topic) && !run && (
+          <button onClick={() => show('本课目标')}>
+            <Icon i="book" size={16} />
+            本课目标
+          </button>
+        )}
+        {beatFlash && (
+          <strong key={beatFlash} className="beat">
+            {beatFlash} / 4
+          </strong>
+        )}
         {data.pages > 1 && (
           <>
             <button disabled={page <= 1} onClick={() => flip(page - 1)}>
@@ -804,82 +1110,158 @@ function Player({
         )}
       </div>
       <footer>
-        <I
-          i="prev"
-          title="上一小节"
-          onClick={() => navigate(Math.max(range.from, target.bar - 1))}
-        />
-        <button className="primary" onClick={() => start(false)}>
-          <Icon i={run ? 'pause' : 'mic'} />
-          {run ? '暂停' + run : '开始跟弹'}
-        </button>
-        <I i="next" title="下一小节" onClick={() => navigate(target.bar + 1)} />
-        <button disabled={!!run} onClick={() => start(true)}>
-          <Icon i="play" />
-          示范
-        </button>
-        <I
-          i="loop"
-          title="循环"
-          active={loop}
-          onClick={() => {
-            halt()
-            repeat(!loop)
-          }}
-        />
-        <button
-          onClick={() => {
-            halt()
-            show('速度')
-          }}
-        >
-          {tempo} BPM
-        </button>
-        <I
-          i="metro"
-          title="节拍器"
-          active={metro}
-          onClick={() => {
-            halt()
-            tick(!metro)
-          }}
-        />
-        <select
-          aria-label="练习声部"
-          value={range.hand}
-          onChange={(e) => configure({ hand: e.target.value, chapter: -1 })}
-        >
-          {['双手', '左手', '右手'].map((h) => (
-            <option key={h}>{h}</option>
-          ))}
-        </select>
-        <select
-          aria-label="模式"
-          value={range.mode}
-          onChange={(e) => configure({ mode: e.target.value })}
-        >
-          {modes.map((m) => (
-            <option key={m}>{m}</option>
-          ))}
-        </select>
+        <div className="core">
+          <I
+            i="prev"
+            title="上一小节"
+            onClick={() => navigate(Math.max(range.from, target.bar - 1))}
+          />
+          <button
+            className="primary"
+            disabled={run === '准备'}
+            onClick={() => start(false)}
+          >
+            <Icon i={run ? 'pause' : 'mic'} />
+            {run === '准备' ? '连接中…' : run ? '暂停' + run : '开始跟弹'}
+          </button>
+          <I
+            i="next"
+            title="下一小节"
+            onClick={() =>
+              navigate(target.bar >= range.to ? range.from : target.bar + 1)
+            }
+          />
+          <button disabled={!!run} onClick={() => start(true)}>
+            <Icon i="play" />
+            聆听
+          </button>
+        </div>
+        <div className="aux">
+          <I
+            i="loop"
+            title="循环"
+            active={loop}
+            onClick={() => {
+              halt()
+              repeat(!loop)
+            }}
+          />
+          <button
+            onClick={() => {
+              halt()
+              show('速度')
+            }}
+          >
+            {tempo} BPM
+          </button>
+          <I
+            i="metro"
+            title="节拍器"
+            active={metro}
+            onClick={() => {
+              halt()
+              tick(!metro)
+              say(
+                !metro && cfg.type !== 3
+                  ? '麦克风跟弹使用无声视觉节拍，MIDI 可听强弱拍。'
+                  : '',
+              )
+            }}
+          />
+          <span className="hands">
+            <Icon
+              i={{ 左手: 'left', 右手: 'right', 双手: 'keys' }[range.hand]}
+              size={17}
+            />
+            <select
+              aria-label="练习声部"
+              value={range.hand}
+              onChange={(e) => configure({ hand: e.target.value, chapter: -1 })}
+            >
+              {['双手', '左手', '右手'].map((h) => (
+                <option key={h}>{h}</option>
+              ))}
+            </select>
+          </span>
+          <select
+            aria-label="模式"
+            value={range.mode}
+            onChange={(e) => configure({ mode: e.target.value })}
+          >
+            {modes.map((m) => (
+              <option key={m}>{m}</option>
+            ))}
+          </select>
+        </div>
       </footer>
       {panel && (
         <Modal title={panel} close={() => show('')}>
-          {panel === '输入诊断' ? (
+          {panel === '本课目标' && seq.length && (topic || lesson) ? (
+            <Coach
+              {...{ work, lesson, topic, seq, cfg, heard }}
+              hide={() => show('')}
+              listen={() => {
+                show('')
+                navigate(range.from)
+                guide.current = true
+                start(true)
+              }}
+            />
+          ) : panel === '输入诊断' ? (
             <Diagnostics {...{ cfg, status, link, error }} />
           ) : panel === '速度' ? (
-            <label>
-              {tempo} BPM
-              <input
-                type="range"
-                min={Math.round(work.tempo * 0.25)}
-                max={Math.round(work.tempo * 1.25)}
-                value={tempo}
-                onChange={(e) => bpm(+e.target.value)}
-              />
-            </label>
+            <>
+              <label>
+                {tempo} BPM
+                <input
+                  type="range"
+                  min={Math.round(work.tempo * 0.25)}
+                  max={Math.round(work.tempo * 1.25)}
+                  value={tempo}
+                  onChange={(e) => bpm(+e.target.value)}
+                />
+              </label>
+              {[50, 65, 80, 90, 100].map((v) => (
+                <button
+                  key={v}
+                  className={
+                    tempo === Math.round((work.tempo * v) / 100) ? 'on' : ''
+                  }
+                  onClick={() => bpm(Math.round((work.tempo * v) / 100))}
+                >
+                  {v}%
+                </button>
+              ))}
+              {slow && (
+                <>
+                  <p>
+                    先听本小节，连续两次无错后再提速。衔接时加入前后各一小节。
+                  </p>
+                  <Voice
+                    cfg={cfg}
+                    text="先听本小节。以一半的速度练习，连续两次弹对后再提速。"
+                  />
+                  <button
+                    onClick={() =>
+                      configure({
+                        from: Math.max(1, bar - 1),
+                        to: Math.min(data.count, bar + 1),
+                      })
+                    }
+                  >
+                    衔接前后小节
+                  </button>
+                  <button onClick={() => bpm(original || work.tempo)}>
+                    恢复原速
+                  </button>
+                </>
+              )}
+            </>
           ) : (
             <>
+              {(topic || lesson) && (
+                <button onClick={() => show('本课目标')}>学习指导</button>
+              )}
               <p>{work.source}</p>
               <p>{work.intro}</p>
               <p>

@@ -19,4 +19,4 @@ for r in rows[:1]+rows:
   for i in find_peaks(p,height=.3,distance=3)[0]:
    if i*160<len(x) and frame[0,i:i+8,m].max()>.1:notes.append([m+21,int(i*10)])
  out.append(dict(id=r['id'],hits=notes,ms=round((time.perf_counter()-t)*1000,3),rssKiB=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss))
-json.dump(out[1:],open('validation/v101/kong.json','w'))
+json.dump(out[1:],open('validation/v102/kong.json','w'))

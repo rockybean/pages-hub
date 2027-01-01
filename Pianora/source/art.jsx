@@ -1,5 +1,17 @@
 import React from 'react'
 const paths = {
+  listen:
+    'M3 16v-4a9 9 0 1 1 18 0v4M3 13h4v8H5q-2 0-2-2zM21 13h-4v8h2q2 0 2-2z',
+  heart:
+    'M12 21C8 18 2 14 2 8.6A5.6 5.6 0 0 1 12 5a5.6 5.6 0 0 1 10 3.6C22 14 16 18 12 21Z',
+  queue: 'M3 6h18M3 12h12M3 18h9m5-4v7l5-3.5Z',
+  voice: 'M3 9h4l6-5v16l-6-5H3zM16 8q4 4 0 8M19 5q7 7 0 14',
+  search: 'M17 10a7 7 0 1 0-14 0 7 7 0 1 0 14 0m-2 5 6 6',
+  keys: 'M2 5h20v14H2zM7 5v14M12 5v14M17 5v14M6 5v8h2V5M16 5v8h2V5',
+  left: 'M20 5H4v14h16zM9 5v14M14 5v14M5 7h3v10H5z',
+  right: 'M20 5H4v14h16zM9 5v14M14 5v14M16 7h3v10h-3z',
+  shuffle:
+    'M3 6h3c6 0 6 12 12 12h3m-3-3 3 3-3 3M3 18h3q2 0 4-3M14 9q2-3 4-3h3m-3-3 3 3-3 3',
   arrow: 'M4 12h16m-7-7 7 7-7 7',
   back: 'M20 12H4m7-7-7 7 7 7',
   check: 'm5 12 4 4L19 6',
@@ -314,7 +326,7 @@ export function Piano({ type: t }) {
 }
 export function Cover({ id }) {
   const style =
-    { star: '#425e56', ode: '#955e48', bach: '#536477' }[id] || '#796b54'
+    { star: '#355948', ode: '#864f39', bach: '#414e5d' }[id] || '#796b54'
   return (
     <svg
       className="cover"

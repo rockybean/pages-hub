@@ -263,11 +263,14 @@ const buffers = new Map(),
 const nearest = (m) => Math.round(m / 3) * 3
 const key = (n) =>
   nearest(n.m) + 'v' + (n.vel < 0.47 ? 4 : n.vel > 0.81 ? 14 : 8)
-export async function loadPiano(notes) {
+export async function loadPiano(notes, progress) {
   const ac = context()
   await ac.resume()
+  const ids = [...new Set(notes.map(key))]
+  let ready = 0
+  progress?.(0, ids.length)
   await Promise.all(
-    [...new Set(notes.map(key))].map(async (id) => {
+    ids.map(async (id) => {
       const [m, velocity] = id.split('v').map(Number)
       if (!buffers.has(id)) {
         const file = encodeURIComponent(
@@ -279,6 +282,7 @@ export async function loadPiano(notes) {
         if (!res.ok) throw Error('钢琴采样加载失败')
         buffers.set(id, await ac.decodeAudioData(await res.arrayBuffer()))
       }
+      progress?.(++ready, ids.length)
     }),
   )
 }
@@ -290,7 +294,13 @@ export function silence() {
   })
   voices.clear()
 }
-export function sound(n, when, duration, volume) {
+let musicGain,
+  level = 0.7
+export function musicLevel(v) {
+  level = v
+  if (musicGain) musicGain.gain.setTargetAtTime(v, ctx.currentTime, 0.03)
+}
+export function sound(n, when, duration, volume, channel, offset = 0) {
   const ac = context(),
     src = ac.createBufferSource(),
     gain = ac.createGain(),
@@ -302,8 +312,19 @@ export function sound(n, when, duration, volume) {
   gain.gain.value =
     volume * Math.sqrt(vel) * (vel > 0.81 ? 0.61 : vel < 0.47 ? 0.87 : 0.72)
   gain.gain.setTargetAtTime(0.00001, when + duration, 0.085)
-  src.connect(filter).connect(gain).connect(ac.destination)
-  src.start(when)
+  if (channel && !musicGain) {
+    musicGain = ac.createGain()
+    musicGain.gain.value = level
+    musicGain.connect(ac.destination)
+  }
+  src
+    .connect(filter)
+    .connect(gain)
+    .connect(channel ? musicGain : ac.destination)
+  src.start(
+    when,
+    Math.min(src.buffer.duration, offset * src.playbackRate.value),
+  )
   src.stop(when + duration + 0.55)
   voices.add(src)
   src.onended = () => voices.delete(src)
@@ -327,3 +348,4 @@ export function click(time, volume, accent) {
   src.connect(ac.destination)
   src.start(time)
 }
+export const toggleLight = (light) => worker?.postMessage({ light })

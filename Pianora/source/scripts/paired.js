@@ -3,7 +3,7 @@ import { Detector as New } from '../dsp.js'
 import fs from 'node:fs'
 const dir = process.argv[2] || '/tmp/cand/pcm',
   rows = JSON.parse(fs.readFileSync(dir + '/cases.json'))
-const save = 'validation/v101/'
+const save = 'validation/v102/'
 for (const [n, D] of Object.entries({ old: Old, new: New, light: New })) {
   if (process.env.ONLY && process.env.ONLY !== n) continue
   const out = []

@@ -41,7 +41,7 @@ try {
   })
   await p.goto(process.env.URL || 'http://localhost:5173/')
   const click = (s) => p.getByText(s, { exact: true }).first().click()
-  await click('连接设备')
+  await click('开始练琴')
   await click('打开')
   await p.getByLabel('练习声部').selectOption('右手')
   await p.getByLabel('模式', { exact: true }).selectOption('自适应')
