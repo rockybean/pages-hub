@@ -27,7 +27,7 @@ try {
         port.onmidimessage({ data: [144, m, 74], timeStamp: t })
     }
     localStorage.setItem(
-      'config',
+      location.pathname === '/' ? 'config' : 'pianora:config',
       JSON.stringify({
         calibrated: true,
         type: 3,

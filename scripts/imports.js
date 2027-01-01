@@ -24,7 +24,7 @@ try {
   await page.goto(url)
   await page.evaluate(() =>
     localStorage.setItem(
-      'config',
+      location.pathname === '/' ? 'config' : 'pianora:config',
       JSON.stringify({
         calibrated: true,
         spacing: 10,

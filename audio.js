@@ -119,7 +119,7 @@ export async function connect(conf) {
       if (id === epoch) disconnect()
     }
     if (!ac.loaded) {
-      await ac.audioWorklet.addModule('/capture.js')
+      await ac.audioWorklet.addModule('./capture.js')
       ac.loaded = true
     }
     const list = (await navigator.mediaDevices.enumerateDevices())
@@ -187,7 +187,7 @@ export async function loadPiano(notes) {
         const file = encodeURIComponent(
           name(m).replace('E♭', 'Ds').replace('♯', 's'),
         )
-        const res = await fetch('/audio/' + file + 'v' + velocity + '.mp3', {
+        const res = await fetch('./audio/' + file + 'v' + velocity + '.mp3', {
           cache: 'force-cache',
         })
         if (!res.ok) throw Error('钢琴采样加载失败')

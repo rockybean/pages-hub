@@ -4,7 +4,7 @@ import React, {
   useMemo as memo,
   useRef as ref,
 } from 'react'
-import { set } from 'idb-keyval'
+import { set } from './storage'
 import { score } from './score'
 import { Icon } from './art'
 import { I, Modal, useBus } from './main'

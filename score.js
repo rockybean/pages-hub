@@ -251,7 +251,7 @@ export async function score(work, width, settings) {
   if (!data) {
     const xml =
       work.xml ||
-      (await fetch('/scores/' + work.id + '.musicxml').then((r) => r.text()))
+      (await fetch('./scores/' + work.id + '.musicxml').then((r) => r.text()))
     if (!toolkit)
       toolkit = Promise.all([
         import('verovio/wasm'),

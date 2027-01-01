@@ -4,7 +4,7 @@ import React, {
   useRef as ref,
 } from 'react'
 import { createRoot } from 'react-dom/client'
-import { get, set, del, keys } from 'idb-keyval'
+import { get, set, del, keys, localKey } from './storage'
 import { Icon, Piano, Cover } from './art'
 import { bus, connect, disconnect, name, setNoise } from './audio'
 import { works, importWork } from './score'
@@ -63,12 +63,12 @@ const defaults = {
 }
 function useLocal(key, initial) {
   const [val, change] = state(
-    () => JSON.parse(localStorage.getItem(key)) ?? initial,
+    () => JSON.parse(localStorage.getItem(localKey(key))) ?? initial,
   )
   return [
     val,
     (v) => {
-      localStorage.setItem(key, JSON.stringify(v))
+      localStorage.setItem(localKey(key), JSON.stringify(v))
       change(v)
     },
   ]
@@ -581,7 +581,7 @@ function App() {
       {!studio && (
         <header>
           <div className="brand">
-            <img src="/mark.svg" />
+            <img src="./mark.svg" />
             琴序 <span>Pianora</span>
           </div>
           <div className="row">
@@ -798,6 +798,11 @@ function App() {
             />
           ) : modal === '使用帮助' ? (
             <>
+              <p>
+                <a href="./report.html" target="_blank" rel="noreferrer">
+                  查看识别测试报告
+                </a>
+              </p>
               <h3>原声钢琴与扬声器</h3>
               <p>
                 将设备放在谱架上，麦克风朝向钢琴。数码钢琴请打开扬声器，关闭耳机输出。保持环境安静，在提示后分别弹奏指定琴音。
