@@ -1,3 +1,4 @@
+import { readArpeggios } from './arpeggios'
 import DOMPurify from 'dompurify'
 import { unzipSync, strFromU8 } from 'fflate'
 export const works = [
@@ -247,11 +248,13 @@ let toolkit
 export async function score(work, width, settings) {
   let tk,
     measures = [],
+    rolls = [],
     data = work.midi
   if (!data) {
     const xml =
       work.xml ||
       (await fetch('./scores/' + work.id + '.musicxml').then((r) => r.text()))
+    rolls = readArpeggios(xml)
     if (!toolkit)
       toolkit = Promise.all([
         import('verovio/wasm'),
@@ -315,6 +318,10 @@ export async function score(work, width, settings) {
         return {
           id: n.id || i + '-' + j,
           m: n.midi,
+          roll: rolls.find(
+            (r) =>
+              r.bar === bar && Math.abs(q - measures[bar - 1]?.q - r.q) < 0.02,
+          )?.direction,
           q,
           d: ((release ?? off) - n.ticks) / data.header.ppq,
           bar,

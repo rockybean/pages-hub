@@ -1,14 +1,72 @@
 import { Detector } from './dsp'
-let detector
-onmessage = ({ data: d }) => {
-  if (d.rate) detector = new Detector(d.rate, d.a, d.gate)
+import { Monitor } from './engine/monitor'
+import { templates } from './engine/projection'
+import { decompose } from './engine/partials'
+let until = 0,
+  latestClock = 0,
+  late = 0
+let capturePort,
+  detector,
+  monitor,
+  reset = false
+onmessage = function handle({ data: d }) {
+  // Audio and performance clocks can diverge under CPU pressure. Refresh the
+  // mapping periodically so a transient backlog cannot silence the worker.
+  if (d.clockSync != null) {
+    latestClock = d.clockSync
+    return
+  }
+  if (d.capture) {
+    capturePort = d.capture
+    capturePort.onmessage = handle
+    return
+  }
+  if (d.rate) {
+    detector = new Detector(d.rate, d.a, d.gate)
+    monitor = new Monitor(d.rate)
+    detector.light = d.light
+    // Compile both numerical paths against the installed spectral dictionary.
+    // No event tracker, microphone data, or UI output is involved.
+    for (const column of templates.filter((_, i) => i % 12 === 0)) {
+      const peaks = column.partials.map(([f, v]) => ({ f, v }))
+      detector.model(peaks, detector.a)
+      decompose(peaks, detector.a, 0)
+    }
+    postMessage({ initialized: true })
+  }
   if (d.noise != null) detector.noise = d.noise
-  if (d.block) {
-    const result = detector.feed(d.block, d.t)
-    if (result)
-      postMessage({
-        ...result,
-        done: performance.timeOrigin + performance.now(),
-      })
+  if (d.tune) detector.a = d.tune
+  if (d.reset) {
+    until = d.until || 0
+    latestClock = 0
+    detector.reset()
+    monitor.end = null
+    reset = true
+  }
+  if (!d.block || d.t < until) return
+  // Compare audio timestamps only. A busy main thread cannot cause a
+  // permanent mismatch between the OS clock and the audio device clock.
+  if (latestClock - d.t > 0.25) {
+    late++
+    return
+  }
+  const continuity = monitor.check(d.t, d.block.length)
+  if (continuity === 'duplicate') return
+  if (continuity === 'gap') {
+    detector.reset()
+    reset = true
+  }
+  const start = performance.now()
+  const result = detector.feed(d.block, d.t)
+  monitor.record(performance.now() - start, result)
+  if (result) {
+    postMessage({
+      ...result,
+      reset,
+      perf: { ...monitor.read(), late },
+      a: detector.a,
+      done: performance.timeOrigin + performance.now(),
+    })
+    reset = false
   }
 }

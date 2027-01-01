@@ -171,4 +171,4 @@ ${raw}
 fs.mkdirSync('public/results', { recursive: true })
 for (const file of fs.readdirSync(dir))
   fs.copyFileSync(dir + file, 'public/results/' + file)
-fs.writeFileSync('public/report.html', html)
+fs.writeFileSync('public/report-020.html', html)

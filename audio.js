@@ -1,7 +1,8 @@
 export const name = (m) =>
   ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'][m % 12] +
   (Math.floor(m / 12) - 1)
-let ctx,
+let watchdog,
+  ctx,
   stream,
   worker,
   node,
@@ -17,13 +18,34 @@ export function context() {
   if (!ctx) {
     ctx = new AudioContext()
     ctx.onstatechange = () => {
-      if (ctx.state !== 'running') disconnect()
+      if (ctx.state !== 'running') disconnect('设备连接中断')
     }
   }
   if (ctx.state === 'suspended') ctx.resume()
   return ctx
 }
-export function disconnect() {
+let muteUntil = 0,
+  phase = '未连接'
+export const currentPhase = () => phase
+function setPhase(text) {
+  phase = text
+  emit('phase', text)
+}
+export function blockPlayback(active) {
+  if (!worker) return
+  muteUntil = active ? Infinity : ctx.currentTime + 0.32
+  worker.postMessage({ reset: true, until: muteUntil })
+  emit('clear')
+  setPhase(active ? '播放期间暂停监听' : '等待新输入')
+}
+export function tune(a) {
+  worker?.postMessage({ tune: a })
+}
+export function disconnect(reason = '未连接') {
+  setPhase(reason)
+  emit('clear')
+  muteUntil = 0
+  clearInterval(watchdog)
   epoch++
   stream?.getTracks().forEach((t) => t.stop())
   node?.disconnect()
@@ -44,6 +66,7 @@ export const setNoise = (noise) => worker?.postMessage({ noise })
 export async function connect(conf) {
   disconnect()
   const id = epoch
+  setPhase('等待设备授权')
   if (conf.type === 3) {
     if (!navigator.requestMIDIAccess)
       throw Error(
@@ -58,7 +81,7 @@ export async function connect(conf) {
     if (!port) throw Error('未找到 MIDI 输入。请检查连接并重试，或改用麦克风。')
     await port.open()
     midi.onstatechange = () => {
-      if (port?.state === 'disconnected') disconnect()
+      if (port?.state === 'disconnected') disconnect('设备连接中断')
     }
     port.onmidimessage = ({ data, timeStamp }) => {
       const [cmd, m, v] = data,
@@ -88,7 +111,9 @@ export async function connect(conf) {
         emit('input', { ...o, end: t, duration: t - o.t, off: true })
       }
     }
+    setPhase('MIDI 监听中')
     emit('status', {
+      engine: 'Web MIDI',
       label: port.name || 'MIDI',
       device: port.id,
       list: list.map((p) => [p.id, p.name]),
@@ -116,7 +141,7 @@ export async function connect(conf) {
     const track = s.getAudioTracks()[0],
       settings = track.getSettings()
     track.onended = track.onmute = () => {
-      if (id === epoch) disconnect()
+      if (id === epoch) disconnect('设备连接中断')
     }
     if (!ac.loaded) {
       await ac.audioWorklet.addModule('./capture.js')
@@ -126,29 +151,85 @@ export async function connect(conf) {
       .filter((d) => d.kind === 'audioinput')
       .map((d) => [d.deviceId, d.label])
     if (id !== epoch) return
+    setPhase('识别引擎加载中')
     worker = new Worker(new URL('./worker.js', import.meta.url), {
       type: 'module',
     })
     worker.onerror = () => {
+      if (id !== epoch) return
       disconnect()
       emit('failure', '音频分析线程启动失败，请刷新重试。')
     }
     worker.postMessage({
       rate: ac.sampleRate,
       a: conf.a,
+      light: conf.light,
       gate: [2.6, 3.1, 3.6][conf.type],
       noise: conf.noise,
     })
     node = new AudioWorkletNode(ac, 'capture')
-    node.port.onmessage = ({ data }) =>
-      worker?.postMessage(data, [data.block.buffer])
-    ac.createMediaStreamSource(s).connect(node)
+    let drops = 0,
+      quietSince = null
+    // Transfer the consumer end once. Audio blocks then bypass React and
+    // score layout on the main thread. Older engines can fall back to relay.
+    try {
+      worker.postMessage({ capture: node.port }, [node.port])
+    } catch {
+      node.port.onmessage = ({ data }) => {
+        if (id !== epoch || data.t < muteUntil) return
+        if (ac.currentTime - data.t > 0.25) {
+          drops++
+          return
+        }
+        worker.postMessage(data, [data.block.buffer])
+      }
+    }
+    node.onprocessorerror = () => {
+      if (id === epoch) disconnect('设备连接中断')
+    }
+    const source = ac.createMediaStreamSource(s)
     node.connect(ac.destination)
     let ready = false
+    let lastInput = performance.now()
+    watchdog = setInterval(() => {
+      if (id !== epoch) return
+      if (ac.currentTime < muteUntil) {
+        lastInput = performance.now()
+        return
+      }
+      worker.postMessage({ clockSync: ac.currentTime })
+      if (performance.now() - lastInput > (ready ? 3000 : 12000)) {
+        disconnect('设备连接中断')
+        emit('failure', '输入数据中断，请检查音频设备并重连。')
+      }
+    }, 125)
     worker.onmessage = ({ data }) => {
+      if (data.initialized) {
+        if (id === epoch) source.connect(node)
+        return
+      }
+      if (id !== epoch || data.t < muteUntil) return
+      if (ac.currentTime - data.t > 0.32) {
+        drops++
+        return
+      }
+      lastInput = performance.now()
+      data.perf.drops = drops + (data.perf.late || 0)
+      if (data.reset) emit('clear')
+      const low = data.rms < Math.max(0.00024, data.noise * 2.5)
+      quietSince = low ? (quietSince ?? data.t) : null
+      const text =
+        data.noise > 0.018
+          ? '环境噪音过大'
+          : quietSince != null && data.t - quietSince > 2
+            ? '输入音量过低'
+            : '正常监听'
+      if (phase !== text) setPhase(text)
       if (!ready) {
         ready = true
         emit('status', {
+          engine:
+            'Piano Recognition Engine 2.0' + (conf.light ? ' · 轻量模式' : ''),
           label: track.label || '麦克风',
           list,
           settings,
@@ -156,7 +237,12 @@ export async function connect(conf) {
           device: settings.deviceId,
         })
       }
+      data.latency = data.events
+        .filter((e) => !e.off)
+        .map((e) => 1000 * (ac.currentTime - e.t))
+        .at(0)
       emit('meter', data)
+      if (data.preview.length) emit('preview', data.preview)
       for (const e of data.events)
         emit('input', {
           ...e,

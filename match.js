@@ -4,39 +4,115 @@ export function groups(notes) {
     if (!out.length || n.q - out.at(-1).q > 0.02)
       out.push({ bar: n.bar, q: n.q, notes: [], keys: [] })
     const g = out.at(-1)
+    if (n.roll) g.roll = n.roll
     g.notes.push(n)
     if (!g.keys.includes(n.m)) g.keys.push(n.m)
   }
   return out
 }
-// Online local alignment. A skip costs less than a substitution but more than a tempo change.
-export function align(seq, i, keys, history, period) {
-  const last = history.at(-1)
+export const confirmed = (e) =>
+  e.state ? e.state === 'confirmed' : e.confidence >= 0.85
+export function breakdown(g, events) {
+  const keys = [...new Set(events.filter(confirmed).map((e) => e.m))]
+  const pending = [
+    ...new Set(events.filter((e) => !confirmed(e)).map((e) => e.m)),
+  ].filter((m) => !keys.includes(m))
+  return {
+    keys,
+    confirmed: keys.filter((m) => g.keys.includes(m)),
+    missing: g.keys.filter((m) => !keys.includes(m) && !pending.includes(m)),
+    extra: keys.filter((m) => !g.keys.includes(m)),
+    pending,
+  }
+}
+export function classify(g, events) {
+  const { keys, missing, extra, pending } = breakdown(g, events)
+  if (extra.length) {
+    if (extra.some((m) => missing.some((k) => Math.abs(m - k) % 12 === 0)))
+      return '八度错误'
+    return missing.length ? '错误音高' : '多余音符'
+  }
+  if (pending.length) return '待确认'
+  if (missing.length) return keys.length ? '和弦缺音' : '遗漏音符'
+  if (g.roll && keys.some((m, i) => i && (m - keys[i - 1]) * g.roll < 0))
+    return '琶音顺序'
+  return '正确'
+}
+export const profiles = {
+  star: { window: 145, back: 8, ahead: 2, elasticity: 0.21 },
+  ode: { window: 120, back: 9, ahead: 3, elasticity: 0.29 },
+  bach: { window: 88, back: 16, ahead: 4, elasticity: 0.38 },
+  imported: { window: 130, back: 8, ahead: 3, elasticity: 0.28 },
+}
+export function chordWindow(g, id, tempo, tolerance = 145) {
+  const profile = profiles[id] || profiles.imported
+  if (g?.roll) return Math.min(800, Math.max(240, 54000 / tempo))
+  return Math.max(
+    65,
+    Math.min(
+      280,
+      Math.round(
+        ((profile.window * tolerance) / 145) *
+          Math.min(1.15, Math.sqrt(90 / tempo)),
+      ),
+    ),
+  )
+}
+export function estimatePeriod(history, fallback) {
+  const periods = []
+  for (let j = Math.max(1, history.length - 5); j < history.length; j++) {
+    const a = history[j - 1],
+      b = history[j]
+    if (b.q <= a.q || b.t - a.t > 3) continue
+    const p = (b.t - a.t) / (b.q - a.q)
+    if (p > 0.14 && p < 2.2) periods.push(p)
+  }
+  periods.sort((a, b) => a - b)
+  return periods.length
+    ? 0.55 * fallback + 0.45 * periods[Math.floor(periods.length / 2)]
+    : fallback
+}
+const same = (a, b) => a.length === b.length && a.every((m) => b.includes(m))
+// Local online alignment. Repeated motifs are resolved by preceding attacks,
+// timing and displacement, never by modifying acoustic evidence.
+export function align(seq, i, keys, history, period, id) {
+  const last = history.at(-1),
+    profile = profiles[id] || profiles.imported
+  if (!keys.length || !seq[i] || same(seq[i].keys, keys)) return i
+  if (
+    last?.keys &&
+    same(last.keys, keys) &&
+    history.now - last.t < period * 0.7
+  )
+    return i
+  if (
+    seq[i].keys.length > keys.length &&
+    keys.every((m) => seq[i].keys.includes(m))
+  )
+    return i
+  if (keys.some((m) => seq[i].keys.some((k) => m !== k && (m - k) % 12 === 0)))
+    return i
   let best = { cost: 1, index: i }
-  for (let j = Math.max(0, i - 8); j < Math.min(seq.length, i + 5); j++) {
+  for (
+    let j = Math.max(0, i - profile.back);
+    j < Math.min(seq.length, i + profile.ahead + 1);
+    j++
+  ) {
     const g = seq[j]
-    if (g.keys.length !== keys.length || g.keys.some((n) => !keys.includes(n)))
-      continue
-    const predicted = last ? (g.q - last.q) * period : 0
-    const elapsed = last ? history.now - last.t : 0
+    if (!same(g.keys, keys) || Math.abs(g.bar - seq[i].bar) > 2) continue
+    const predicted = last ? (g.q - last.q) * period : 0,
+      elapsed = last ? history.now - last.t : 0
     const timing =
       predicted > 0
-        ? Math.min(0.38, Math.abs(elapsed / predicted - 1) * 0.25)
+        ? Math.min(0.4, Math.abs(elapsed / predicted - 1) * profile.elasticity)
         : 0
-    const cost = (j >= i ? (j - i) * 0.18 : 0.49 + (i - j) * 0.035) + timing
+    let cost = (j >= i ? (j - i) * 0.19 : 0.45 + (i - j) * 0.032) + timing
+    for (let z = 1; z <= 3 && j >= z; z++) {
+      const prior = history.at(-z)?.keys
+      if (prior && same(seq[j - z].keys, prior)) cost -= 0.1 / z
+    }
+    if (j < i && seq[j - 1]?.bar !== g.bar) cost -= 0.12
     if (cost < best.cost) best = { cost, index: j }
   }
   return best.index
-}
-export function classify(g, events) {
-  const certain = events.filter((e) => e.confidence >= 0.6),
-    keys = [...new Set(certain.map((e) => e.m))]
-  const missing = g.keys.filter((m) => !keys.includes(m)),
-    extras = certain.filter((e) => !g.keys.includes(e.m))
-  if (extras.some((e) => e.confidence >= 0.85))
-    return missing.length ? '错误音高' : '多余音符'
-  if (extras.length || events.some((e) => e.confidence < 0.6)) return '待确认'
-  if (missing.length && events.some((e) => e.confidence < 0.85)) return '待确认'
-  if (missing.length) return events.length ? '和弦缺音' : '遗漏音符'
-  return '正确'
 }

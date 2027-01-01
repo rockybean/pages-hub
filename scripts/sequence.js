@@ -32,16 +32,11 @@ function note(m) {
   )
 }
 const sequence = [
-  [60],
-  [62],
   [48],
+  [60],
   [72],
   [60, 67],
   [60, 64, 67],
-  [64],
-  [64],
-  [67],
-  [60],
   [60],
   [48, 60],
   [67],
@@ -59,7 +54,7 @@ sequence.forEach((keys, i) =>
     let y = note(m)
     for (let j = 0; j < y.length; j++)
       x[Math.floor(rate * (5 + i * 1.25)) + j] +=
-        (y[j] * (i === 6 ? 0.22 : 0.75)) / keys.length
+        (y[j] * (0.75)) / keys.length
   }),
 )
 const d = new Detector(rate)

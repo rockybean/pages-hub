@@ -42,26 +42,9 @@ try {
   await click('连接 MIDI')
   await click('开始校准')
   const press = (n, v) => p.evaluate(([n, v]) => window.press(n, v), [n, v])
-  for (let n of [
-    [60],
-    [62],
-    [48],
-    [72],
-    [60, 67],
-    [60, 64, 67],
-    [64],
-    [64],
-    [0, 67],
-  ]) {
-    await press(
-      n,
-      n.length === 1 &&
-        n[0] === 64 &&
-        (await p.getByText('轻弹', { exact: true }).count())
-        ? 40
-        : 90,
-    )
-    await p.waitForTimeout(80)
+  for (let n of [[48], [60], [72], [60, 67], [60, 64, 67]]) {
+    await press(n, 85)
+    await p.waitForTimeout(210)
   }
   await click('进入琴房')
   await click('小星星')

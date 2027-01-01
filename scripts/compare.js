@@ -1,6 +1,6 @@
 // The same PCM buffers go through both streaming detectors. No score hints.
 import { Detector as Before } from '../validation/legacy/dsp.js'
-import { Detector as After } from '../dsp.js'
+import { Detector as After } from '../validation/base020/dsp.js'
 import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 const source = process.env.IOWA

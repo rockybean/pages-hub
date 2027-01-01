@@ -778,3 +778,98 @@ form input {
     font-size: 13px;
   }
 }
+article:has(.diagnose) {
+  width: min(92vw, 850px);
+  background: var(--paper);
+}
+.diagnose {
+  font-variant-numeric: tabular-nums;
+}
+.diagnose meter {
+  width: 100%;
+  height: 10px;
+  accent-color: #64866d;
+}
+.diagnose svg[role='img'] {
+  width: 100%;
+  display: block;
+}
+.diagnose rect,
+.note {
+  transition:
+    fill 90ms,
+    color 90ms,
+    stroke 90ms;
+}
+.diagnose h3 {
+  letter-spacing: 0.06em;
+  color: var(--green);
+}
+.diagnose dl {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-block: 1px solid var(--line);
+  padding: 12px 0;
+  gap: 12px;
+}
+.diagnose dt,
+.diagrow:first-of-type {
+  color: var(--muted);
+  font-size: 12px;
+}
+.diagnose dd {
+  margin: 4px 0;
+  font-size: 15px;
+}
+.diagrow {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  padding: 6px 0;
+  font-size: 13px;
+  border-bottom: 1px solid #d8cebb66;
+}
+.diagline,
+.cal-tabs {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--green);
+}
+.diagline button {
+  margin-left: auto;
+}
+.cal-tabs,
+.detect small {
+  justify-content: center;
+}
+.cal-tabs {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  margin-top: 12px;
+}
+.note.waiting {
+  stroke: #b29a70;
+  fill: #b29a70;
+  color: #b29a70;
+  outline: 1px solid #c4ac7e;
+  outline-offset: 3px;
+}
+.note.right {
+  stroke: #64866d;
+  fill: #64866d;
+  color: #64866d;
+}
+@media (max-width: 600px) {
+  article:has(.diagnose) {
+    padding: 14px;
+  }
+  .diagrow {
+    font-size: 11px;
+  }
+  .diagnose dd {
+    font-size: 12px;
+  }
+  .diagnose p {
+    font-size: 13px;
+  }
+}

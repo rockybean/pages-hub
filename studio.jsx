@@ -5,10 +5,12 @@ import React, {
   useRef as ref,
 } from 'react'
 import { set } from './storage'
+import Diagnostics from './Diagnostics'
 import { score } from './score'
 import { Icon } from './art'
 import { I, Modal, useBus } from './main'
 import {
+  blockPlayback,
   context,
   loadPiano,
   sound,
@@ -17,7 +19,15 @@ import {
   recorder,
   click,
 } from './audio'
-import { groups, align, classify } from './match'
+import {
+  groups,
+  align,
+  classify,
+  confirmed,
+  breakdown,
+  chordWindow,
+  estimatePeriod,
+} from './match'
 const modes = ['等待跟弹', '自适应', '固定速度', '考核']
 const labels = (g) => g?.keys.map(name).join(' + ')
 export default function Studio({
@@ -206,8 +216,8 @@ function Player({
       height: rect.height + 12 + 'px',
     })
     area
-      .querySelectorAll('.cue,.wrong,.right')
-      .forEach((e) => e.classList.remove('cue', 'wrong', 'right'))
+      .querySelectorAll('.cue,.wrong,.right,.waiting')
+      .forEach((e) => e.classList.remove('cue', 'wrong', 'right', 'waiting'))
     if (!test)
       for (const n of g.notes)
         document
@@ -252,6 +262,7 @@ function Player({
     clearTimeout(s.next)
     silence()
     if (s.demo) {
+      blockPlayback(false)
       cursor.current = s.first
       move(s.first)
       say('')
@@ -353,16 +364,14 @@ function Player({
   }
   function judge(s, events) {
     let i = cursor.current
-    const keys = [
-      ...new Set(events.filter((e) => e.confidence >= 0.6).map((e) => e.m)),
-    ]
+    const keys = [...new Set(events.filter(confirmed).map((e) => e.m))]
     if (
       (test || range.mode === '自适应') &&
       keys.length &&
-      events.every((e) => e.confidence >= 0.85)
+      events.every(confirmed)
     ) {
       s.history.now = events[0].t
-      const j = align(seq, i, keys, s.history, s.period)
+      const j = align(seq, i, keys, s.history, s.period, work.id)
       for (; i < j; i++) {
         s.errors.push({
           bar: seq[i].bar,
@@ -376,6 +385,17 @@ function Player({
     const g = seq[i]
     if (!g) return
     const result = classify(g, events)
+    const parts = breakdown(g, events)
+    const summary = [
+      ['已确认', parts.confirmed],
+      ['缺少', parts.missing],
+      ['多余', parts.extra],
+      ['待确认', parts.pending],
+    ]
+      .filter(([, v]) => v.length)
+      .map(([label, v]) => label + ' ' + v.map(name).join(' '))
+      .join(' · ')
+    if (events.length) events[0].group = parts
     for (const e of events) {
       e.bar = g.bar
       e.target = g.keys
@@ -418,19 +438,29 @@ function Player({
           text: (t - prev.t).toFixed(1) + ' 秒',
         })
       }
-      if (!fixed && prev && g.q > prev.q) {
-        const interval = (t - prev.t) / (g.q - prev.q)
-        if (interval > 0.15 && interval < 2)
-          s.period = 0.65 * s.period + 0.35 * interval
-      }
-      s.history.push({ q: g.q, t })
+      s.history.push({ q: g.q, t, keys })
+      if (s.history.length > 12) s.history.shift()
+      if (!fixed) s.period = estimatePeriod(s.history, s.period)
+      if (!test)
+        for (const n of g.notes) {
+          const elem = document.getElementById(n.id)
+          elem?.classList.add('right')
+          setTimeout(() => elem?.classList.remove('right'), 200)
+        }
       s.hits++
       s.matched.add(i)
       s.streak = 0
       paint('')
       say(test ? '' : cfg.feedback ? '已匹配 ' + labels(g) : '')
     } else if (result === '待确认') {
-      if (!test) say('待确认 · 请重新弹奏')
+      if (!test) {
+        paint('waiting')
+        say(
+          (events.some((e) => e.state === 'unconfirmed')
+            ? '无法确认 · '
+            : '待确认 · ') + summary,
+        )
+      }
     } else {
       s.wrong++
       s.streak++
@@ -442,14 +472,49 @@ function Player({
       })
       if (!test && cfg.feedback) {
         paint('wrong')
-        say(result + (s.streak >= 3 ? ' · 可暂停并示范本小节' : ''))
+        say(
+          (s.streak >= 2 && range.mode === '自适应' ? '重新定位中 · ' : '') +
+            result +
+            ' · ' +
+            summary +
+            (cfg.hint ? ' · 目标 ' + labels(g) : ''),
+        )
       }
     }
     if (fixed || result === '正确') advance(s, i)
   }
+  useBus('clear', () => {
+    const s = session.current
+    if (s) {
+      clearTimeout(s.chord)
+      s.pending = []
+      s.bins = []
+      paint('')
+    }
+  })
+  useBus('meter', (data) => {
+    if (
+      data.settled &&
+      !data.events.some((e) => !e.off) &&
+      session.current &&
+      !session.current.demo &&
+      !test &&
+      cfg.feedback
+    ) {
+      paint('')
+      say('无法确认 · 请重新弹奏')
+    }
+  })
+  useBus('preview', (ns) => {
+    if (session.current && !session.current.demo && !test && cfg.feedback) {
+      paint('waiting')
+      say('待确认 · ' + ns.map((n) => name(n.m)).join(' '))
+    }
+  })
   useBus('input', (event) => {
     const s = session.current
     if (!s || s.demo || !s.at) return
+    if (event.source === 'mic' && event.t < s.listening) return
     const e = { ...event, bar: seq[cursor.current]?.bar, received: Date.now() }
     s.events.push(e)
     if (e.off || e.pedal != null) return
@@ -470,9 +535,20 @@ function Player({
       ;(s.bins[slot] ??= []).push(e)
       return
     }
+    const windowMs = chordWindow(
+      seq[cursor.current],
+      work.id,
+      tempo,
+      cfg.tolerance,
+    )
+    // A late spectral review may resolve a tentative candidate within the group.
+    if (confirmed(e))
+      s.pending = s.pending.filter(
+        (p) => p.m !== e.m || confirmed(p) || e.t - p.t > windowMs / 1000,
+      )
     if (
       s.pending.length &&
-      (e.t - s.pending[0].t > cfg.tolerance / 1000 ||
+      (e.t - s.pending[0].t > windowMs / 1000 ||
         s.pending.some((n) => n.m === e.m))
     ) {
       clearTimeout(s.chord)
@@ -503,7 +579,7 @@ function Player({
         flush,
         e.source === 'mic' && seq[cursor.current]?.keys.length === 1
           ? 38
-          : cfg.tolerance,
+          : Math.max(8, windowMs - 1000 * (e.t - s.pending[0].t)),
       )
   })
   async function start(demo) {
@@ -551,6 +627,7 @@ function Player({
     try {
       await ac.resume()
       if (demo) {
+        blockPlayback(true)
         say('载入钢琴采样…')
         await loadPiano(seq.flatMap((g) => g.notes))
       }
@@ -564,6 +641,7 @@ function Player({
         }
         s.rec.start()
       }
+      s.listening = ac.currentTime
       let origin = ac.currentTime + 0.09,
         beat = 0,
         index = first,
@@ -788,14 +866,7 @@ function Player({
       {panel && (
         <Modal title={panel} close={() => show('')}>
           {panel === '输入诊断' ? (
-            <>
-              <p>{status?.label}</p>
-              <p>音频上下文 {status?.rate || '—'} Hz</p>
-              <pre>
-                {JSON.stringify(status?.settings || status?.device, null, 2)}
-              </pre>
-              <button onClick={() => show('')}>返回</button>
-            </>
+            <Diagnostics {...{ cfg, status, link, error }} />
           ) : panel === '速度' ? (
             <label>
               {tempo} BPM

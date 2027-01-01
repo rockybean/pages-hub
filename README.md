@@ -1,6 +1,6 @@
 # 琴序 Pianora
 
-当前为 V1.0.0 开发中的技术验证版，npm 包版本 0.2.0。优先用支持 Web MIDI 的 Chrome 配合实体数码钢琴，或通过 HTTPS 在设备浏览器中用麦克风试验。首次必须完成设备配置。校准失败不会生成配置或练习成绩。
+**V1.0.1 精准识音 · 预发布。** 以已部署的 0.2.0 为基线，尚待真实钢琴和 iPad 验收。优先用支持 Web MIDI 的 Chrome 配合实体数码钢琴，或通过 HTTPS 在设备浏览器中用麦克风试验。首次必须完成设备配置。校准失败不会生成配置或练习成绩。
 
 ## 本地运行
 
@@ -13,10 +13,13 @@
 
 ## 验证与限制
 
-新版对照测试见 public/report.html，复测说明见 validation/V2.md。validation/REPORT.md 与 validation/v4.txt 保留旧版基线。演奏事件、练习时长、判断、进度均来自运行时。scripts 目录的测试输入只在独立的自动化进程中使用，不会被产品加载。
+[在线应用](https://rockybean.github.io/pages-hub/Pianora/) · [对照报告](https://rockybean.github.io/pages-hub/Pianora/report.html) · [旧引擎检查](validation/AUDIT.md) · [浏览器与平板验证](validation/BROWSER.md) · [许可证](THIRD_PARTY.md) · [复测方法](scripts/candidates/README.md)
+
+- 进入“设置 → 钢琴识别诊断”查看当前设备的输入、偏移和推理耗时。麦克风较远时先看底噪和音量。快速校准使用五组起音，精密校准再检查力度、重复音、踏板及逐键扫描。轻量模式减少状态刷新并跳过末次错开和弦复核，切换后请重新连接。
+- [新旧识别记录](validation/v101) 含 1,099 条 PCM 用例的逐条预测、浏览器性能跟踪及三种外部候选的同源子集结果。使用 Python 3.12、NumPy 2.3.5、SciPy 1.17、scikit-learn 1.8。运行 `python scripts/release_report.py` 由这些记录生成报告。历史复测说明见 validation/V2.md。validation/REPORT.md 与 validation/v4.txt 保留旧版基线。演奏事件、练习时长、判断、进度均来自运行时。scripts 目录的测试输入只在独立的自动化进程中使用，不会被产品加载。
 
 - `npm test` 检查乐谱、时间轴、音组判断、静音、局部跟谱。Python 3 运行 `scripts/scores.py` 可以重建三份 MusicXML。重建两套模板参阅 validation/V2.md，另需 NumPy 和 FFmpeg。
-- 开发服务器启动后，用 Node 分别运行 scripts/e2e.js、scripts/vertical.js、scripts/imports.js、scripts/microphone.js。浏览器测试使用 /usr/bin/chromium。可以用 URL 环境变量指定预览地址。麦克风序列测试需先运行 `node scripts/sequence.js`，然后运行 `SEQUENCE=1 node scripts/microphone.js`。
+- 开发服务器启动后，用 Node 分别运行 scripts/e2e.js、scripts/vertical.js、scripts/imports.js、scripts/microphone.js。自适应与示范隔离可用 scripts/adaptive.js、scripts/isolation.js 检查。另有 scripts/precise.js、scripts/diagnostic.js、scripts/feedback.js 分别检查模拟 MIDI 精密校准、文件输入诊断及 UI 延迟。诊断依赖 sequence.js 生成的本机 WAV，计时依赖 corpus.py 生成的临时音频。浏览器测试使用 /usr/bin/chromium。可以用 URL 环境变量指定预览地址。麦克风序列测试需先运行 `node scripts/sequence.js`，然后运行 `SEQUENCE=1 node scripts/microphone.js`。
 - 识别属于实验阶段。自适应模式在有限窗口内重新对齐，长距离跳转、连续漏音与密集复调仍可能失位。固定速度以四拍预备和四分音符 BPM 为基准，未处理全部弱起和变拍场景。循环练习暂停时可查看阶段报告。
 - 内置三份教学谱只有下列版本，尚未经过独立教师审谱或指法终审。其余 27 首未上线。导入限分部式 MusicXML。复杂反复、交叉谱表、多乐器的分手、踏板和速度变化仍需核对。MIDI 用轨道或中央 C 推测分手，四拍一组。PDF 交给浏览器内置阅读器，不含 OMR。
 - 评分以音组为单位。固定速度下节奏只统计已匹配音组，窗口为 12/BPM 秒，限制在 60–180 ms。长停顿仅提示。尚无可靠的按键时值、触键音色或踏板评价。录音回放关联小节，尚无逐音回放光标。

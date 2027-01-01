@@ -6,8 +6,20 @@ import React, {
 import { createRoot } from 'react-dom/client'
 import { get, set, del, keys, localKey } from './storage'
 import { Icon, Piano, Cover } from './art'
-import { bus, connect, disconnect, name, setNoise } from './audio'
+import {
+  bus,
+  connect,
+  disconnect,
+  name,
+  setNoise,
+  blockPlayback,
+  tune,
+  currentPhase,
+} from './audio'
 import { works, importWork } from './score'
+import Diagnostics from './Diagnostics'
+import { confirmed } from './match'
+import { makePlan, zones, calibration } from './calibration'
 import Studio from './studio'
 import '@fontsource/cormorant-garamond/latin-600.css'
 import './style.css'
@@ -33,17 +45,6 @@ export function I({ i, onClick, title, active }) {
   )
 }
 const types = ['三角钢琴', '立式钢琴', '数码钢琴', '数码钢琴']
-const plan = [
-  ['中央 C', 60],
-  ['中央 C 旁的 D', 62],
-  ['低音 C', 48],
-  ['高音 C', 72],
-  ['双音', 60, 67],
-  ['大三和弦', 60, 64, 67],
-  ['轻弹', 64],
-  ['用力弹奏', 64],
-  ['踩住延音踏板再弹', 67],
-]
 const defaults = {
   type: 0,
   a: 440,
@@ -116,13 +117,50 @@ function Setup({ cfg, save, status, error, link, fail, cancel }) {
     pedal = ref(false),
     last = ref(0)
   const midi = type === 3
+  const [deep, setDeep] = state(false),
+    [zone, setZone] = state(0),
+    [phase, phaseChange] = state(currentPhase),
+    [plan, prepare] = state(makePlan(false, 0)),
+    [savedScan, restore] = state({})
+  const repeat = ref(null),
+    accepted = ref(-1),
+    settle = ref(),
+    rejectUntil = ref(-1)
+  const clearCheck = () => {
+    clearTimeout(settle.current)
+    group.current = []
+    repeat.current = null
+    accepted.current = -1
+    rejectUntil.current = -1
+  }
+  effect(() => () => clearCheck(), [])
+
+  const scanKey = localKey('scan:' + type + ':' + status?.device)
+  useBus('phase', phaseChange)
+  useBus('clear', () => {
+    clearCheck()
+    meter(null)
+  })
+  function begin(resume = false) {
+    const existing =
+      deep && resume ? JSON.parse(localStorage.getItem(scanKey) || '{}') : {}
+    if (deep && !resume) localStorage.removeItem(scanKey)
+    restore(existing)
+    prepare(makePlan(deep, zone, existing))
+    results.current = []
+    clearCheck()
+    last.current = -1
+    advance(0)
+    go(2)
+    say('')
+  }
   async function start(id = device) {
     wait(true)
     baseline(null)
     samples.current = []
     meter(null)
     pick(id)
-    await link({ type, device: id, a: cfg.a })
+    await link({ type, device: id, a: cfg.a, light: cfg.light })
     wait(false)
   }
   useBus('status', (v) => {
@@ -156,59 +194,102 @@ function Setup({ cfg, save, status, error, link, fail, cancel }) {
       pedal.current = e.pedal >= 64
       return
     }
-    if (e.off || step !== 2 || idx >= plan.length) return
+    if (e.off || step !== 2 || idx >= plan.length || e.t < rejectUntil.current)
+      return
     const target = plan[idx].slice(1)
-    if (e.t - last.current < 0.4) return
-    if (e.confidence < 0.7) {
+    if (e.t - last.current < (idx >= 13 ? 0.17 : 0.32)) return
+    const invalidate = () => {
+      clearCheck()
+      rejectUntil.current = e.t + 0.14
+    }
+    if (!confirmed(e) || e.confidence < 0.65) {
+      invalidate()
       say('音高待确认，请靠近琴弦后重试。')
       return
     }
     if (e.t - group.current[0]?.t > 0.22) group.current = []
     if (!target.includes(e.m)) {
       say('听到 ' + name(e.m) + '，请核对琴键后重弹。')
-      group.current = []
+      invalidate()
       return
     }
-    group.current.push(e)
+    if (accepted.current === idx) return
+    if (!midi && Math.abs(e.cents) > 38) {
+      say('偏移较大，请检查调音或调整设置中的基准音。')
+      return
+    }
+    if (deep && idx === 8) {
+      const first = repeat.current
+      if (!first || e.t - first.t > 0.36) {
+        repeat.current = e
+        say('请在 360 毫秒内再次击键')
+        return
+      }
+      if (e.t - first.t < 0.075) return
+      group.current = [first]
+      repeat.current = null
+    }
+    group.current.push({ ...e, rms: level?.rms })
     if (target.some((m) => !group.current.find((v) => v.m === m))) {
       say('已听到 ' + group.current.map((n) => name(n.m)).join(' · '))
       return
     }
-    if (idx === 7 && e.strength < results.current[6][0].strength * 1.2) {
+    if (
+      deep &&
+      [6, 7].includes(idx) &&
+      e.strength < results.current[idx - 1][0].strength * 1.12
+    ) {
+      invalidate()
       say('强弱差异不足，请稍用力重弹。')
       return
     }
-    if (idx === 8 && midi && !pedal.current) {
+    if (deep && [11, 12].includes(idx) && midi && !pedal.current) {
+      invalidate()
       say('没有收到 CC64 踏板按下信号。')
       return
     }
-    last.current = e.t
-    results.current[idx] = group.current
-    group.current = []
-    say('')
-    advance(idx + 1)
+    accepted.current = idx
+    settle.current = setTimeout(() => {
+      if (deep && idx >= 13) {
+        const scan = JSON.parse(localStorage.getItem(scanKey) || '{}')
+        scan[e.m] = group.current[0]
+        localStorage.setItem(scanKey, JSON.stringify(scan))
+      }
+      last.current = e.t
+      results.current[idx] = group.current
+      group.current = []
+      say('')
+      advance(idx + 1)
+    }, 110)
   })
-  const ready = status && (midi || noise != null)
+  const ready = status && (midi ? !status.rate : status.rate && noise != null)
+  const notes = [...Object.values(savedScan), ...results.current.flat()]
+  const profile = calibration(notes, noise, midi, cfg.a)
   function finish() {
-    const notes = results.current.flat()
-    const offset = midi
-      ? 0
-      : notes
-          .slice(0, 4)
-          .map((n) => n.cents)
-          .sort((a, b) => a - b)
-          .slice(1, 3)
-          .reduce((a, b) => a + b, 0) / 2
-    const next = {
-      ...cfg,
+    if (!status || idx !== plan.length) return
+    const deviceProfile = {
       type,
       device: status.device,
       noise,
-      a: Math.round(cfg.a * 2 ** (offset / 1200) * 10) / 10,
       calibrated: true,
       results: notes,
       settings: status.settings,
+      ...profile,
+      precision: deep,
+      calibratedAt: Date.now(),
+      thresholds: [0.55, 0.55, 0.65],
+      engine: '2.0',
     }
+    const next = {
+      ...cfg,
+      ...deviceProfile,
+      profiles: {
+        ...cfg.profiles,
+        [type + ':' + status.device]: { ...deviceProfile, label: status.label },
+      },
+    }
+    if (deep) localStorage.removeItem(scanKey)
+    tune(next.a)
     save(next)
   }
   return (
@@ -254,6 +335,7 @@ function Setup({ cfg, save, status, error, link, fail, cancel }) {
           <button
             className="primary forward"
             onClick={() => {
+              disconnect()
               fail('')
               go(1)
             }}
@@ -280,7 +362,7 @@ function Setup({ cfg, save, status, error, link, fail, cancel }) {
               ? midi
                 ? '连接数码钢琴并打开电源，授权读取音符和踏板数据。'
                 : '麦克风用于识别琴音。授权后请安静两秒，测量环境底噪。'
-              : idx === 9
+              : idx === plan.length
                 ? '已收到全部校准音，请保存此设备配置。'
                 : '请弹奏下方琴音，等待确认后再弹下一组。'}
           </p>
@@ -334,13 +416,86 @@ function Setup({ cfg, save, status, error, link, fail, cancel }) {
                 <h2>
                   {plan[idx]?.slice(1).map(name).join('　+　') || types[type]}
                 </h2>
-                <progress value={idx} max="9" />
+                <progress value={idx} max={plan.length} />
                 <p>
-                  {idx} / 9　
+                  {idx} / {plan.length}　
                   {midi ? 'MIDI 输入' : level?.active.map(name).join(' · ')}
                 </p>
-                {idx === 8 && !midi && (
+                {deep && [11, 12].includes(idx) && !midi && (
                   <p>麦克风只能检测声音，无法确认踏板状态。</p>
+                )}
+              </>
+            )}
+            {step === 1 && (
+              <>
+                <div className="cal-tabs">
+                  {['快速校准', '精密校准'].map((l, i) => (
+                    <button
+                      key={l}
+                      className={+deep === i ? 'on' : ''}
+                      onClick={() => setDeep(!!i)}
+                    >
+                      {l}
+                    </button>
+                  ))}
+                </div>
+                {deep ? (
+                  <>
+                    <p>力度、重复音、踏板与 88 键扫描。扫描进度保存在本机。</p>
+                    <label>
+                      起始音区
+                      <select
+                        value={zone}
+                        onChange={(e) => setZone(+e.target.value)}
+                      >
+                        {zones.map(([label], i) => (
+                          <option key={i} value={i}>
+                            {label}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    {ready && localStorage.getItem(scanKey) && (
+                      <button onClick={() => begin(true)}>
+                        保留已扫描琴键并继续
+                      </button>
+                    )}
+                  </>
+                ) : (
+                  <p>低、中、高音区与双音、三和弦，共五组。</p>
+                )}
+              </>
+            )}
+            {step === 2 && idx < plan.length && (
+              <small>
+                正在校准 · {phase}　{midi ? '' : db(level?.rms)}
+              </small>
+            )}
+            {step === 2 && idx === plan.length && (
+              <>
+                <h3>校准报告</h3>
+                <p>
+                  {midi
+                    ? 'MIDI 直接输入'
+                    : '基准音 ' +
+                      profile.a +
+                      ' Hz　相对原基准 ' +
+                      profile.offset.toFixed(1) +
+                      ' cent'}
+                </p>
+                {profile.ranges.map((r) => (
+                  <p key={r.label}>
+                    {r.label}　{r.count} 音　平均置信度{' '}
+                    {(100 * r.mean).toFixed(1)}%
+                  </p>
+                ))}
+                {!midi && profile.contrast != null && (
+                  <p>
+                    信号与底噪相差 {profile.contrast.toFixed(1)} dB ·{' '}
+                    {profile.contrast < 12
+                      ? '请靠近琴弦重新校准'
+                      : '当前摆放有可用信号'}
+                  </p>
                 )}
               </>
             )}
@@ -362,20 +517,25 @@ function Setup({ cfg, save, status, error, link, fail, cancel }) {
               <button
                 className="primary"
                 disabled={!ready}
-                onClick={() => go(2)}
+                onClick={() => begin()}
               >
                 开始校准 <Icon i="arrow" />
               </button>
-            ) : idx === 9 ? (
-              <button className="primary" onClick={finish}>
-                进入琴房
-              </button>
+            ) : idx === plan.length ? (
+              <>
+                <button onClick={() => begin()}>重新校准</button>
+                <button
+                  className="primary"
+                  disabled={!midi && profile.contrast < 12}
+                  onClick={finish}
+                >
+                  进入琴房
+                </button>
+              </>
             ) : (
               <button
                 onClick={() => {
-                  advance(0)
-                  group.current = []
-                  say('')
+                  begin()
                 }}
               >
                 从头校准
@@ -408,9 +568,32 @@ export function Modal({ title, close, children }) {
     </div>
   )
 }
-function Preferences({ cfg, update, restart, history }) {
+function Preferences({ cfg, update, restart, history, diagnose }) {
   return (
     <>
+      <button className="on" onClick={diagnose}>
+        <Icon i="mic" />
+        钢琴识别诊断
+      </button>
+      <p>V1.0.1　精准识音 · 实机验证中</p>
+      {cfg.profiles && (
+        <label>
+          已校准设备
+          <select
+            value={cfg.type + ':' + cfg.device}
+            onChange={(e) => {
+              disconnect()
+              update({ ...cfg, ...cfg.profiles[e.target.value] })
+            }}
+          >
+            {Object.entries(cfg.profiles).map(([id, x]) => (
+              <option key={id} value={id}>
+                {types[x.type]} · {x.label}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <h3>象牙乐谱</h3>
       {[
         ['zoom', '谱面缩放', 0.7, 1.7, 0.1],
@@ -433,6 +616,7 @@ function Preferences({ cfg, update, restart, history }) {
         </label>
       ))}
       {Object.entries({
+        light: '轻量模式（降低刷新率，关闭延迟和弦复核）',
         auto: '自动翻页',
         fingers: '建议指法',
         hint: '目标音提示',
@@ -444,7 +628,7 @@ function Preferences({ cfg, update, restart, history }) {
           {l}
           <input
             type="checkbox"
-            checked={cfg[k]}
+            checked={!!cfg[k]}
             onChange={() => update({ ...cfg, [k]: !cfg[k] })}
           />
         </label>
@@ -785,9 +969,10 @@ function App() {
         <Modal title={modal} close={close}>
           {modal === '设置' ? (
             <Preferences
+              diagnose={() => show('钢琴识别诊断')}
               {...{ cfg, history }}
               update={(v) => {
-                if (cfg.a !== v.a) disconnect()
+                if (cfg.a !== v.a || cfg.light !== v.light) disconnect()
                 save(v)
               }}
               restart={() => {
@@ -796,6 +981,8 @@ function App() {
                 close()
               }}
             />
+          ) : modal === '钢琴识别诊断' ? (
+            <Diagnostics {...{ cfg, status, link, error }} />
           ) : modal === '使用帮助' ? (
             <>
               <p>
@@ -912,11 +1099,14 @@ function App() {
   )
 }
 function Replay({ url, report }) {
+  effect(() => () => blockPlayback(false), [])
   const [bar, position] = state(null)
   return (
     <div>
       <audio
         controls
+        onPlay={() => blockPlayback(true)}
+        onPause={() => blockPlayback(false)}
         src={url}
         onTimeUpdate={(e) => {
           const time = report.date + e.target.currentTime * 1000
@@ -933,6 +1123,10 @@ function Replay({ url, report }) {
 function Free({ status }) {
   const [notes, update] = state([]),
     [vol, meter] = state()
+  useBus('clear', () => {
+    meter(null)
+    update([])
+  })
   useBus('meter', (v) => meter(v.rms))
   useBus('input', (n) => {
     if (n.m && !n.off) update((list) => [n, ...list].slice(0, 12))
@@ -944,8 +1138,8 @@ function Free({ status }) {
       {notes.map((n, i) => (
         <p key={i}>
           {name(n.m)}　
-          {n.confidence < 0.6 ? '待确认' : Math.round(n.confidence * 100) + '%'}
-          　{n.source}
+          {!confirmed(n) ? '待确认' : Math.round(n.confidence * 100) + '%'}　
+          {n.source}
         </p>
       ))}
     </div>
