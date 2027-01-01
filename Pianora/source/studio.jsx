@@ -4,7 +4,9 @@ import React, {
   useMemo as memo,
   useRef as ref,
 } from 'react'
-import { set } from './storage'
+import Keys from './Keys'
+import { disconnect } from './audio'
+import { set, localKey } from './storage'
 import { Coach, technique } from './Teaching'
 import { gesture, cancelVoice, Voice } from './soundscape'
 import Diagnostics from './Diagnostics'
@@ -27,9 +29,13 @@ import {
   classify,
   confirmed,
   breakdown,
-  chordWindow,
+  groupWindow,
   estimatePeriod,
 } from './match'
+const inPart = (n, hand) =>
+  hand === '双手' ||
+  n.hand === hand ||
+  (n.layer === { 内声部: 2, 低声部: 3 }[hand] && n.layer != null)
 const modes = ['等待跟弹', '自适应', '固定速度', '考核']
 const labels = (g) => g?.keys.map(name).join(' + ')
 export default function Studio({
@@ -54,6 +60,7 @@ export default function Studio({
   original,
   savedTempo,
   savedLoop,
+  blocked,
   heardBefore,
 }) {
   const [data, load] = state(null),
@@ -111,6 +118,7 @@ export default function Studio({
         original,
         savedTempo,
         savedLoop,
+        blocked,
         heardBefore,
       }}
     />
@@ -139,8 +147,57 @@ function Player({
   original,
   savedTempo,
   savedLoop,
+  blocked,
   heardBefore,
 }) {
+  const [screen, toggle] = state(
+      () =>
+        JSON.parse(localStorage.getItem(localKey('screen')) ?? 'null') ??
+        (!cfg.calibrated && cfg.type !== 3 && !cfg.basic),
+    ),
+    [layout, view] = state('乐谱与琴键'),
+    [size, zoom] = state('智能'),
+    [stage, stageSet] = state(
+      mode === '考核' ? 4 : mode === '固定速度' ? 3 : 0,
+    ),
+    [flash, light] = state({}),
+    [live, sounding] = state([]),
+    [demoKeys, animate] = state([]),
+    [compact, shrink] = state(false)
+  const lights = ref({})
+  function color(ms, state) {
+    for (const m of ms) {
+      clearTimeout(lights.current[m])
+      lights.current[m] = setTimeout(
+        () => light((old) => ({ ...old, [m]: '' })),
+        state === 'mistake' ? 780 : 410,
+      )
+    }
+    light((old) => ({
+      ...old,
+      ...Object.fromEntries(ms.map((m) => [m, state])),
+    }))
+  }
+  effect(
+    () => () => {
+      Object.values(lights.current).forEach(clearTimeout)
+    },
+    [],
+  )
+  function source(v) {
+    connection.current++
+    halt(true, false, true)
+    disconnect()
+    playing('')
+    toggle(v)
+    localStorage.setItem(localKey('screen'), JSON.stringify(v))
+    show('')
+    say('')
+    light({})
+    sounding([])
+    paint('')
+    allow(false)
+  }
   const [heard, hear] = state(!!heardBefore),
     [help, assist] = state(false),
     [beatFlash, pulse] = state(null),
@@ -184,9 +241,7 @@ function Player({
         groups(
           data.notes.filter(
             (n) =>
-              n.bar >= range.from &&
-              n.bar <= range.to &&
-              (range.hand === '双手' || n.hand === range.hand),
+              n.bar >= range.from && n.bar <= range.to && inPart(n, range.hand),
           ),
         ),
       [range, data],
@@ -250,7 +305,11 @@ function Player({
         ? [1, null, 2, null, 3, 4, null, 5][finger.m - 60]
         : work.id === 'bach' && finger.bar === 1
           ? { 67: 1, 72: 3, 76: 5 }[finger.m]
-          : null
+          : work.id.startsWith('elise') && finger.bar < 3
+            ? { 76: 5, 75: 4 }[finger.m]
+            : work.id === 'minuet' && finger.bar === 1
+              ? { 74: 5, 67: 1, 69: 2, 71: 3, 72: 4 }[finger.m]
+              : null
   const pages = memo(
     () =>
       data.pages
@@ -265,7 +324,7 @@ function Player({
   )
   effect(() => {
     const g = target
-    if (!g || !data.pages) return
+    if (!g || !data.pages || layout === '专注琴键') return
     const m = data.measures[g.bar - 1]
     if (
       cfg.auto &&
@@ -325,7 +384,7 @@ function Player({
               : 'instant',
         })
     }
-  }, [pos, mark, pages, test, cfg.hint, seq, full, cfg.layout])
+  }, [pos, mark, pages, test, cfg.hint, seq, full, cfg.layout, layout, compact])
   function wake() {
     fade(false)
     clearTimeout(timeout.current)
@@ -422,8 +481,9 @@ function Player({
     clearInterval(s.timer)
     clearTimeout(s.chord)
     clearTimeout(s.next)
-    silence()
+    if (s.demo) silence()
     if (s.demo) {
+      animate([])
       blockPlayback(false)
       cursor.current = s.first
       move(s.first)
@@ -433,6 +493,7 @@ function Player({
     if (s.rec?.state === 'recording') s.rec.stop()
     if (!save || !s.events.some((e) => !e.off && e.m)) return
     const report = {
+      stage,
       from: range.from,
       to: range.to,
       hand: range.hand,
@@ -471,6 +532,7 @@ function Player({
             topic.opts.hand === range.hand &&
             (skill !== 1 || (fixed && s.stats.within >= s.stats.timed * 0.8)) &&
             (skill !== 8 ||
+              screen ||
               cfg.type !== 3 ||
               s.events.some(
                 (e, i) =>
@@ -479,7 +541,12 @@ function Player({
               )))),
       audio: !!s.rec,
     }
-    record({ ...report, pass: !!report.pass }, quiet)
+    record(
+      { ...report, pass: !!report.pass },
+      quiet,
+      report.pass ? seq.flatMap((g) => g.notes) : null,
+      heard,
+    )
   }
   effect(
     () => () => {
@@ -488,7 +555,7 @@ function Player({
     [],
   )
   useBus('status', (v) => {
-    if (!v && session.current && !session.current.demo) {
+    if (!v && !screen && session.current && !session.current.demo) {
       halt()
       say('输入已中断，请重新连接。')
     }
@@ -501,6 +568,7 @@ function Player({
     return () => document.removeEventListener('visibilitychange', pause)
   })
   function navigate(b) {
+    show('')
     halt()
     paint('')
     say('')
@@ -519,13 +587,14 @@ function Player({
     if (
       r.to < r.from ||
       !data.notes.some(
-        (n) =>
-          n.bar >= r.from &&
-          n.bar <= r.to &&
-          (r.hand === '双手' || n.hand === r.hand),
+        (n) => n.bar >= r.from && n.bar <= r.to && inPart(n, r.hand),
       )
     )
       return say('所选小节没有该声部的可练音符。')
+    if (changes.mode)
+      stageSet(
+        changes.mode === '固定速度' ? 3 : changes.mode === '考核' ? 4 : 0,
+      )
     setRange(r)
     assist(false)
     setSelection(null)
@@ -560,7 +629,7 @@ function Player({
     }
     halt(true, true)
     cursor.current = 0
-    move(0)
+    seek(0)
   }
   function judge(s, events) {
     let i = cursor.current
@@ -586,6 +655,12 @@ function Player({
     if (!g) return
     const result = classify(g, events)
     const parts = breakdown(g, events)
+    if (!test) {
+      if (parts.confirmed.length) color(parts.confirmed, 'correct')
+      if (parts.extra.length) color(parts.extra, 'mistake')
+      if (parts.pending.length) color(parts.pending, 'uncertain')
+    }
+    if (events.length) events[0].q = g.q
     const summary = [
       ['已确认', parts.confirmed],
       ['缺少', parts.missing],
@@ -656,11 +731,7 @@ function Player({
     } else if (result === '待确认') {
       if (!test) {
         paint('waiting')
-        say(
-          (events.some((e) => e.state === 'unconfirmed')
-            ? '无法确认 · '
-            : '待确认 · ') + summary,
-        )
+        say('暂未确认，请再弹一次。')
       }
     } else {
       s.wrong++
@@ -674,6 +745,7 @@ function Player({
           '目标 ' + labels(g) + '，输入 ' + (keys.map(name).join(' + ') || '—'),
       })
       if (!test && cfg.feedback) {
+        if (s.streak >= 2) color(parts.missing, 'goal')
         paint('wrong')
         say(
           (s.streak >= 2 && range.mode === '自适应' ? '重新定位中 · ' : '') +
@@ -690,6 +762,8 @@ function Player({
     if (fixed || result === '正确') advance(s, i)
   }
   useBus('clear', () => {
+    sounding([])
+    light({})
     const s = session.current
     if (s) {
       clearTimeout(s.chord)
@@ -708,18 +782,28 @@ function Player({
       cfg.feedback
     ) {
       paint('')
-      say('无法确认 · 请重新弹奏')
+      say('暂未确认，请再弹一次。')
     }
   })
   useBus('preview', (ns) => {
     if (session.current && !session.current.demo && !test && cfg.feedback) {
       paint('waiting')
-      say('待确认 · ' + ns.map((n) => name(n.m)).join(' '))
+      color(
+        ns.map((n) => n.m),
+        'uncertain',
+      )
+      say('正在确认…')
     }
   })
   useBus('input', (event) => {
     const s = session.current
-    if (!s || s.demo || !s.at) return
+    if ((event.source === 'screen') !== screen || s?.demo) return
+    if (event.m && !screen && !blocked) {
+      if (event.off) sounding((a) => a.filter((m) => m !== event.m))
+      else if (confirmed(event)) sounding((a) => [...new Set([...a, event.m])])
+      else if (!test) color([event.m], 'uncertain')
+    }
+    if (!s || !s.at || blocked) return
     if (event.source === 'mic' && event.t < s.listening) return
     const e = { ...event, bar: seq[cursor.current]?.bar, received: Date.now() }
     s.events.push(e)
@@ -741,11 +825,13 @@ function Player({
       ;(s.bins[slot] ??= []).push(e)
       return
     }
-    const windowMs = chordWindow(
-      seq[cursor.current],
+    const windowMs = groupWindow(
+      seq,
+      cursor.current,
       work.id,
       tempo,
       cfg.tolerance,
+      s.period,
     )
     // A late spectral review may resolve a tentative candidate within the group.
     if (confirmed(e))
@@ -763,6 +849,8 @@ function Player({
       if (!session.current) return
     }
     s.pending.push(e)
+    if (!test && confirmed(e) && seq[cursor.current].keys.includes(e.m))
+      color([e.m], 'correct')
     const flush = () => {
       if (session.current !== s) return
       const batch = s.pending
@@ -777,7 +865,7 @@ function Player({
     if (
       s.pending.length === 1 &&
       seq[cursor.current]?.keys.length === 1 &&
-      e.source === 'midi'
+      e.source !== 'mic'
     )
       s.chord = setTimeout(flush, 28)
     else
@@ -795,7 +883,7 @@ function Player({
       return
     }
     if (!target) return
-    if (!status && !demo) {
+    if (!screen && !status && !demo) {
       const id = ++connection.current
       playing('准备')
       say(
@@ -810,6 +898,8 @@ function Player({
     }
     const ac = context(),
       first = cursor.current
+    const meter = work.id === 'minuet' || work.id.startsWith('elise') ? 3 : 4,
+      unit = work.id.startsWith('elise') ? 0.5 : 1
     const s = {
       demo,
       guidance: guide.current,
@@ -839,7 +929,7 @@ function Player({
       bins: [],
       pending: [],
       period: 60 / tempo,
-      source: cfg.type === 3 ? 'MIDI' : '麦克风',
+      source: screen ? '屏幕钢琴' : cfg.type === 3 ? 'MIDI' : '麦克风',
     }
     session.current = s
     guide.current = false
@@ -855,7 +945,7 @@ function Player({
         await loadPiano(seq.flatMap((g) => g.notes))
       }
       if (session.current !== s) return
-      if (!demo && recording) {
+      if (!demo && !screen && recording) {
         s.rec = recorder()
         if (!s.rec) throw Error('当前设备无法录音')
         s.rec.ondataavailable = (e) => {
@@ -874,43 +964,78 @@ function Player({
         beat = 0
         offset = 0
       }
-      const count = !demo && fixed ? 4 : 0
-      s.at = (i) => origin + (count + seq[i].q - seq[offset].q) * s.period
-      const endAt = barOnly
-        ? seq.findLastIndex((g) => g.bar === seq[first].bar)
-        : seq.length - 1
+      const count = !demo && fixed ? meter : 0
+      s.at = (i) =>
+        origin + (count * unit + seq[i].q - seq[offset].q) * s.period
+      const endAt =
+        barOnly === 'note'
+          ? first
+          : barOnly
+            ? seq.findLastIndex((g) => g.bar === seq[first].bar)
+            : seq.length - 1
       const last = seq[endAt],
         duration = Math.max(...last.notes.map((n) => n.d)) * s.period
       say(
         demo
           ? '正在播放'
           : count
-            ? '预备四拍'
-            : !cfg.calibrated
-              ? '基础识别 · 建议先校准'
-              : '正在聆听',
+            ? '预备 ' + meter + ' 拍'
+            : screen
+              ? test
+                ? '请独立弹奏。'
+                : '按亮起的琴键弹奏'
+              : !cfg.calibrated
+                ? '基础识别 · 建议先校准'
+                : '正在聆听',
       )
       s.timer = setInterval(() => {
         const now = ac.currentTime
-        if ((metro || beat < count) && origin + beat * s.period < now + 0.08) {
-          if (cfg.type === 3 || demo)
+        if (
+          (metro || beat < count) &&
+          origin + beat * unit * s.period < now + 0.08
+        ) {
+          if (screen || cfg.type === 3 || demo)
             gesture(
-              beat % 4 === 0 ? 'strong' : 'weak',
+              (beat +
+                (unit === 0.5 && [1, 10].includes(seq[first].bar) ? 2 : 0)) %
+                meter ===
+                0
+                ? 'strong'
+                : 'weak',
               cfg.tick,
-              origin + beat * s.period,
+              origin + beat * unit * s.period,
             )
-          pulse((beat % 4) + 1)
+          pulse(
+            ((beat +
+              (unit === 0.5 && [1, 10].includes(seq[first].bar) ? 2 : 0)) %
+              meter) +
+              1,
+          )
           beat++
         }
         if (demo) {
           while (index <= endAt && s.at(index) < now + 0.12) {
             for (const n of seq[index].notes)
-              sound(n, s.at(index), n.d * s.period, cfg.volume)
+              sound(
+                n,
+                s.at(index),
+                Math.max(n.d, (n.hold ?? n.q) - n.q) * s.period,
+                cfg.volume,
+              )
             index++
           }
           if (cursor.current + 1 <= endAt && s.at(cursor.current + 1) <= now) {
             cursor.current++
             move(cursor.current)
+          }
+          const sounding = []
+          for (let j = index - 1; j >= offset && s.at(j) > now - 14; j--)
+            if (s.at(j) <= now)
+              for (const n of seq[j].notes)
+                if (s.at(j) + n.d * s.period > now) sounding.push(n.m)
+          if (s.playing !== sounding.join()) {
+            s.playing = sounding.join()
+            animate(sounding)
           }
           if (now > s.at(endAt) + duration) {
             if (loop && !barOnly && !s.guidance) {
@@ -921,6 +1046,7 @@ function Player({
               move(first)
             } else {
               halt(false)
+              if (!barOnly) hear(true)
               if (s.guidance) {
                 hear(true)
                 show('本课目标')
@@ -935,7 +1061,7 @@ function Player({
             now >=
             s.at(i) +
               Math.min(0.42, seq[i + 1] ? (s.at(i + 1) - s.at(i)) / 2 : 0.4) +
-              (cfg.type === 3 ? 0.02 : 0.25) +
+              (screen || cfg.type === 3 ? 0.02 : 0.25) +
               cfg.latency / 1000
           )
             judge(s, s.bins[i] || [])
@@ -946,9 +1072,35 @@ function Player({
       say(e.message)
     }
   }
+  const hints = !test && stage < 2 && cfg.hint && run !== '聆听'
+  const visuals = ['乐谱与琴键', '专注乐谱', '专注琴键']
+  const stages = ['完整提示', '只提示当前音', '只看乐谱', '固定节拍', '自己弹']
+  const next = seq[pos + 1]
+  function level(i) {
+    halt(true, false, true)
+    setRange({
+      ...range,
+      mode: i === 3 ? '固定速度' : i === 4 ? '考核' : '等待跟弹',
+    })
+    stageSet(i)
+    paint('')
+    light({})
+    show('')
+    say('')
+  }
   return (
     <div
-      className={'studio ' + (full ? 'full ' : '') + (hide ? 'hide' : '')}
+      className={
+        'studio ' +
+        (compact ? 'compact ' : '') +
+        (layout === '专注琴键'
+          ? 'wideKeys '
+          : layout === '专注乐谱'
+            ? 'noKeys '
+            : '') +
+        (full ? 'full ' : '') +
+        (hide ? 'hide' : '')
+      }
       onPointerDown={wake}
     >
       <header>
@@ -975,29 +1127,21 @@ function Player({
         </div>
         <div className="row">
           <button
+            className="inputChoice"
             onClick={() => {
-              if (run) halt()
-              else if (status) show('输入诊断')
-              else link()
+              halt(true, false, true)
+              show('选择钢琴')
             }}
           >
-            <Icon i={cfg.type === 3 ? 'midi' : 'mic'} />
-            {status ? '已连接' : '连接设备'}
+            <Icon i={screen ? 'keys' : cfg.type === 3 ? 'midi' : 'mic'} />
+            {screen ? '屏幕钢琴' : status ? '已连接' : '实体钢琴'}
           </button>
           <I
             i="book"
             title="教学与范围"
             onClick={() => {
-              if (run) halt()
-              else show('教学与范围')
-            }}
-          />
-          <I
-            i="settings"
-            title="设置"
-            onClick={() => {
-              halt()
-              settings()
+              halt(true, false, true)
+              show('教学与范围')
             }}
           />
           <I i="full" title="全屏" onClick={fullscreen} />
@@ -1055,7 +1199,28 @@ function Player({
           </div>
         )}
       </div>
-      {help && (
+      {help && !test && (
+        <div className="rangebar">
+          <button
+            onClick={() => {
+              halt(true, false, true)
+              start(true, 'note')
+            }}
+          >
+            听这个音
+          </button>
+          <button
+            onClick={() => {
+              halt(true, false, true)
+              navigate(range.from)
+              assist(false)
+            }}
+          >
+            重新练习本段
+          </button>
+        </div>
+      )}
+      {help && !test && (
         <div className="rangebar">
           <button
             onClick={() => {
@@ -1084,7 +1249,8 @@ function Player({
         )}
         {beatFlash && (
           <strong key={beatFlash} className="beat">
-            {beatFlash} / 4
+            {beatFlash} /{' '}
+            {work.id === 'minuet' || work.id.startsWith('elise') ? 3 : 4}
           </strong>
         )}
         {data.pages > 1 && (
@@ -1101,76 +1267,90 @@ function Player({
             </button>
           </>
         )}
-        <span>{error || notice}</span>
-        {!test && cfg.hint && (
+        <span>
+          {(!screen && error) ||
+            notice ||
+            (!heard && lesson
+              ? '先听一听这一段。'
+              : test
+                ? '自己弹，结束后查看报告。'
+                : '')}
+        </span>
+        {hints && (
           <b>
-            目标　{labels(target)}
-            {cfg.fingers && tip ? '　右手建议 ' + tip + ' 指' : ''}
+            {target.keys.length > 1
+              ? '同时弹奏 '
+              : next?.keys.length === 1 && next.keys[0] === target.keys[0]
+                ? '重复音 · '
+                : '接着弹 '}
+            {target.keys.map(name).join('、')}
+            {cfg.fingers && tip ? '　右手 ' + tip + ' 指' : ''}
           </b>
         )}
+        <button
+          className="displayChoice"
+          aria-label="切换视图"
+          onClick={() => view(visuals[(visuals.indexOf(layout) + 1) % 3])}
+        >
+          {layout}
+        </button>
       </div>
+      {layout !== '专注乐谱' && (
+        <Keys
+          play={screen}
+          paused={run === '聆听' || !!panel || blocked}
+          typing={cfg.typing}
+          labels={cfg.names !== false}
+          size={size}
+          change={zoom}
+          targets={hints ? target.keys : []}
+          next={hints && !stage && cfg.preview !== false ? next?.keys : []}
+          hands={Object.fromEntries(target.notes.map((n) => [n.m, n.hand]))}
+          range={seq.slice(pos, pos + 10).flatMap((g) => g.keys)}
+          lit={run === '聆听' ? demoKeys : live}
+          feedback={test || run === '聆听' ? {} : flash}
+          volume={cfg.volume}
+        />
+      )}
       <footer>
         <div className="core">
-          <I
-            i="prev"
-            title="上一小节"
-            onClick={() => navigate(Math.max(range.from, target.bar - 1))}
-          />
+          <button disabled={!!run} onClick={() => start(true)}>
+            <Icon i="listen" />
+            听一听
+          </button>
           <button
             className="primary"
             disabled={run === '准备'}
             onClick={() => start(false)}
           >
-            <Icon i={run ? 'pause' : 'mic'} />
-            {run === '准备' ? '连接中…' : run ? '暂停' + run : '开始跟弹'}
+            <Icon i={run ? 'pause' : 'play'} />
+            {run === '准备'
+              ? '连接中…'
+              : run
+                ? '暂停' + run
+                : test
+                  ? '开始演奏'
+                  : '开始跟弹'}
           </button>
-          <I
-            i="next"
-            title="下一小节"
-            onClick={() =>
-              navigate(target.bar >= range.to ? range.from : target.bar + 1)
-            }
-          />
-          <button disabled={!!run} onClick={() => start(true)}>
-            <Icon i="play" />
-            聆听
+          <button
+            className={test ? 'on' : ''}
+            onClick={() => level(test ? 0 : 4)}
+          >
+            {test ? '跟着弹' : '自己弹'}
           </button>
         </div>
         <div className="aux">
-          <I
-            i="loop"
-            title="循环"
-            active={loop}
-            onClick={() => {
-              halt()
-              repeat(!loop)
-            }}
-          />
           <button
             onClick={() => {
-              halt()
+              halt(true, false, true)
               show('速度')
             }}
           >
             {tempo} BPM
           </button>
-          <I
-            i="metro"
-            title="节拍器"
-            active={metro}
-            onClick={() => {
-              halt()
-              tick(!metro)
-              say(
-                !metro && cfg.type !== 3
-                  ? '麦克风跟弹使用无声视觉节拍，MIDI 可听强弱拍。'
-                  : '',
-              )
-            }}
-          />
           <span className="hands">
             <Icon
-              i={{ 左手: 'left', 右手: 'right', 双手: 'keys' }[range.hand]}
+              i={{ 右手: 'right', 双手: 'keys' }[range.hand] || 'left'}
               size={17}
             />
             <select
@@ -1178,25 +1358,183 @@ function Player({
               value={range.hand}
               onChange={(e) => configure({ hand: e.target.value, chapter: -1 })}
             >
-              {['双手', '左手', '右手'].map((h) => (
+              {[
+                '双手',
+                '左手',
+                '右手',
+                ...(['内声部', '低声部'].includes(range.hand)
+                  ? [range.hand]
+                  : []),
+              ].map((h) => (
                 <option key={h}>{h}</option>
               ))}
             </select>
           </span>
-          <select
-            aria-label="模式"
-            value={range.mode}
-            onChange={(e) => configure({ mode: e.target.value })}
+          <button
+            onClick={() => {
+              halt(true, false, true)
+              show('更多设置')
+            }}
           >
-            {modes.map((m) => (
-              <option key={m}>{m}</option>
-            ))}
-          </select>
+            <Icon i="settings" />
+            更多
+          </button>
         </div>
       </footer>
       {panel && (
         <Modal title={panel} close={() => show('')}>
-          {panel === '本课目标' && seq.length && (topic || lesson) ? (
+          {panel === '选择钢琴' ? (
+            <>
+              <button
+                className={screen ? 'on' : ''}
+                onClick={() => source(true)}
+              >
+                屏幕钢琴
+              </button>
+              <button
+                className={!screen ? 'on' : ''}
+                onClick={() => source(false)}
+              >
+                实体钢琴
+              </button>
+              <p>屏幕钢琴直接发声。切换到实体钢琴后，屏幕只显示指引。</p>
+              {!screen && (
+                <button
+                  onClick={() => {
+                    if (status) show('输入诊断')
+                    else {
+                      show('')
+                      link()
+                    }
+                  }}
+                >
+                  {status ? '输入诊断' : '连接设备'}
+                </button>
+              )}
+            </>
+          ) : panel === '更多设置' ? (
+            <>
+              <h3>练习阶段</h3>
+              {stages.map((l, i) => (
+                <button
+                  key={l}
+                  className={stage === i ? 'on' : ''}
+                  onClick={() => level(i)}
+                >
+                  {l}
+                </button>
+              ))}
+              {work.id === 'bach' && (
+                <>
+                  <h3>左手分声部</h3>
+                  <p>单独聆听或跟弹谱中标记的声部。</p>
+                  {['内声部', '低声部'].map((hand) => (
+                    <button
+                      key={hand}
+                      onClick={() => configure({ hand, chapter: -1 })}
+                    >
+                      {hand}
+                    </button>
+                  ))}
+                </>
+              )}
+              <h3>小节与节拍</h3>
+              <I
+                i="prev"
+                title="上一小节"
+                onClick={() => navigate(Math.max(range.from, target.bar - 1))}
+              />
+              <I
+                i="next"
+                title="下一小节"
+                onClick={() =>
+                  navigate(target.bar >= range.to ? range.from : target.bar + 1)
+                }
+              />
+              <I
+                i="loop"
+                title="循环"
+                active={loop}
+                onClick={() => {
+                  halt()
+                  repeat(!loop)
+                }}
+              />
+              <I
+                i="metro"
+                title="节拍器"
+                active={metro}
+                onClick={() => {
+                  halt()
+                  tick(!metro)
+                  say(
+                    !metro && !screen && cfg.type !== 3
+                      ? '麦克风跟弹使用无声视觉节拍，MIDI 可听强弱拍。'
+                      : '',
+                  )
+                }}
+              />
+              <select
+                aria-label="模式"
+                value={range.mode}
+                onChange={(e) => configure({ mode: e.target.value })}
+              >
+                {modes.map((m) => (
+                  <option key={m}>{m}</option>
+                ))}
+              </select>
+
+              <button onClick={() => show('教学与范围')}>
+                选择小节、章节与录音
+              </button>
+              <h3>阅读与键盘</h3>
+              <label>
+                音域
+                <select
+                  aria-label="音域"
+                  value={size}
+                  onChange={(e) => zoom(e.target.value)}
+                >
+                  {['智能', '自选', '88 键'].map((v) => (
+                    <option key={v}>{v}</option>
+                  ))}
+                </select>
+              </label>
+              {size === '自选' && (
+                <p>
+                  拖动缩略键盘的框，或用两侧箭头调整起点。自选时不自动移动。
+                </p>
+              )}
+              {visuals.map((x) => (
+                <button
+                  key={x}
+                  className={layout === x ? 'on' : ''}
+                  onClick={() => {
+                    view(x)
+                    show('')
+                  }}
+                >
+                  {x}
+                </button>
+              ))}
+              <button
+                onClick={() => {
+                  shrink(!compact)
+                  show('')
+                }}
+              >
+                {compact ? '标准琴键' : '缩小琴键'}
+              </button>
+              <button
+                onClick={() => {
+                  show('')
+                  settings()
+                }}
+              >
+                专业辅助与音名设置
+              </button>
+            </>
+          ) : panel === '本课目标' && seq.length && (topic || lesson) ? (
             <Coach
               {...{ work, lesson, topic, seq, cfg, heard }}
               hide={() => show('')}
@@ -1314,7 +1652,7 @@ function Player({
                 />{' '}
                 小节<button>应用</button>
               </form>
-              {cfg.type !== 3 && (
+              {!screen && cfg.type !== 3 && (
                 <label>
                   保存下一次跟弹的麦克风录音
                   <input

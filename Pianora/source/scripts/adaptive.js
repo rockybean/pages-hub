@@ -44,6 +44,7 @@ try {
   await click('开始练琴')
   await click('打开')
   await p.getByLabel('练习声部').selectOption('右手')
+  await click('更多')
   await p.getByLabel('模式', { exact: true }).selectOption('自适应')
   await click('开始跟弹')
   const status = () => p.locator('.status').innerText()

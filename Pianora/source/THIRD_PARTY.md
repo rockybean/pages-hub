@@ -20,3 +20,11 @@
 ## V1.0.2 核对
 
 本次无新增运行时依赖或外部乐曲。原有三份 MusicXML 与采样目录内容保持不变。欢迎页钢琴与教学示意由本项目 SVG 程序绘制，界面轻触、纸张和节拍声音由项目内程序生成。SpeechSynthesis 由浏览器和操作系统提供，不包含语音模型或录制的人声。Chromium 测试截图与输出数据随项目发布，测试录音、第三方候选模型及其临时依赖未打包。
+
+## V1.0.3 新增谱源与核验范围
+
+两个转录均标明 Public Domain / CC0，保留原文件和署名于 scripts/editions。按演奏顺序重排，转换为 MusicXML 并加入教学说明、力度、速度和手别处理。无新增运行时依赖、第三方曲目录音或音色库。
+
+- 贝多芬 WoO 59。[St. Samelis，Mutopia 2015/08/18-931](https://github.com/MutopiaProject/MutopiaProject/blob/0aa3694357e5ff0b18b5de7ba5e8d1506d1f6731/ftp/BeethovenLv/WoO59/fur_Elise_WoO59/fur_Elise_WoO59.ly) 标明 Breitkopf & Härtel 1888。[参考 MIDI](https://www.mutopiaproject.org/ftp/BeethovenLv/WoO59/fur_Elise_WoO59/fur_Elise_WoO59.mid) 的 SHA-256 为 `1c12c21c7bbf4cf163896732672648a69d497636059837abd153c71abe50215a`。
+- 佩措尔德 BWV Anh.114。[Allen Garvin，Mutopia 2017/01/19-75](https://github.com/MutopiaProject/MutopiaProject/blob/0aa3694357e5ff0b18b5de7ba5e8d1506d1f6731/ftp/BachJS/BWVAnh114/anna-magdalena-04/anna-magdalena-04.ly)，[Bach-Gesellschaft 43.2，Paul Waldersee，1894，第 26 页](https://imslp.org/wiki/Bach-bwv-anh-114_%28Bach%2C_Johann_Sebastian%29)。历史目录按 Bach 编号，应用列作曲家 Petzold。[参考 MIDI](https://www.mutopiaproject.org/ftp/BachJS/BWVAnh114/anna-magdalena-04/anna-magdalena-04.mid) 的 SHA-256 为 `fd87a6673e18104047842a1c858d2c9d8eb9ad845d7a8fa46e3664b17642cb75`。
+- 参考 MIDI 只用于验证两手的起音音高组序列，未打包。两首均保留全曲，未逐符号复刻历史排版。五张封面由 scripts/covers.py 绘制。[CC0 条款](https://creativecommons.org/publicdomain/zero/1.0/)。

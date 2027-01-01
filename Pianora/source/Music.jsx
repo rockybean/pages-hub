@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react'
+import Keys from './Keys'
 import { works, score } from './score'
 import { Icon, Cover } from './art'
 import { context, sound, loadPiano, silence, disconnect } from './audio'
@@ -6,9 +7,10 @@ import { localKey } from './storage'
 import { cancelVoice } from './soundscape'
 export const time = (s) =>
   Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0')
-const beats = { star: 48, ode: 64, bach: 140 }
+const beats = { star: 48, ode: 64, bach: 140, elise: 187.5, minuet: 192 }
 function second(w, q) {
-  const phrase = w.id === 'bach' ? 32 : 16
+  const phrase =
+    w.id === 'bach' ? 32 : ['elise', 'minuet'].includes(w.id) ? 12 : 16
   const breaths = w.id === 'star' ? 0.06 : w.id === 'ode' ? 0.13 : 0.08
   return (
     (q * 60) / w.tempo +
@@ -105,6 +107,7 @@ export function useMusic(cfg, go) {
               : w.id === 'ode'
                 ? 1.08
                 : 1),
+          ring: n.hold ? second(w, n.hold) - t : 0,
           len:
             len * (w.id === 'star' ? 0.91 : 0.99) +
             (w.id === 'bach' ? 0.055 : 0),
@@ -140,12 +143,13 @@ export function useMusic(cfg, go) {
         const t = a.currentTime - at
         while (i < notes.length && notes[i].t < t + 0.2) {
           const n = notes[i++]
-          if (n.t + n.len > pos && n.t + n.len > t) {
+          const until = n.t + Math.max(n.len, n.ring)
+          if (until > Math.max(pos, t)) {
             const start = Math.max(pos, t, n.t)
-            sound(n, at + start, n.t + n.len - start, 1, 'music', start - n.t)
+            sound(n, at + start, until - start, 1, 'music', start - n.t)
           }
         }
-        if (t > visual + 0.066) {
+        if (t > visual + 0.033) {
           visual = t
           patch({ pos: Math.min(end, Math.max(0, t)) })
         }
@@ -239,7 +243,8 @@ const Sheet = React.memo(function Sheet({ pages, active }) {
   )
 })
 export function Concert({ music: m, go, volume, setVolume, mini = false }) {
-  const [sheet, display] = useState(false),
+  const [sheet, display] = useState('封面欣赏'),
+    [size, resize] = useState('智能'),
     [queue, edit] = useState(false)
   const w = m.w
   if (!w) return null
@@ -293,10 +298,20 @@ export function Concert({ music: m, go, volume, setVolume, mini = false }) {
           <Icon i="back" />
           图书馆
         </button>
-        <button onClick={() => display(!sheet)}>
-          <Icon i={sheet ? 'listen' : 'book'} />
-          {sheet ? '专注聆听' : '乐谱欣赏'}
-        </button>
+        <div className="listenViews">
+          {['封面欣赏', '乐谱欣赏', '琴键欣赏'].map((x) => (
+            <button
+              key={x}
+              className={sheet === x ? 'on' : ''}
+              onClick={() => {
+                display(x)
+                edit(false)
+              }}
+            >
+              {x}
+            </button>
+          ))}
+        </div>
         <button onClick={() => edit(!queue)}>
           <Icon i="queue" />
           队列
@@ -370,7 +385,29 @@ export function Concert({ music: m, go, volume, setVolume, mini = false }) {
             </button>
           </div>
         </section>
-      ) : sheet && pages ? (
+      ) : sheet === '琴键欣赏' && pages ? (
+        <div className="pianoConcert">
+          <h2>{title}</h2>
+          <p>
+            {w.by} · 第 {active?.bar || 1} 小节
+          </p>
+          <Keys
+            size={size}
+            change={resize}
+            feedback={Object.fromEntries(
+              pages.notes
+                .filter((n) => n.t + n.len <= m.pos && n.t + n.ring > m.pos)
+                .map((n) => [n.m, 'decay']),
+            )}
+            lit={pages.notes
+              .filter((n) => n.t <= m.pos && n.t + n.len > m.pos)
+              .map((n) => n.m)}
+            range={pages.notes
+              .filter((n) => n.t >= m.pos && n.t < m.pos + 3)
+              .map((n) => n.m)}
+          />
+        </div>
+      ) : sheet === '乐谱欣赏' && pages ? (
         <>
           <h3>
             {title} · {w.by}
@@ -383,9 +420,12 @@ export function Concert({ music: m, go, volume, setVolume, mini = false }) {
           <h1>{title}</h1>
           <em>{w.sub}</em>
           <p>
-            {w.by}　·　{w.id === 'bach' ? 'BWV 846' : '钢琴教学版'}
+            {w.by}　·　
+            {['elise', 'minuet', 'bach'].includes(w.id)
+              ? '完整曲谱'
+              : '钢琴教学版'}
           </p>
-          {sheet && !pages && <small>播放后载入乐谱</small>}
+          {sheet !== '封面欣赏' && !pages && <small>播放后载入乐谱</small>}
         </div>
       )}
       {m.error && <p className="error">{m.error}</p>}

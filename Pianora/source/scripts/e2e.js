@@ -36,7 +36,8 @@ try {
     }
   })
   const click = (t) => p.getByText(t, { exact: true }).first().click()
-  await p.goto(process.env.URL || 'http://localhost:5173/')
+  const upgrade = process.env.UPGRADE_FROM
+  await p.goto(upgrade || process.env.URL || 'http://localhost:5173/')
   await click('开始学习钢琴')
   await click('MIDI 连接')
   await click('继续')
@@ -51,6 +52,7 @@ try {
   await click('开始练习')
   await click('开始练琴')
   await click('打开')
+  if (!upgrade) await click('实体钢琴')
   await click('连接设备')
   await p.waitForTimeout(2600)
   console.log(
@@ -60,7 +62,7 @@ try {
       .then((t) => t.slice(0, 450)),
   )
   await p.screenshot({ path: '/tmp/s.png' })
-  await click('聆听')
+  await click(upgrade ? '聆听' : '听一听')
   await p.waitForTimeout(1600)
   console.log(await p.locator('body').innerText())
   await click('暂停聆听')
@@ -74,7 +76,47 @@ try {
   await click('暂停跟弹')
   console.log(await p.locator('article').innerText())
   assert.match(await p.locator('article').innerText(), /已匹配 2 /)
-  await p.reload()
+  if (upgrade) {
+    const read = () =>
+      p.evaluate(async () => {
+        const db = await new Promise((resolve) => {
+          const req = indexedDB.open('pianora')
+          req.onsuccess = () => resolve(req.result)
+        })
+        const records = await new Promise((resolve) => {
+          const req = db
+            .transaction('library')
+            .objectStore('library')
+            .get('reports')
+          req.onsuccess = () => resolve(req.result)
+        })
+        db.close()
+        return {
+          config: localStorage.getItem('pianora:config'),
+          records,
+          last: JSON.parse(localStorage.getItem('pianora:last')),
+        }
+      })
+    await p.waitForTimeout(250)
+    const old = await read()
+    assert(old.records.length === 1 && old.last && old.config)
+    await p.route(upgrade + '**', async (route) => {
+      const res = await route.fetch({
+        url: process.env.URL + route.request().url().slice(upgrade.length),
+      })
+      await route.fulfill({ response: res })
+    })
+    await p.reload()
+    await p.getByText('听一听', { exact: true }).first().waitFor()
+    const saved = await read()
+    assert.deepEqual(saved.records, old.records)
+    assert.equal(saved.config, old.config)
+    assert.equal(saved.last.id, old.last.id)
+    assert.equal(saved.last.bar, old.last.bar)
+    console.log(
+      '1.0.2 to 1.0.3 same-origin report, configuration and score position preserved',
+    )
+  } else await p.reload()
   await p.getByText(/全曲练习/).waitFor()
   console.log('progress restored')
 } finally {

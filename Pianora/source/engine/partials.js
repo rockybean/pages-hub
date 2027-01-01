@@ -1,4 +1,4 @@
-import { hz, templates, alternate } from './projection.js'
+import { hz, templates, alternate, project } from './projection.js'
 const scale = 0.55,
   clip = (x) => Math.max(0, Math.min(1, x))
 export function decompose(peaks, a, threshold) {
@@ -59,53 +59,7 @@ export function decompose(peaks, a, threshold) {
   })
 }
 function fit(strong, max, a, dictionary) {
-  const columns = []
-  for (const { m, partials } of dictionary) {
-    const matches = []
-    let norm = 0,
-      dot = 0,
-      err = 0
-    for (const [f, amp] of partials) {
-      const w = amp ** scale
-      norm += w * w
-      const freq = (f * a) / 440
-      const width = Math.max(5.5, freq * 0.025)
-      let best = 0,
-        peak
-      for (const p of strong) {
-        const dist = Math.abs(p.f - freq) / width
-        if (dist >= 1) continue
-        const weight = w * Math.exp(-0.6 * dist * dist)
-        if (p.v * weight > best) {
-          peak = { p, weight }
-          best = p.v * weight
-        }
-      }
-      if (peak) {
-        matches.push(peak)
-        dot += best
-        err += best * 1200 * Math.log2(peak.p.f / freq)
-      }
-    }
-    if (!dot) continue
-    norm = Math.sqrt(norm)
-    for (const hit of matches) hit.weight /= norm
-    columns.push({ m, matches, dot: dot / norm, cents: err / dot, level: 0 })
-  }
-  columns.sort((x, y) => y.dot - x.dot)
-  for (const p of strong) p.pred = 0
-  const penalty = 0.16 * max
-  for (let pass = 0; pass < 10; pass++) {
-    for (const c of columns) {
-      let score = c.dot - penalty
-      for (const { p, weight } of c.matches)
-        score -= weight * (p.pred - c.level * weight)
-      const next = Math.max(0, score)
-      if (next === c.level) continue
-      for (const { p, weight } of c.matches) p.pred += (next - c.level) * weight
-      c.level = next
-    }
-  }
+  const columns = project(strong, max, a, dictionary, 0.16)
   const notes = []
   let quality = 0
   for (const c of columns) {

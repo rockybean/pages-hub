@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" width="300" height="400">
+<defs><linearGradient id="a" x2=".87" y2="1"><stop stop-color="#fff" stop-opacity=".14"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#0b0b0b" stop-opacity=".24"/></linearGradient>
+<filter id="grain"><feTurbulence baseFrequency=".65" numOctaves="3"/></filter></defs>
+<rect width="300" height="400" fill="#bbceb7"/><rect width="300" height="400" fill="url(#a)"/><rect width="300" height="400" filter="url(#grain)" opacity=".12"/>
+<g fill="none" stroke="#3c6050" stroke-width="1.45"><path d="M15 15H285V385H15Z M23 23H277V377H23Z"/><path opacity=".54" d="M9 0V400M11 0V400"/>
+<g transform="translate(150 200)"><path fill="#efe8cb" fill-opacity=".68" d="M-92 124V-53A92 92 0 0 1 92 -53V124Z"/><path d="M-101 133V-53A101 101 0 0 1 101 -53V133Z M0 -145V124 M-92 -53H92 M-92 28H92 M-52 -53V124M52 -53V124 M-92 -53A92 92 0 0 0 92 -53 M0 -53L65 -118 M0 -53L-65 -118 M-111 141H111M-74 149H74"/><g transform="scale(-1 1)"><path d="M8 111Q81 95 74 52C66 35 53 64 72 65 M8 111Q-8 49 39 70Q50 86 31 81Z M-2 -53Q-12 -94 38 -92Q52 -63 -2 -53Z"/></g><g transform="scale(1 1)"><path d="M8 111Q81 95 74 52C66 35 53 64 72 65 M8 111Q-8 49 39 70Q50 86 31 81Z M-2 -53Q-12 -94 38 -92Q52 -63 -2 -53Z"/></g></g></g></svg>

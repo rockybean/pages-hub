@@ -44,12 +44,12 @@ try {
   console.log('tap', tap, await p.evaluate(() => window.tap?.context.state))
   assert(tap > 0)
   await click('聆听')
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 5; i++) {
     await p.getByLabel('暂停播放').waitFor()
     const max = await peak(1500)
     console.log(await p.locator('h1').innerText(), max)
     assert(max > 0.001)
-    if (i !== 2) await p.getByLabel('下一首').click()
+    if (i !== 4) await p.getByLabel('下一首').click()
   }
   const volume = p.getByLabel('播放音量')
   await volume.focus()

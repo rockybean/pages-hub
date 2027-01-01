@@ -23,18 +23,32 @@ export const templates = Array.from({ length: 88 }, (_, i) => {
 })
 export const hz = (m, a = 440) => a * 2 ** ((m - 69) / 12)
 const clip = (x) => Math.min(1, Math.max(0, x))
-function fit(strong, max, a, dictionary) {
+// Cache only the latest tuning for each fixed dictionary. The estimators
+// share a spectral basis but have different sparsity penalties.
+const cache = new WeakMap()
+function tuned(dictionary, a) {
+  const prev = cache.get(dictionary)
+  if (prev?.a === a) return prev.rows
+  const rows = dictionary.map(({ m, partials }) => {
+    let sum = 0
+    const basis = partials.map(([f, amp]) => {
+      const w = amp ** scale,
+        freq = (f * a) / 440
+      sum += w * w
+      return { w, freq, width: Math.max(5.5, freq * 0.025) }
+    })
+    return { m, partials: basis, norm: Math.sqrt(sum) }
+  })
+  cache.set(dictionary, { a, rows })
+  return rows
+}
+export function project(strong, max, a, dictionary, penaltyFactor) {
   const columns = []
-  for (const { m, partials } of dictionary) {
+  for (const { m, partials, norm } of tuned(dictionary, a)) {
     const matches = []
-    let norm = 0,
-      dot = 0,
+    let dot = 0,
       err = 0
-    for (const [f, amp] of partials) {
-      const w = amp ** scale
-      norm += w * w
-      const freq = (f * a) / 440
-      const width = Math.max(5.5, freq * 0.025)
+    for (const { freq, w, width } of partials) {
       let best = 0,
         peak
       for (const p of strong) {
@@ -53,13 +67,12 @@ function fit(strong, max, a, dictionary) {
       }
     }
     if (!dot) continue
-    norm = Math.sqrt(norm)
     for (const hit of matches) hit.weight /= norm
     columns.push({ m, matches, dot: dot / norm, cents: err / dot, level: 0 })
   }
   columns.sort((x, y) => y.dot - x.dot)
   for (const p of strong) p.pred = 0
-  const penalty = 0.105 * max
+  const penalty = penaltyFactor * max
   for (let pass = 0; pass < 10; pass++) {
     for (const c of columns) {
       let score = c.dot - penalty
@@ -72,6 +85,10 @@ function fit(strong, max, a, dictionary) {
     }
   }
 
+  return columns
+}
+function fit(strong, max, a, dictionary) {
+  const columns = project(strong, max, a, dictionary, 0.105)
   const byKey = new Map()
   for (const c of columns) {
     const level = c.level / max

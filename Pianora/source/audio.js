@@ -1,5 +1,5 @@
 export const name = (m) =>
-  ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'][m % 12] +
+  ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'][m % 12] +
   (Math.floor(m / 12) - 1)
 let watchdog,
   ctx,
@@ -11,7 +11,36 @@ let watchdog,
   inputs = new Map(),
   epoch = 0
 export const bus = new EventTarget()
+const ids = new Map()
+let serial = 0
 export function emit(type, detail) {
+  if (type === 'clear') ids.clear()
+  if (type === 'input') {
+    const k =
+      detail.source +
+      ':' +
+      (detail.channel ?? 0) +
+      ':' +
+      detail.m +
+      ':' +
+      detail.t
+    const id =
+      detail.id || ids.get(k) || Date.now().toString(36) + '-' + ++serial
+    if (detail.off) ids.delete(k)
+    else if (
+      detail.m != null &&
+      (!detail.state || detail.state === 'confirmed')
+    )
+      ids.set(k, id)
+    if (ids.size > 512) ids.delete(ids.keys().next().value)
+    detail = {
+      end: null,
+      duration: null,
+      ...detail,
+      id,
+      state: detail.off ? 'ended' : detail.state || 'confirmed',
+    }
+  }
   bus.dispatchEvent(new CustomEvent(type, { detail }))
 }
 export function context() {
@@ -95,6 +124,7 @@ export async function connect(conf) {
         const note = {
           m,
           source: 'midi',
+          channel: cmd % 16,
           confidence: 1,
           onsetConfidence: 1,
           t,
@@ -229,7 +259,7 @@ export async function connect(conf) {
         ready = true
         emit('status', {
           engine:
-            'Piano Recognition Engine 2.0' + (conf.light ? ' · 轻量模式' : ''),
+            'Piano Recognition Engine 3.0' + (conf.light ? ' · 轻量模式' : ''),
           label: track.label || '麦克风',
           list,
           settings,
@@ -259,6 +289,7 @@ export function recorder() {
   return stream && window.MediaRecorder ? new MediaRecorder(stream) : null
 }
 const buffers = new Map(),
+  loading = new Map(),
   voices = new Set()
 const nearest = (m) => Math.round(m / 3) * 3
 const key = (n) =>
@@ -273,14 +304,24 @@ export async function loadPiano(notes, progress) {
     ids.map(async (id) => {
       const [m, velocity] = id.split('v').map(Number)
       if (!buffers.has(id)) {
-        const file = encodeURIComponent(
-          name(m).replace('E♭', 'Ds').replace('♯', 's'),
-        )
-        const res = await fetch('./audio/' + file + 'v' + velocity + '.mp3', {
-          cache: 'force-cache',
-        })
-        if (!res.ok) throw Error('钢琴采样加载失败')
-        buffers.set(id, await ac.decodeAudioData(await res.arrayBuffer()))
+        if (!loading.has(id))
+          loading.set(
+            id,
+            (async () => {
+              const file = encodeURIComponent(
+                name(m).replace('E♭', 'Ds').replace('♯', 's'),
+              )
+              const res = await fetch(
+                './audio/' + file + 'v' + velocity + '.mp3',
+                {
+                  cache: 'force-cache',
+                },
+              )
+              if (!res.ok) throw Error('钢琴采样加载失败')
+              buffers.set(id, await ac.decodeAudioData(await res.arrayBuffer()))
+            })().finally(() => loading.delete(id)),
+          )
+        await loading.get(id)
       }
       progress?.(++ready, ids.length)
     }),
@@ -328,6 +369,13 @@ export function sound(n, when, duration, volume, channel, offset = 0) {
   src.stop(when + duration + 0.55)
   voices.add(src)
   src.onended = () => voices.delete(src)
+  return () => {
+    if (!voices.has(src)) return
+    const release = Math.max(when + 0.045, ac.currentTime)
+    gain.gain.cancelScheduledValues(release)
+    gain.gain.setTargetAtTime(0.00001, release, 0.055)
+    src.stop(release + 0.34)
+  }
 }
 export function click(time, volume, accent) {
   const ac = context(),
@@ -349,3 +397,25 @@ export function click(time, volume, accent) {
   src.start(time)
 }
 export const toggleLight = (light) => worker?.postMessage({ light })
+export function strike(m, volume, fail) {
+  const n = { m, vel: 0.68 }
+  const ac = context()
+  let stop,
+    lift = false,
+    cancelled = false
+  const begin = () => {
+    if (cancelled) return
+    stop = sound(n, ac.currentTime, 24, volume)
+    if (lift) stop()
+  }
+  if (buffers.has(key(n))) begin()
+  else
+    loadPiano([n])
+      .then(begin)
+      .catch(() => fail('采样加载失败，请检查网络后再试。'))
+  return (cancel = false) => {
+    cancelled = cancel
+    lift = true
+    stop?.()
+  }
+}

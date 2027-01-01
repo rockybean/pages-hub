@@ -42,6 +42,8 @@ export const profiles = {
   star: { window: 145, back: 8, ahead: 2, elasticity: 0.21 },
   ode: { window: 120, back: 9, ahead: 3, elasticity: 0.29 },
   bach: { window: 88, back: 16, ahead: 4, elasticity: 0.38 },
+  elise: { window: 90, back: 14, ahead: 3, elasticity: 0.42 },
+  minuet: { window: 125, back: 9, ahead: 2, elasticity: 0.25 },
   imported: { window: 130, back: 8, ahead: 3, elasticity: 0.28 },
 }
 export function chordWindow(g, id, tempo, tolerance = 145) {
@@ -115,4 +117,16 @@ export function align(seq, i, keys, history, period, id) {
     if (cost < best.cost) best = { cost, index: j }
   }
   return best.index
+}
+
+// Keep grace notes separate from chords. In fast passages a fixed merge
+// window would consume the next attack even on a perfect MIDI performance.
+export function groupWindow(seq, i, id, tempo, tolerance, period) {
+  const group = seq[i],
+    max = chordWindow(group, id, tempo, tolerance)
+  if (!seq[i + 1] || group.roll) return max
+  return Math.min(
+    max,
+    Math.max(24, (seq[i + 1].q - group.q) * Math.min(1, period) * 640),
+  )
 }

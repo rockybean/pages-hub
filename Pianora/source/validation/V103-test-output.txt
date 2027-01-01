@@ -1,0 +1,89 @@
+Linux Chromium / automated inputs only / selected output
+
+> ivory@1.0.3 test
+> node --test
+
+✔ 音组与不确定事件 (1.686073ms)
+✔ 漏弹、额外输入和回到乐句开头 (0.743299ms)
+✔ 静音不触发 (93.657996ms)
+✔ 三份乐谱的排版、音符 ID、延音与教学时间轴 (3394.936556ms)
+✔ 展开反复、弱起、装饰音、分手课程及乐谱 ID (1432.687926ms)
+✔ V1.0.2 基线逐事件一致，三种输入逐音核对 (19.257657ms)
+✔ PCM streaming at 44100 Hz (5068.01866ms)
+✔ PCM streaming at 48000 Hz (3269.334616ms)
+✔ baseline reproduction on recorded benchmark data (7.970803ms)
+✔ 低置信度、错八度、缺音、前一音、未弹奏均不放行 (4.16674ms)
+✔ 音频环形缓存、丢块与重复块、重置 (66.135677ms)
+✔ 独立跟弹窗口、同音重定位限制、漏音、停顿、渐快与减速 (1.149379ms)
+✔ 琶音方向及逐键扫描的范围与恢复 (1.016092ms)
+✔ 代表音和精密扫描分区一致，跳过或重复时间戳不可通过 (1.01461ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8857.752957
+**/*.svg 8 verified
+scores/*.musicxml 6 verified
+audio/*.mp3 90 verified
+found 0 vulnerabilities
+minuet 1 127 groups match reference
+minuet 2 73 groups match reference
+elise 1 466 groups match reference
+elise 2 328 groups match reference
+adaptive passed
+diagnostic passed
+e2e passed
+feedback passed
+gallery103 passed
+imports passed
+isolation passed
+keys103 passed
+lesson passed
+listener passed
+microphone passed
+output passed
+path103 passed
+precise passed
+range passed
+vertical passed
+Welcome → piano lesson → listen → 7 touch attacks → playback → independent → both Bach voices → custom range → displays → archive passed
+A0–C8 labels, hit testing, event IDs, 88 nonempty sample starts and semitone playback rates passed
+three touches, hold, pedal, typing and slide passed
+partial chord and input switching at third target, rotation and bounds passed
+5 covers including reload, titled fallback, courses, keys and listening without mic passed
+partial, retry, calibration report, guided listening, right hand, two hands, chapter restore, 10 studies and loops passed
+MIDI precise calibration, wrong inputs, CC64, 88 keys passed
+range selection, restore, 4 layouts, empty archive, help, offline and version notice passed
+demo isolation, resumed capture, resize passed
+diagnostics and interruption passed
+microphone calibration passed
+recording replay passed
+denied permission passed
+listener, storage, queue, sheet and resizing passed
+sound, mute, restore, pause passed
+1.0.2 to 1.0.3 same-origin report, configuration and score position preserved
+已匹配 42 / 42 组　错误 0 次
+已匹配 62 / 62 组　错误 0 次
+已匹配 545 / 545 组　错误 0 次
+已匹配 783 / 783 组　错误 0 次
+已匹配 274 / 274 组　错误 0 次
+tap 0.023200642317533493 running
+小星星 0.10926705598831177
+欢乐颂 0.13352902233600616
+C 大调前奏曲 0.10988220572471619
+致爱丽丝 0.12109116464853287
+G 大调小步舞曲 0.10594659298658371
+UI peak 0.023200642317533493 muted 0.000006568438948306721
+sound, mute, restore, pause passed
+{
+  samplesLost: 0,
+  gaps: 0,
+  compute: 8,
+  compute95: 36.40000000037253,
+  window95: 116.09977324263099,
+  late: 0,
+  end: 33.60507936507936
+} 49.10590459585982 37

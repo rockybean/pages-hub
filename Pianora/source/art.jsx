@@ -325,67 +325,24 @@ export function Piano({ type: t }) {
   )
 }
 export function Cover({ id }) {
-  const style =
-    { star: '#355948', ode: '#864f39', bach: '#414e5d' }[id] || '#796b54'
-  return (
-    <svg
+  const [failed, error] = React.useState('')
+  const title = {
+    star: '小星星',
+    ode: '欢乐颂',
+    bach: 'C 大调前奏曲',
+    elise: '致爱丽丝',
+    minuet: 'G 大调小步舞曲',
+  }[id]
+  return failed === id ? (
+    <span className="cover backup">{title}</span>
+  ) : (
+    <img
       className="cover"
-      width="84"
-      height="106"
-      viewBox="0 0 84 106"
-      stroke="#ead4a0"
-      fill="none"
-    >
-      <rect
-        x=".5"
-        y=".5"
-        width="83"
-        height="105"
-        rx="3"
-        fill={style}
-        stroke="none"
-      />
-      <path d="M7 0v106M11 6h67v94H11Z" strokeWidth=".65" />
-      {id === 'star' ? (
-        <g transform="translate(44,52)">
-          {repeat(14, (i) => (
-            <path
-              transform={'rotate(' + (360 / 14) * i + ')'}
-              d="M0-29 3-8 0 0-3-8Z"
-              strokeWidth=".55"
-            />
-          ))}
-          <circle r="21" strokeDasharray="1 3" />
-        </g>
-      ) : id === 'ode' ? (
-        <>
-          {repeat(9, (i) => (
-            <path
-              key={i}
-              transform={'translate(0 ' + i * 4 + ')'}
-              d="M17 52Q45 44 39 24T66 21"
-              strokeWidth=".75"
-            />
-          ))}
-          <circle cx="57" cy="67" r="8" />
-        </>
-      ) : id === 'bach' ? (
-        <>
-          {repeat(13, (i) => (
-            <ellipse
-              key={i}
-              transform={'rotate(' + i * 14 + ' 44 53)'}
-              cx="44"
-              cy="53"
-              rx="10"
-              ry="27"
-              strokeWidth=".6"
-            />
-          ))}
-        </>
-      ) : (
-        <path d="M20 44h46m-46 5h46m-46 5h46m-46 5h46m-46 5h46" />
-      )}
-    </svg>
+      width="90"
+      height="120"
+      alt={title + '封面'}
+      src={'./covers/' + id + '.svg?v=103'}
+      onError={() => error(id)}
+    />
   )
 }

@@ -11,7 +11,9 @@ try {
     if (r.url().includes('mp3'))
       console.log(r.url(), r.status(), r.headers()['content-type'])
   })
-  p.on('pageerror', (e) => console.error(e))
+  p.on('pageerror', (e) => {
+    throw e
+  })
   p.on('console', (m) => {
     if (m.type() === 'error') console.error(m.text().slice(0, 250))
   })
@@ -45,7 +47,7 @@ try {
   await click('开始校准')
   const hit = async (keys, v = 75, gap = 600) => {
     await p.evaluate(([ks, v, gap]) => window.press(ks, v, gap), [keys, v, gap])
-    await p.waitForTimeout(155)
+    await p.waitForTimeout(205)
   }
   await hit([48, 49])
   assert.equal(await p.locator('progress').getAttribute('value'), '0')

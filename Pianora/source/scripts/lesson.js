@@ -42,7 +42,7 @@ try {
   const shot = async (n) => {
     await p.waitForTimeout(500)
     await p.screenshot({
-      path: 'validation/views/after-' + n + '.jpg',
+      path: 'validation/v103/after-' + n + '.jpg',
       quality: 88,
     })
   }
@@ -112,8 +112,11 @@ try {
   await p.locator('[name=a]').fill('12')
   await p.locator('[name=b]').fill('15')
   await click('应用')
+  await click('更多')
   await p.getByLabel('模式', { exact: true }).selectOption('自适应')
+  await click('更多')
   await label('循环')
+  await label('关闭')
   await p.getByText(/BPM/).first().click()
   await click('65%')
   await label('关闭')

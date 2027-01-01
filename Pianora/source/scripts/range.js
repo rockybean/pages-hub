@@ -33,14 +33,17 @@ try {
   await click('循环所选')
   const verify = async () => {
     assert.match(await p.locator('header').innerText(), /第 2 \/ 12/)
+    await click('更多')
     assert.equal(await p.locator('[aria-label=循环].on').count(), 1)
+    await label('关闭')
   }
   await verify()
   await p.reload()
   await p.waitForSelector('.measure')
   await verify()
   for (const option of ['分页乐谱', '双行练习', '单行专注', '连续滚动']) {
-    await label('设置')
+    await click('更多')
+    await click('专业辅助与音名设置')
     await p.getByLabel('阅读方式').selectOption(option)
     await label('关闭')
     await p.waitForTimeout(320)
