@@ -1,3 +1,4 @@
+import { additions } from './repertoire'
 import { readArpeggios } from './arpeggios'
 import DOMPurify from 'dompurify'
 import { unzipSync, strFromU8 } from 'fflate'
@@ -189,6 +190,7 @@ export const works = [
       ],
     ],
   },
+  ...additions,
 ]
 export async function importWork(file) {
   const ext = file.name.split('.').pop().toLowerCase()
@@ -248,12 +250,15 @@ let toolkit
 export async function score(work, width, settings) {
   let tk,
     measures = [],
+    edition,
+    holds = [],
     rolls = [],
     data = work.midi
   if (!data) {
     const xml =
       work.xml ||
       (await fetch('./scores/' + work.id + '.musicxml').then((r) => r.text()))
+    edition = xml
     rolls = readArpeggios(xml)
     if (!toolkit)
       toolkit = Promise.all([
@@ -287,6 +292,65 @@ export async function score(work, width, settings) {
         page: tk.getPageWithElement(t.measureOn),
       }))
   }
+  if (work.id === 'elise') {
+    let down
+    const bars = new DOMParser()
+      .parseFromString(edition, 'application/xml')
+      .querySelectorAll('part > measure')
+    bars.forEach((bar, i) => {
+      for (const p of bar.querySelectorAll('direction')) {
+        const sign = p.querySelector('pedal')?.getAttribute('type')
+        if (!sign) continue
+        const q =
+          measures[i].q +
+          Number(p.querySelector('offset')?.textContent ?? 0) / 24
+        if (sign === 'start') down = q
+        else if (sign === 'stop' && down != null) {
+          holds.push({ down, q })
+          down = null
+        }
+      }
+    })
+  }
+  // Locate individual lines of the Bach accompaniment from the encoded
+  // voice numbers, respecting backup and ties. Avoid inferring by pitch.
+  const layers = new Map()
+  if (work.id === 'bach') {
+    const doc = new DOMParser().parseFromString(edition, 'application/xml')
+    let div = 1
+    Array.from(doc.querySelectorAll('part > measure')).forEach((bar, i) => {
+      let tick = 0,
+        prev = 0
+      for (const el of bar.children) {
+        if (el.querySelector('divisions'))
+          div = Number(el.querySelector('divisions').textContent)
+        const len = Number(el.querySelector('duration')?.textContent || 0)
+        if (el.tagName === 'backup') {
+          tick -= len
+          continue
+        }
+        if (el.tagName === 'forward') {
+          tick += len
+          continue
+        }
+        if (el.tagName !== 'note') continue
+        if (!el.querySelector('chord')) {
+          prev = tick
+          tick += len
+        }
+        if (!el.querySelector('pitch') || el.querySelector('tie[type=stop]'))
+          continue
+        const m =
+          (Number(el.querySelector('octave').textContent) + 1) * 12 +
+          'C D EF G A B'.indexOf(el.querySelector('step').textContent) +
+          Number(el.querySelector('alter')?.textContent || 0)
+        layers.set(
+          measures[i].q + prev / div + ':' + m,
+          Number(el.querySelector('voice')?.textContent),
+        )
+      }
+    })
+  }
   const notes = data.tracks
     .flatMap((track, i) =>
       track.notes.map((n, j) => {
@@ -298,6 +362,8 @@ export async function score(work, width, settings) {
           ? '右手'
           : '左手'
         const phrase = work.id === 'bach' ? 8 : 4
+        const unit =
+          work.id === 'minuet' ? 3 : work.id.startsWith('elise') ? 1.5 : 4
         const vel =
           work.xml || work.midi
             ? n.velocity
@@ -305,10 +371,18 @@ export async function score(work, width, settings) {
               (0.86 +
                 0.16 *
                   Math.sin(
-                    ((((bar - 1) % phrase) + (q % 4) / 4) / phrase) * Math.PI,
+                    ((((bar - 1) % phrase) + (q % unit) / unit) / phrase) *
+                      Math.PI,
                   ) +
-                (q % 2 === 0 ? 0.09 : 0)) *
-              (work.id === 'bach' && bar > 23 && bar < 32 ? 1.13 : 1)
+                (q % (unit === 4 ? 2 : unit) === 0 ? 0.09 : 0)) *
+              (work.id === 'bach' && bar > 23 && bar < 32 ? 1.13 : 1) *
+              (work.id === 'elise'
+                ? bar >= 83 && bar <= 100
+                  ? 1.14
+                  : bar < 46 || bar >= 106
+                    ? 0.86
+                    : 1
+                : 1)
         const pedal = track.controlChanges?.[64] || []
         const off = n.ticks + n.durationTicks
         const held = pedal.findLast((e) => e.ticks <= off)?.value >= 0.5
@@ -316,6 +390,8 @@ export async function score(work, width, settings) {
           ? pedal.find((e) => e.ticks > off && e.value < 0.5)?.ticks
           : off
         return {
+          layer: layers.get(q + ':' + n.midi),
+          hold: holds.find((p) => p.down <= q && p.q > q)?.q,
           id: n.id || i + '-' + j,
           m: n.midi,
           roll: rolls.find(

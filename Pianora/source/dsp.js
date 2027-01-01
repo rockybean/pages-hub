@@ -1,6 +1,7 @@
 import { hz } from './engine/projection.js'
 import { decompose } from './engine/partials.js'
-import { reconcile, coherence } from './engine/filter.js'
+import { verifyAttack } from './engine/evidence.js'
+import { reconcile } from './engine/filter.js'
 import { Spectrum } from './engine/spectrum.js'
 import { AudioRing } from './engine/buffer.js'
 import { Onsets } from './engine/onset.js'
@@ -145,9 +146,10 @@ export class Detector {
       const other = decompose(earlier, this.a, threshold * 0.65)
       const peak = Math.max(0, ...peaks.map((p) => p.v))
       const level = Math.max(0, ...current.map((p) => p.v))
+      const raw = this.model(current, this.a)
       let notes =
         level >= Math.max(peak * 0.155, threshold * 1.2)
-          ? filter(this.model(current, this.a), current, attack, this.a)
+          ? filter(raw, current, attack, this.a)
           : []
       if (level >= Math.max(peak * 0.12, threshold * 0.9))
         notes = reconcile(
@@ -172,26 +174,19 @@ export class Detector {
         )
         if (full.length === 1 && this.active.has(full[0].m)) notes = full
       }
-      const stability = coherence(
-        this.spectrum(age - 0.051, true),
-        this.spectrum(age - 0.105, true),
-      )
-      const agreement = notes.filter(
-        (n) => n.confidence > 0.86 && other.some((o) => o.m === n.m),
-      ).length
-      if (
-        (stability < 0.3 &&
-          notes.every((n) => n.m >= 36) &&
-          agreement < 2 &&
-          !notes.some((n) => n.m >= 96 && n.confidence > 0.9)) ||
-        (stability < 0.68 &&
-          attack.strength < 0.43 &&
-          (!this.active.size || agreement < 2))
-      )
-        notes = notes.map((n) => ({
-          ...n,
-          confidence: Math.min(0.32, n.confidence),
-        }))
+      notes = verifyAttack({
+        notes,
+        attack,
+        raw,
+        other,
+        active: this.active,
+        first: this.spectrum(age - 0.051, true),
+        last: this.spectrum(age - 0.105, true),
+        middle: () => this.spectrum(age - 0.074, true),
+        threshold,
+        a: this.a,
+        model: this.model,
+      })
       notes = notes.filter(
         (n) =>
           !(

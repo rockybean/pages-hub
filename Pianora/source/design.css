@@ -1,7 +1,7 @@
 :root {
-  --paper: #fffdf6;
-  --gold: #b39a6d;
-  --ink: #302c25;
+  --paper: #fffdf5;
+  --gold: #b29a70;
+  --ink: #302b24;
   --muted: #756b60;
   --green: #365b4c;
   --line: #ded6c7;
@@ -10,13 +10,13 @@
   --nav: 78px;
   --head: 76px;
   --safe: env(safe-area-inset-bottom, 0px);
-  background: #f5f0e5;
+  background: #f3eee3;
 }
 body {
   background: radial-gradient(
     ellipse at 50% 28%,
-    #fffdf6,
-    #f5f0e5 68%,
+    #fffdf5,
+    #f3eee3 68%,
     #ebe4d6
   );
   box-shadow: inset 0 0 75px #6c583208;
@@ -76,7 +76,7 @@ h3 {
 .outlined {
   border: 1px solid #a7a28b;
   color: var(--green);
-  background: #fffdf68c;
+  background: #fffdf58c;
 }
 input[type='range'] {
   appearance: none;
@@ -184,7 +184,7 @@ article {
 article > .line:first-child {
   position: sticky;
   top: -25px;
-  background: #fffdf6f7;
+  background: #fffdf5f7;
   border-bottom: 1px solid var(--line);
   padding-block: 8px;
   margin: -8px 0 15px;
@@ -230,7 +230,7 @@ a {
 .arrival:before {
   content: '';
   inset: 17px;
-  border: 1px solid #b39a6d4a;
+  border: 1px solid #b29a704a;
   position: absolute;
   pointer-events: none;
   z-index: -1;
@@ -292,8 +292,8 @@ a {
   box-shadow: 0 5px 16px #49351b12;
 }
 .doors .outlined {
-  border-color: #b39a6d;
-  background: #fffdf6c9;
+  border-color: #b29a70;
+  background: #fffdf5c9;
 }
 .skip {
   color: #796e5a;
@@ -309,7 +309,7 @@ a {
 header.masthead {
   height: var(--head);
   padding-inline: max(4%, (100% - 1250px)/2);
-  background: #fffdf647;
+  background: #fffdf547;
 }
 .masthead .brand {
   padding: 0;
@@ -332,7 +332,7 @@ nav {
   height: calc(var(--nav) + var(--safe));
   z-index: 4;
   padding: 4px 4px calc(4px + var(--safe));
-  background: #fffdf6ee;
+  background: #fffdf5ee;
 }
 nav button {
   min-height: 58px;
@@ -855,14 +855,14 @@ em {
   content: '';
   position: absolute;
   inset: -6px;
-  border: 1px solid #b39a6da3;
+  border: 1px solid #b29a70a3;
   border-radius: 50%;
   transform: scale(var(--pulse));
   transition: 0.11s ease-out;
 }
 .soundRing:after {
   inset: -13px;
-  border-color: #b39a6d5c;
+  border-color: #b29a705c;
 }
 .setup .intro > .row {
   flex-wrap: wrap;
@@ -930,7 +930,7 @@ em {
   gap: 16px;
   flex-wrap: nowrap;
   padding: 10px 4px calc(10px + var(--safe));
-  background: #f5f0e5;
+  background: #f3eee3;
 }
 .core,
 .aux,

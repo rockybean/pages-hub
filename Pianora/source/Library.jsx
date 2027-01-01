@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { study } from './repertoire'
 import { Cover, Icon } from './art'
 import { duration, time, Heart } from './Music'
 import { works } from './score'
@@ -13,7 +14,18 @@ export const passed = (w, h) =>
   )
 export function lessonOptions(w, i) {
   const [, bar, end, hand] = w.lessons[i]
-  return { bar, from: bar, end, hand, chapter: i, guided: true }
+  return {
+    mode:
+      i === w.lessons.length - 1 && ['elise', 'minuet'].includes(w.id)
+        ? '考核'
+        : '等待跟弹',
+    bar,
+    from: bar,
+    end,
+    hand,
+    chapter: i,
+    guided: true,
+  }
 }
 function progress(w, h) {
   return passed(w, h).size + ' / ' + w.lessons.length + ' 课'
@@ -117,6 +129,7 @@ export function Library(props) {
         >
           <option value="">全部难度</option>
           <option>启蒙</option>
+          <option>初级</option>
           <option>中级</option>
         </select>
         <select
@@ -125,9 +138,11 @@ export function Library(props) {
           onChange={(e) => by(e.target.value)}
         >
           <option value="">作曲家</option>
-          {works.map((w) => (
-            <option key={w.id}>{w.by}</option>
-          ))}
+          {works
+            .filter((w, i) => works.findIndex((x) => x.by === w.by) === i)
+            .map((w) => (
+              <option key={w.id}>{w.by}</option>
+            ))}
         </select>
       </div>
       {list.length ? (
@@ -150,7 +165,7 @@ export function Library(props) {
         </button>
       )}
       <details className="planned">
-        <summary>教学规划 · 另 27 首待核验谱本</summary>
+        <summary>教学规划 · 另 25 首待核验谱本</summary>
         <p>下列作品尚未开放播放与跟弹。</p>
         {planned.map(([title, t]) => (
           <p key={title}>
@@ -189,6 +204,11 @@ export function Detail({ work: w, music, open, go, history, learn, cfg }) {
               开始学习
             </button>
             <button onClick={() => open(w)}>自由练习</button>
+            {w.id === 'elise' && (
+              <button onClick={() => open(study, lessonOptions(study, 0))}>
+                入门编配 · 主题片段
+              </button>
+            )}
           </div>
         </div>
       </div>

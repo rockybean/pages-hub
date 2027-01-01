@@ -43,7 +43,7 @@ try {
     )
   })
   await p.goto(process.env.URL || 'http://localhost:5173/')
-  for (const [i, key] of ['star', 'ode', 'bach'].entries()) {
+  for (const [i, key] of ['star', 'ode', 'bach', 'elise', 'minuet'].entries()) {
     if (i === 0) await p.getByText('开始练琴').click()
     await p.getByText('打开', { exact: true }).nth(i).click()
     await p.getByText('开始跟弹').click()

@@ -61,3 +61,71 @@ test('三份乐谱的排版、音符 ID、延音与教学时间轴', async () =>
     assert.equal(new Set(notes.map((n) => n.id)).size, num)
   }
 })
+
+import { additions, study } from './repertoire.js'
+import { groupWindow } from './match.js'
+test('展开反复、弱起、装饰音、分手课程及乐谱 ID', async () => {
+  const tk = new VerovioToolkit(await create())
+  for (const [w, count, total, end] of [
+    [additions[0], 127, 1041, 187.5],
+    [additions[1], 64, 408, 192],
+    [study, 9, 41, 12],
+  ]) {
+    const xml = fs.readFileSync('public/scores/' + w.id + '.musicxml', 'utf8')
+    assert(tk.loadData(xml))
+    const { tracks, header } = tk.renderToMIDIJson()
+    const map = tk.renderToTimemap({ includeMeasures: true }),
+      measures = map.filter((x) => x.measureOn)
+    assert.equal(measures.length, count)
+    assert.equal(map.at(-1).qstamp, end)
+    const svg = Array.from({ length: tk.getPageCount() }, (_, i) =>
+      tk.renderToSVG(i + 1),
+    ).join('')
+    const notes = tracks
+      .flatMap((t, i) =>
+        t.notes.map((n) => ({
+          ...n,
+          q: n.ticks / header.ppq,
+          m: n.midi,
+          hand: i ? '左手' : '右手',
+        })),
+      )
+      .sort((a, b) => a.q - b.q)
+    assert.equal(notes.length, total)
+    assert.equal(new Set(notes.map((n) => n.id)).size, total)
+    const ids = new Set([...svg.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]))
+    assert(notes.every((n) => ids.has(n.id)))
+    if (w.id.startsWith('elise')) assert.match(svg, /class="accid"/)
+    for (const [, a, b, h] of w.lessons) {
+      assert(a >= 1 && b <= count && a <= b)
+      const ns = notes.filter(
+        (n) =>
+          n.q >= measures[a - 1].qstamp && n.q < (measures[b]?.qstamp ?? end),
+      )
+      for (const hand of h === '双手' ? ['左手', '右手'] : [h])
+        assert(ns.some((n) => n.hand === hand))
+    }
+    const gs = groups(notes)
+    for (let i = 0; i < gs.length - 1; i++)
+      assert(
+        groupWindow(gs, i, w.id, w.tempo, 145, 60 / w.tempo) <
+          1000 * (gs[i + 1].q - gs[i].q),
+      )
+  }
+})
+test('V1.0.2 基线逐事件一致，三种输入逐音核对', () => {
+  const read = (id) => JSON.parse(fs.readFileSync('validation/' + id + '.json'))
+  assert.deepEqual(read('v103/cases'), read('v102/cases'))
+  assert.deepEqual(
+    read('v103/base').map((e) => e.hits),
+    read('v102/new').map((e) => e.hits),
+  )
+  for (const source of ['screen', 'mic', 'midi']) {
+    const g = { keys: [48, 60, 67] },
+      a = g.keys.map((m) => ({ m, source, state: 'confirmed' }))
+    assert.equal(classify(g, a.slice(1)), '和弦缺音')
+    assert.equal(classify(g, a), '正确')
+    a[0].m = 72
+    assert.equal(classify(g, a), '八度错误')
+  }
+})

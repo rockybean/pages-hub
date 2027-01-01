@@ -1,6 +1,5 @@
 import fs from 'node:fs'
 import { Detector } from '../dsp.js'
-import { Detector as Old } from '../validation/base020/dsp.js'
 import { Monitor } from '../engine/monitor.js'
 const dir = process.argv[2] || '/tmp/cand/pcm'
 const cases = JSON.parse(fs.readFileSync(dir + '/cases.json'))
@@ -16,10 +15,7 @@ const pcm = new Float32Array(
 )
 const rate = 44100,
   count = Math.floor((30 * 60 * rate) / 512)
-for (const [label, D] of [
-  ['old', Old],
-  ['new', Detector],
-]) {
+for (const [label, D] of [['new', Detector]]) {
   const start = performance.now(),
     detector = new D(rate),
     monitor = new Monitor(rate),
@@ -44,7 +40,7 @@ for (const [label, D] of [
     }
   }
   fs.writeFileSync(
-    'validation/v102/long-' + label + '.json',
+    'validation/v103/long-' + label + '.json',
     JSON.stringify({
       points,
       elapsed: performance.now() - start,
