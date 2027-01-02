@@ -363,6 +363,50 @@ export class Detector {
           audit,
         )
       }
+      if (
+        attack.phaseHit &&
+        attack.prior.length &&
+        !notes.some((n) => !this.active.has(n.m) && n.confidence > 0.75)
+      ) {
+        const center = this.spectrum(age - 0.063, true)
+        const middle = this.model(center, this.a)
+        const complete = this.model(peaks, this.a)
+        const before = attack.before
+        const agree = complete.filter(
+          (n) =>
+            n.confidence > 0.68 &&
+            middle.some((o) => o.m === n.m && o.confidence > 0.52),
+        )
+        for (const n of agree) {
+          const old = this.active.get(n.m)
+          if (
+            !old ||
+            attack.t - old.t < 0.06 ||
+            n.strength < old.strength * 0.44
+          )
+            continue
+          const fundamental = hz(n.m, this.a)
+          const energy = (ps) =>
+            Math.sqrt(
+              ps.reduce((s, p) => {
+                const k = Math.round(p.f / fundamental)
+                return k >= 1 &&
+                  k <= 6 &&
+                  Math.abs(p.f - k * fundamental) < Math.max(9, p.f * 0.018)
+                  ? s + (p.v * p.v) / k
+                  : s
+              }, 0),
+            )
+          if (energy(center) < energy(before) * 0.86) continue
+          if (!notes.some((o) => o.m === n.m)) notes.push(n)
+        }
+        if (attack.novel)
+          notes = notes.filter(
+            (n) =>
+              agree.some((o) => o.m === n.m) ||
+              (n.confidence > 0.85 && raw.some((o) => o.m === n.m)),
+          )
+      }
       if (this.room && peak < trigger * 2.2) {
         // Isolated noisy clicks and room fluctuations lack persistent
         // harmonic support. Keep the candidates visible as uncertain.

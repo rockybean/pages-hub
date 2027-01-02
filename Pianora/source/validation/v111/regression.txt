@@ -1,0 +1,512 @@
+
+----- testfinal -----
+
+> ivory@1.1.1 test
+> node --test
+
+✔ 不确定、无目标、跳过和中断不产生能力、复习或薄弱点 (3.428092ms)
+✔ 多次独立、跨日达标后才提升，按最近八次的真实覆盖和时序复习 (1.644843ms)
+✔ 节奏、和弦、双手专项分流，未完成不扩大练习范围 (3.496293ms)
+✔ 四种评估长度与八首曲目的起点、手别、声部、小节相符 (1.306303ms)
+✔ 音区补偿单调有界，钢琴与聆听按各自标定输出 (0.660327ms)
+✔ 不同输入的证据不能合并成跨日掌握，也不能替另一种输入消除弱项 (0.594821ms)
+✔ 音组与不确定事件 (1.737271ms)
+✔ 漏弹、额外输入和回到乐句开头 (0.670973ms)
+✔ 静音不触发 (192.694262ms)
+✔ 三份乐谱的排版、音符 ID、延音与教学时间轴 (2934.697418ms)
+✔ 展开反复、弱起、装饰音、分手课程及乐谱 ID (2289.020098ms)
+✔ V1.0.2 基线逐事件一致，三种输入逐音核对 (17.325593ms)
+✔ 88 键音名、频率、采样根音、MusicXML 与黑白键往返一致 (3.66302ms)
+✔ C4 拒绝错音、错八度、非起音、未确认和静音 (0.742239ms)
+✔ 逐音确认且固定节拍格内也不能累计远隔的音 (0.625405ms)
+✔ 连续静音无候选与起音，48 kHz 与 44.1 kHz (456.745381ms)
+✔ 系统语音应用主音量与讲解音量，静音和满量程 (0.452219ms)
+✔ 48 课逐段核对声部、全曲末端、专项练习和起音集合 (3974.190103ms)
+✔ 跟弹不等于掌握，旧版记录不按课号误认，单次循环不重复计分 (1.619603ms)
+✔ 按真实事件回到最薄弱的小节，休止按谱面时值归一 (1.529159ms)
+✔ 队列调整保留原数组，指定下一首只使用尚在队列的曲目 (2.447562ms)
+✔ 手动切歌、播完停止、顺序结束、随机不连续重复与两种循环 (0.600288ms)
+✔ 定时以绝对截止时间为准，本曲结束与清空定时独立 (1.44594ms)
+✔ 原生媒体只合并一次主音量与音乐音量 (0.26996ms)
+✔ 相位预测压低持续音，保留同频的新起音，无独立证据不补音 (4.579486ms)
+✔ 分开统计部分和弦、八度错误与未确认音组 (2.993429ms)
+✔ 复习按曲目、手别及小节累计，局部片段不能清除整小节错误 (3.45373ms)
+✔ 每日时长按本地午夜切分，表现只记在开始日 (5.978015ms)
+✔ 独立 MIDI 对照，错八度、待确认和共鸣都不能顶替新的起音 (3.57488ms)
+✔ 快速分解音型遇到一次旧音不回跳，连续新证据可在近处重新定位 (2.165995ms)
+✔ 23 节原创基础课与 13 个实验室练习的谱面、实际起音和拆分 (1395.185666ms)
+✔ 新增三部作品与 31 课覆盖全部段落 (1338.542361ms)
+✔ 复杂和弦不以弱证据、额外音、错误八度或遗漏音替代完整击弦 (0.775508ms)
+✔ 重合声部只触发一个琴键，保留较长时值及声部 (0.56729ms)
+✔ PCM streaming at 44100 Hz (3028.404947ms)
+✔ PCM streaming at 48000 Hz (1714.806986ms)
+✔ baseline reproduction on recorded benchmark data (4.804201ms)
+✔ 录音回放按触点关音，踏板只延长声响，不改 MIDI 松键时刻 (9.468952ms)
+✔ 五首作品 52 课逐段和分手均有真实起音，末课覆盖全谱，助教分级入口有效 (9.923815ms)
+✔ Warm-up and exactly two seconds of samples at 32000 (123.185228ms)
+✔ Warm-up and exactly two seconds of samples at 44100 (47.063928ms)
+✔ Warm-up and exactly two seconds of samples at 48000 (24.249313ms)
+✔ Warm-up and exactly two seconds of samples at 96000 (28.160083ms)
+✔ Continuous noise is a quality warning and a missing signal an error (58.105174ms)
+✔ Duplicate packets and discontinuous frames cannot complete a survey (3.100712ms)
+✔ Correct, wrong key, octave, silence, uncertain and partial chords (2.039731ms)
+✔ A tone already present at calibrated startup or after a gap needs a new onset (113.423481ms)
+✔ 跨窗复核只发一次确认。松键与原事件同号，同键新起音独立编号 (3.182103ms)
+✔ 波形采样与环形缓冲区采用输入时钟 (10.948616ms)
+✔ 精密校准的四音和快速三音分开。长停顿、同时按键均不能通过连弹 (1.512771ms)
+✔ K.545 展开谱的快速跑动按五种演奏速度定位，错八度及部分和弦不补音 (14.127705ms)
+✔ 37 节新增课程覆盖展开后的乐谱，独奏覆盖完整作品 (5.207423ms)
+✔ 低置信度、错八度、缺音、前一音、未弹奏均不放行 (2.411802ms)
+✔ 音频环形缓存、丢块与重复块、重置 (34.99896ms)
+✔ 独立跟弹窗口、同音重定位限制、漏音、停顿、渐快与减速 (0.939382ms)
+✔ 琶音方向及逐键扫描的范围与恢复 (0.827646ms)
+✔ 代表音和精密扫描分区一致，跳过或重复时间戳不可通过 (0.968695ms)
+ℹ tests 57
+ℹ suites 0
+ℹ pass 57
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9990.648842
+
+----- concert111 -----
+9 audio, keys, score & pause OK
+section practice OK
+10 audio, keys, score & pause OK
+section practice OK
+11 audio, keys, score & pause OK
+section practice OK
+12 audio, keys, score & pause OK
+section practice OK
+13 audio, keys, score & pause OK
+section practice OK
+14 audio, keys, score & pause OK
+section practice OK
+15 audio, keys, score & pause OK
+section practice OK
+16 audio, keys, score & pause OK
+section practice OK
+1 audio, keys, score & pause OK
+2 audio, keys, score & pause OK
+3 audio, keys, score & pause OK
+4 audio, keys, score & pause OK
+5 audio, keys, score & pause OK
+6 audio, keys, score & pause OK
+7 audio, keys, score & pause OK
+8 audio, keys, score & pause OK
+
+----- compat -----
+iframe without Media Session: resumed old record on gesture, native loop flag, absolute deadline pause passed
+preference pause via simulated visibility event, forget position, keep favorite passed
+
+----- media2 -----
+[
+  '小星星',
+  '法国民谣',
+  'http://localhost:8887/concert/star.png',
+  1.011396,
+  35.909728,
+  false,
+  0.8030000082013435,
+  false
+]
+[ 1180, 820, 1180, 520.140625, 686, 1180, 1180 ]
+1180 [ 732, 752 ]
+[ 820, 1180, 820, 880.078125, 1046, 820, 820 ]
+820 [ 1092, 1112 ]
+[ 390, 844, 390, 556.078125, 722, 390, 390 ]
+390 [ 762, 782 ]
+[ 320, 620, 320, 332.078125, 498, 320, 320 ]
+320 [ 548, 558 ]
+[ 844, 390, 844, 90.078125, 256, 844, 844 ]
+844 [ 316, 322 ]
+restoration, session handlers, volume and practice lock passed
+network retry passed
+
+----- keys111 -----
+A0–C8 labels, hit testing, event IDs, 88 nonempty sample starts and semitone playback rates passed
+{ peak: 0.8068022131919861, sources: 10, spread: 0.02031746031746051 }
+Ten simultaneous touch events passed
+three touches, hold, pedal, typing and slide passed
+820 1180 [
+  [ 'header', 0, 62, 820 ],
+  [ '.sheet', 62, 756.25, 820 ],
+  [ '.status', 756.25, 801.25, 820 ],
+  [ '.manual', 845.25, 1063.25, 790.5 ],
+  [ 'footer', 1073.25, 1180, 820 ]
+]
+390 844 [
+  [ 'header', 0, 62, 390 ],
+  [ '.sheet', 62, 479.203125, 390 ],
+  [ '.status', 479.203125, 516.203125, 390 ],
+  [ '.manual', 560.203125, 729, 375.96875 ],
+  [ 'footer', 739, 844, 390 ]
+]
+320 620 [
+  [ 'header', 0, 62, 320 ],
+  [ '.sheet', 62, 266, 320 ],
+  [ '.status', 266, 337, 320 ],
+  [ '.manual', 381, 505, 308.5 ],
+  [ 'footer', 515, 620, 320 ]
+]
+844 390 [
+  [ 'header', 0, 48, 844 ],
+  [ '.sheet', 48, 137.3125, 844 ],
+  [ '.status', 137.3125, 174.3125, 844 ],
+  [ '.manual', 205.3125, 295, 813.625 ],
+  [ 'footer', 299, 390, 844 ]
+]
+1180 820 [
+  [ 'header', 0, 62, 1180 ],
+  [ '.sheet', 62, 490.25, 1180 ],
+  [ '.status', 490.25, 535.25, 1180 ],
+  [ '.manual', 579.25, 743.25, 1137.53125 ],
+  [ 'footer', 753.25, 820, 1180 ]
+]
+partial chord and input switching at third target, rotation and bounds passed
+
+----- permission -----
+Permission denied, no active device or calibration
+
+----- interrupt2 -----
+stalled audio init timed out
+mute and hidden interrupted, retry available
+device change and quick calibration passed
+
+----- environment -----
+1180 820 490.4375 true 1
+1024 700 459.96875 true 1
+820 1180 521.15625 true 1
+390 750 444.8125 true 1
+844 390 319.1875 true 1
+输入音量
+-29.9 dBFS
+环境底噪
+-30.5 dBFS
+采样率
+44100 Hz
+有效时长
+2.00 秒
+输入稳定性
+有波动 · 22.2 dB
+自动增益
+关闭
+音频设备
+Fake Default Audio Input
+低频 / 中低频
+-62.6 dBFS / -28.6 dBFS
+中高频 / 高频
+-43.8 dBFS / -57.9 dBFS
+precision calibration entered
+auto advance passed
+
+----- room3 -----
+record, pause, playback and MIDI with pedal OK
+audio beat times [
+  7.773927437641723,
+  8.56340112185225,
+  9.352874806062776,
+  10.142348490273301,
+  10.931822174483827
+]
+PDF read, position and bookmark OK
+MIDI selected track MIDI 事件匹配 · 自动转换音名
+MIDI 自动转换为音名与时间轴。分手按音轨或中央 C 估算，未恢复原谱指法。
+G♯4
+file mic C4, waveform, MediaRecorder and replay OK
+
+----- import -----
+score.xml score
+全曲练习 · 第 1 / 12 小节
+实体钢琴
+Piano
+8
+同时弹奏 C4、C3
+专注乐谱
+听一听
+开始跟弹
+自己弹
+63 BPM
+双手
+左手
+右手
+更多
+score.mxl score
+全曲练习 · 第 1 / 12 小节
+实体钢琴
+Piano
+8
+同时弹奏 C4、C3
+专注乐谱
+听一听
+开始跟弹
+自己弹
+63 BPM
+双手
+左手
+右手
+更多
+score.mid score
+全曲练习 · 第 1 / 1 小节
+实体钢琴
+MIDI 事件匹配 · 自动转换音名
+MIDI 自动转换为音名与时间轴。分手按音轨或中央 C 估算，未恢复原谱指法。
+C4
+接着弹 C4
+专注乐谱
+听一听
+开始跟弹
+自己弹
+90 BPM
+双手
+左手
+右手
+更多
+
+----- vertical108 -----
+star 演奏报告
+小星星 · 等待跟弹
+
+第 1 – 12 小节 · 双手 · 63 BPM1 秒　MIDI
+
+已匹配 42 / 42 组　音组错误 0 次
+
+已判定音组准确率 100%（匹配组数 ÷ 匹配与错误组数之和，待确认不计）
+
+完成度 100%　待确认 0 组　长停顿 0 次
+
+和弦完整匹配 22 / 22
+
+查看能力手账
+逐音核对 · 匹配 64 音
+专
+ode 演奏报告
+欢乐颂 · 等待跟弹
+
+第 1 – 16 小节 · 双手 · 69 BPM1 秒　MIDI
+
+已匹配 62 / 62 组　音组错误 0 次
+
+已判定音组准确率 100%（匹配组数 ÷ 匹配与错误组数之和，待确认不计）
+
+完成度 100%　待确认 0 组　长停顿 0 次
+
+和弦完整匹配 32 / 32
+
+查看能力手账
+逐音核对 · 匹配 94 音
+专
+bach 演奏报告
+C 大调前奏曲 · 等待跟弹
+
+第 1 – 35 小节 · 双手 · 45 BPM2 秒　MIDI
+
+已匹配 545 / 545 组　音组错误 0 次
+
+已判定音组准确率 100%（匹配组数 ÷ 匹配与错误组数之和，待确认不计）
+
+完成度 100%　待确认 0 组　长停顿 0 次
+
+和弦完整匹配 1 / 1
+
+查看能力手账
+逐音核对 · 匹配 54
+elise 演奏报告
+致爱丽丝 · 等待跟弹
+
+第 1 – 127 小节 · 双手 · 54 BPM3 秒　MIDI
+
+已匹配 783 / 783 组　音组错误 0 次
+
+已判定音组准确率 100%（匹配组数 ÷ 匹配与错误组数之和，待确认不计）
+
+完成度 100%　待确认 0 组　长停顿 0 次
+
+和弦完整匹配 157 / 157
+
+查看能力手账
+逐音核对 · 匹配
+minuet 演奏报告
+G 大调小步舞曲 · 等待跟弹
+
+第 1 – 64 小节 · 双手 · 75 BPM2 秒　MIDI
+
+已匹配 274 / 274 组　音组错误 0 次
+
+已判定音组准确率 100%（匹配组数 ÷ 匹配与错误组数之和，待确认不计）
+
+完成度 100%　待确认 0 组　长停顿 0 次
+
+和弦完整匹配 126 / 126
+
+查看能力手账
+逐音核对 ·
+farmer 演奏报告
+快乐的农夫 · 等待跟弹
+
+第 1 – 21 小节 · 双手 · 75 BPM1 秒　MIDI
+
+已匹配 160 / 160 组　音组错误 0 次
+
+已判定音组准确率 100%（匹配组数 ÷ 匹配与错误组数之和，待确认不计）
+
+完成度 100%　待确认 0 组　长停顿 0 次
+
+和弦完整匹配 114 / 114
+
+查看能力手账
+逐音核对 · 匹配
+arabesque 演奏报告
+阿拉伯风格曲 · 等待跟弹
+
+第 1 – 55 小节 · 双手 · 95 BPM2 秒　MIDI
+
+已匹配 244 / 244 组　音组错误 0 次
+
+已判定音组准确率 100%（匹配组数 ÷ 匹配与错误组数之和，待确认不计）
+
+完成度 100%　待确认 0 组　长停顿 0 次
+
+和弦完整匹配 105 / 105
+
+查看能力手账
+逐音核对 · 匹配
+moonlight 演奏报告
+月光奏鸣曲 · 第一乐章 · 等待跟弹
+
+第 1 – 69 小节 · 双手 · 39 BPM3 秒　MIDI
+
+已匹配 823 / 823 组　音组错误 0 次
+
+已判定音组准确率 100%（匹配组数 ÷ 匹配与错误组数之和，待确认不计）
+
+完成度 100%　待确认 0 组　长停顿 0 次
+
+和弦完整匹配 136 / 136
+
+查看能力手账
+逐音核
+minor 演奏报告
+G 小调小步舞曲 · 等待跟弹
+
+第 1 – 64 小节 · 双手 · 68 BPM2 秒　MIDI
+
+已匹配 268 / 268 组　音组错误 0 次
+
+已判定音组准确率 100%（匹配组数 ÷ 匹配与错误组数之和，待确认不计）
+
+完成度 100%　待确认 0 组　长停顿 0 次
+
+和弦完整匹配 114 / 114
+
+查看能力手账
+逐音核对 ·
+melody 演奏报告
+旋律 · 等待跟弹
+
+第 1 – 24 小节 · 双手 · 59 BPM1 秒　MIDI
+
+已匹配 189 / 189 组　音组错误 0 次
+
+已判定音组准确率 100%（匹配组数 ÷ 匹配与错误组数之和，待确认不计）
+
+完成度 100%　待确认 0 组　长停顿 0 次
+
+和弦完整匹配 104 / 104
+
+查看能力手账
+逐音核对 · 匹配 303
+candour 演奏报告
+坦率 · 等待跟弹
+
+第 1 – 38 小节 · 双手 · 84 BPM2 秒　MIDI
+
+已匹配 282 / 282 组　音组错误 0 次
+
+已判定音组准确率 100%（匹配组数 ÷ 匹配与错误组数之和，待确认不计）
+
+完成度 100%　待确认 0 组　长停顿 0 次
+
+和弦完整匹配 70 / 70
+
+查看能力手账
+逐音核对 · 匹配 408 音
+rain 演奏报告
+E 小调前奏曲 · 等待跟弹
+
+第 1 – 26 小节 · 双手 · 39 BPM1 秒　MIDI
+
+已匹配 191 / 191 组　音组错误 0 次
+
+已判定音组准确率 100%（匹配组数 ÷ 匹配与错误组数之和，待确认不计）
+
+完成度 100%　待确认 0 组　长停顿 0 次
+
+和弦完整匹配 173 / 173
+
+查看能力手账
+逐音核对 · 匹
+turca 演奏报告
+土耳其进行曲 · 等待跟弹
+
+第 1 – 224 小节 · 双手 · 81 BPM6 秒　MIDI
+
+已匹配 1534 / 1534 组　音组错误 0 次
+
+已判定音组准确率 100%（匹配组数 ÷ 匹配与错误组数之和，待确认不计）
+
+完成度 100%　待确认 0 组　长停顿 0 次
+
+和弦完整匹配 764 / 764
+
+查看能力手账
+逐音核对 ·
+leaf 演奏报告
+天真烂漫 · 等待跟弹
+
+第 1 – 32 小节 · 双手 · 74 BPM1 秒　MIDI
+
+已匹配 264 / 264 组　音组错误 0 次
+
+已判定音组准确率 100%（匹配组数 ÷ 匹配与错误组数之和，待确认不计）
+
+完成度 100%　待确认 0 组　长停顿 0 次
+
+和弦完整匹配 82 / 82
+
+查看能力手账
+逐音核对 · 匹配 414
+dream 演奏报告
+梦幻曲 · 等待跟弹
+
+第 1 – 33 小节 · 双手 · 44 BPM2 秒　MIDI
+
+已匹配 225 / 225 组　音组错误 0 次
+
+已判定音组准确率 100%（匹配组数 ÷ 匹配与错误组数之和，待确认不计）
+
+完成度 100%　待确认 0 组　长停顿 0 次
+
+和弦完整匹配 104 / 104
+
+查看能力手账
+逐音核对 · 匹配 45
+sonata 演奏报告
+C 大调钢琴奏鸣曲 · 第一乐章 · 等待跟弹
+
+第 1 – 146 小节 · 双手 · 90 BPM9 秒　MIDI
+
+已匹配 2014 / 2014 组　音组错误 0 次
+
+已判定音组准确率 100%（匹配组数 ÷ 匹配与错误组数之和，待确认不计）
+
+完成度 100%　待确认 0 组　长停顿 0 次
+
+和弦完整匹配 398 / 398
+
+查看能
+
+----- local -----
+sixteen covers, updates and 168 lessons passed
+courses, chord animation, targets passed

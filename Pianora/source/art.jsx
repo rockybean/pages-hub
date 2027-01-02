@@ -1,5 +1,11 @@
 import React from 'react'
 const paths = {
+ expand:'M5 15l7-7 7 7',
+ stop:'M6 6h12v12H6z',
+ order:'M3 6h16M3 12h16M3 18h9m4-3 4 3-4 3',
+ one:'M5 11V9q0-4 4-4h10m-3-3 3 3-3 3M19 13v2q0 4-4 4H5m3-3-3 3 3 3m2-11 2-1v6',
+ sleep:'M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14ZM17 4v5m-2.5-2.5h5',
+
   volume: 'M3 9h4l6-5v16l-6-5H3zM16 9q3 3 0 6M19 6q6 6 0 12',
   record:
     'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0',

@@ -923,7 +923,7 @@ function Player({
         say(
           g.keys.length > 1 && stage < 2
             ? summary + ' · 请一起重弹'
-            : '暂未确认琴音，请再弹一次。',
+            : '未确认琴音，请再弹一次。',
         )
       }
     } else {
@@ -979,7 +979,7 @@ function Player({
       if (test || !cfg.feedback) return
       if (++session.current.uncertain >= 3) assist(true)
       paint('')
-      say('尚未确认，请再弹一次。')
+      say('未确认琴音，请再弹一次。')
     }
   })
   useBus('preview', (ns) => {
@@ -989,7 +989,7 @@ function Player({
         ns.map((n) => n.m),
         'uncertain',
       )
-      say('正在确认…')
+      say('琴音确认中')
     }
   })
   useBus('input', (event) => {
@@ -1029,14 +1029,23 @@ function Player({
       ;(s.bins[slot] ??= []).push(e)
       return
     }
-    const windowMs = Math.min(
-      seq[cursor.current]?.keys.length === 1
-        ? e.source === 'mic'
-          ? 48
-          : 32
-        : Infinity,
-      groupWindow(seq, cursor.current, work.id, tempo, cfg.tolerance, s.period),
-    )
+    const chordSpan = () =>
+      Math.min(
+        seq[cursor.current]?.keys.length === 1
+          ? e.source === 'mic'
+            ? 48
+            : 32
+          : Infinity,
+        groupWindow(
+          seq,
+          cursor.current,
+          work.id,
+          tempo,
+          cfg.tolerance,
+          s.period,
+        ),
+      )
+    let windowMs = chordSpan()
     // A late spectral review may resolve a tentative candidate within the group.
     if (confirmed(e))
       s.pending = s.pending.filter(
@@ -1051,6 +1060,8 @@ function Player({
       judge(s, s.pending)
       s.pending = []
       if (!session.current) return
+      // The previous batch may have advanced from a single note to a chord.
+      windowMs = chordSpan()
     }
     s.pending.push(e)
     if (!test && confirmed(e) && seq[cursor.current].keys.includes(e.m)) {
@@ -1083,7 +1094,7 @@ function Player({
       s.chord = setTimeout(
         flush,
         e.source === 'mic' && seq[cursor.current]?.keys.length === 1
-          ? 38
+          ? Math.min(windowMs, 38)
           : Math.max(8, windowMs - 1000 * (e.t - s.pending[0].t)),
       )
   })

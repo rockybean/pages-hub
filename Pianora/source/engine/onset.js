@@ -58,6 +58,61 @@ export class Onsets {
     const dip = prior.length >= 3 && base < Math.max(...prior) * 0.78
     const hit = bright > Math.max(...this.bands.slice(-4, -1)) * 1.9
     const independent = this.sequence >= 2
+    // Predict the phase of each harmonic peak from the last two equal-hop
+    // frames. A second hammer interrupts phase even when RMS barely moves.
+    const spec = this.fast.out
+    let change = 0,
+      body = 0
+    const last = this.frames?.at(-1),
+      before = this.frames?.at(-2)
+    if (before)
+      for (let i = 1; i * this.fast.step < 8000; i++) {
+        if (bins[i] < bins[i - 1] || bins[i] < bins[i + 1]) continue
+        const a = 2 * i,
+          b = a + 1
+        const phase =
+          Math.atan2(spec[b], spec[a]) -
+          2 * Math.atan2(last[b], last[a]) +
+          Math.atan2(before[b], before[a])
+        const w = bins[i] ** 1.5
+        body += w
+        change += w * (1 - Math.cos(phase))
+      }
+    const jump = change / (body + 1e-10)
+    ;(this.frames ??= []).push(
+      spec.slice(0, Math.ceil(16000 / this.fast.step) + 2),
+    )
+    if (this.frames.length > 2) this.frames.shift()
+    const age = t - this.lastAttack
+    // Count independently rising partials above the previous two frames.
+    let bursts = 0,
+      high = 0,
+      novelty = 0
+    const ref = this.history.slice(-4, -1)
+    for (let i = 2; i * this.fast.step < 9500; i++) {
+      const x = bins[i]
+      if (
+        x < bins[i - 1] ||
+        x < bins[i + 1] ||
+        x < Math.max(rms * 0.002, threshold * 0.24)
+      )
+        continue
+      const old = Math.max(...ref.map((s) => s[i]))
+      if (x > old * 1.48) {
+        bursts++
+        if (i * this.fast.step > 1800) high++
+        novelty += Math.min(1, Math.log(x / (old + threshold * 0.1)))
+      }
+    }
+    const fresh =
+      high >= 3 &&
+      bursts >= 5 &&
+      novelty > 3.8 &&
+      age > 0.068 &&
+      age < 0.19 &&
+      ((jump > 0.38 && (rise > 0.052 || (rise > 0.024 && lift > 1.24))) ||
+        (rise > 0.24 && jump > 0.08)) &&
+      rms > threshold * 2
     const strike =
       independent &&
       ((lift > 1.36 && rise > 0.17) ||
@@ -70,8 +125,8 @@ export class Onsets {
       (strike || rise > 0.57)
     if (
       rms > threshold &&
-      (secondary || t - this.lastAttack > (gap ? 0.072 : 0.094)) &&
-      (gap || quiet || rise > 0.225 || transient || (strike && hit))
+      (fresh || secondary || t - this.lastAttack > (gap ? 0.072 : 0.094)) &&
+      (fresh || gap || quiet || rise > 0.225 || transient || (strike && hit))
     ) {
       this.sequence = t - this.lastAttack < 0.35 ? this.sequence + 1 : 1
       this.lastAttack = t
@@ -80,7 +135,15 @@ export class Onsets {
         strength: clip(Math.max(rise, 1 - previous / rms)),
 
         transient,
-        strike,
+        strike: strike || fresh,
+        phaseHit: fresh,
+        novel:
+          fresh &&
+          !secondary &&
+          !(
+            age > (gap ? 0.072 : 0.094) &&
+            (gap || quiet || rise > 0.225 || transient || (strike && hit))
+          ),
         lift,
         gap,
       }

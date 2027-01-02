@@ -1,6 +1,6 @@
 {
   "name": "ivory",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "琴序 Pianora 钢琴练习正式版",
   "scripts": {
     "test": "node --test",

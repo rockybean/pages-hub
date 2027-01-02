@@ -1,8 +1,20 @@
 # 琴序 Pianora
 
-**V1.1.0 · 琴序新纪元**　[新旧测试与截图](public/report.html) · [许可](THIRD_PARTY.md) · [更新记录](CHANGELOG.md)
+**V1.1.1 · 琴声不息**　[新旧测试与截图](public/report.html) · [许可](THIRD_PARTY.md) · [更新记录](CHANGELOG.md)
 
 沿用 pages-hub 的 Pianora 目录和发布历史。保留乐谱、旧报告和浏览器存储。现有 16 首作品、168 个曲目章节、23 节系统练习、13 个多音实验和 10 类原有技巧任务，另附《致爱丽丝》9 小节入门编配。其余 16 首为教学规划。
+
+## 琴声不息
+
+- 从曲库点「聆听」开始。整曲由同一个原生音频元素播放，可切换到其他栏目。点击底部封面展开，在「队列」调整顺序、指定下一首、切换收藏列表和设置睡眠定时。关闭播放栏会结束本次聆听。
+- 在设置的「音乐播放」选择后台偏好、记忆位置和默认模式。原位置仅在主动点击后续播。进入练习或连接钢琴会暂停聆听。音量受系统限制时请使用设备音量键。系统挂起脚本可能推迟定时停止或阻止下一曲，内嵌页面受限时可用 Safari 打开原站。
+- [测试数据、对照和设备边界](validation/V111.md) · [隐藏标签事件](validation/v111/background.txt) · [旧版报告](public/report-110.html)。桌面 Chromium 验证连续五首和循环，iPad 与手机锁屏待实测。120、180 BPM 高速录音混合测试有改善，仍低于目标，复杂和弦建议优先接 MIDI。
+
+### 复测说明
+
+运行 npm ci、npm test、npm run build。用 npm run preview 提供 dist，并将 URL 环境变量设为该根地址。scripts/media111.js 检查播放、队列、恢复、网络和布局。compat111.js 检查 iframe 和降级。concert111.js 检查 16 首实播。background111.js 需要系统 Chromium 和真实的隐藏标签环境。若驱动强制模拟聚焦，必须关闭该选项，脚本会验证 document.hidden。运行时需数分钟。
+
+媒体已随项目提供。仅在重新制谱时，启动开发服务，用 node scripts/render111.js output http://localhost:8960/ 从本地音色和谱面重建音频及系统封面，需 FFmpeg。识音测试沿用 [采样与外部模型方法](validation/METHOD110.md)。fast110.js、mixed111.js 可用 BASE 指向指定版本 dsp.js，参数为样本目录、输出 JSON，混合测试另需 AirConditioner WAV。报告由 python scripts/report111.py 据归档结果生成。
 
 ## 琴序新纪元
 
