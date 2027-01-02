@@ -1,7 +1,7 @@
 import forest from './forest.json' with { type: 'json' }
 import { features } from './projection.js'
-export function infer(peaks, a) {
-  return features(peaks, a)
+export function infer(peaks, a, rows = features(peaks, a)) {
+  return rows
     .map(({ vec, ...note }) => {
       let score = forest.bias
       for (const tree of forest.trees) {

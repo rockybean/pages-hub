@@ -1,3 +1,4 @@
+import { writtenMidi } from './pitch.js'
 import { unite } from './attacks.js'
 import { courses } from './curriculum.js'
 import { additions } from './repertoire'
@@ -194,10 +195,11 @@ export async function score(work, width, settings) {
         }
         if (!el.querySelector('pitch') || el.querySelector('tie[type=stop]'))
           continue
-        const m =
-          (Number(el.querySelector('octave').textContent) + 1) * 12 +
-          'C D EF G A B'.indexOf(el.querySelector('step').textContent) +
-          Number(el.querySelector('alter')?.textContent || 0)
+        const m = writtenMidi(
+          el.querySelector('step').textContent,
+          el.querySelector('octave').textContent,
+          el.querySelector('alter')?.textContent || 0,
+        )
         const key = Math.round((measures[i].q + prev / div) * 24) + ':' + m
         const v = Number(el.querySelector('voice')?.textContent)
         const part =

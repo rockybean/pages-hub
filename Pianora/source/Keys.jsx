@@ -1,8 +1,9 @@
+import { black } from './pitch.js'
 import React, { useState, useEffect, useRef } from 'react'
 import { name, emit, strike, loadPiano, context } from './audio'
 import { Icon } from './art'
 const keys = Array.from({ length: 88 }, (_, i) => i + 21)
-const black = (m) => [1, 3, 6, 8, 10].includes(m % 12)
+
 const whites = keys.filter((m) => !black(m))
 const x = (m) => whites.indexOf(black(m) ? m - 1 : m) + (black(m) ? 1 : 0.5)
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v))
@@ -151,7 +152,7 @@ export default function Keys({
       onsetConfidence: 1,
       strength: 0.68,
     }
-    const stop = strike(m, volume, warn)
+    const stop = strike(m, warn)
     voices.current.set(id, { event, stop })
     emit('input', event)
     update()

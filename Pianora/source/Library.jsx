@@ -37,8 +37,15 @@ function Cards({ list, music, detail, learn, history }) {
   return (
     <section className="shelf">
       {list.map((w) => (
-        <div className="album" key={w.id}>
-          <button className="albumTitle" onClick={() => detail(w)}>
+        <div
+          className={'album' + (w.id === music.id ? ' currentTrack' : '')}
+          key={w.id}
+        >
+          <button
+            className="albumTitle"
+            onClick={() => detail(w)}
+            title={w.title + ' · ' + w.sub}
+          >
             <Cover id={w.id} />
             <div>
               <small>
@@ -50,7 +57,9 @@ function Cards({ list, music, detail, learn, history }) {
             </div>
           </button>
           <div className="line">
-            <small>{progress(w, history)}</small>
+            <small title={progress(w, history)}>
+              {progress(w, history).replace(' 课已跟弹或独奏', ' 课')}
+            </small>
             <div>
               <Heart music={music} id={w.id} />
               <button
@@ -76,10 +85,17 @@ function Cards({ list, music, detail, learn, history }) {
 }
 export function Library(props) {
   const { music, history } = props
-  const [query, find] = useState(''),
-    [author, by] = useState(''),
-    [level, lvl] = useState(''),
-    [tab, filter] = useState('全部')
+  const saved = JSON.parse(sessionStorage.getItem('pianora.library') || '{}')
+  const [query, find] = useState(saved.query || ''),
+    [author, by] = useState(saved.author || ''),
+    [level, lvl] = useState(saved.level || ''),
+    [tab, filter] = useState(saved.tab || '全部')
+  React.useEffect(() => {
+    sessionStorage.setItem(
+      'pianora.library',
+      JSON.stringify({ query, author, level, tab }),
+    )
+  }, [query, author, level, tab])
   let list = works.filter(
     (w) =>
       (!level || w.level === level) &&
@@ -133,7 +149,8 @@ export function Library(props) {
           <option value="">全部难度</option>
           <option>启蒙</option>
           <option>初级</option>
-          <option>中级</option><option>高级</option>
+          <option>中级</option>
+          <option>高级</option>
         </select>
         <select
           value={author}

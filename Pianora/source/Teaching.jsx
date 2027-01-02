@@ -1,4 +1,5 @@
-import {Path} from "./Path"
+import { black } from './pitch.js'
+import { Path } from './Path'
 import React, { useState, useEffect } from 'react'
 import { works } from './score'
 import { Icon } from './art'
@@ -143,7 +144,8 @@ export function Courses({ open, history }) {
     <>
       <div className="kicker">Piano Studies</div>
       <h1>专业课程</h1>
-      <Path open={open} history={history}/><h2>曲目专项</h2>
+      <Path open={open} history={history} />
+      <h2>曲目专项</h2>
       <p>按技术选择练习。进入后先看谱、聆听，再用自己的钢琴完成任务。</p>
       <div className="studies">
         {topics.map(([title, k, bar, end, hand, goal, kind], i) => {
@@ -200,7 +202,7 @@ const quiz = {
 }
 function Movement({ kind, unit, active, step }) {
   const notes = unit.flatMap((g) => g.keys)
-  const black = (m) => [1, 3, 6, 8, 10].includes(m % 12)
+
   const low = Math.max(21, Math.floor(Math.min(...notes) / 12) * 12)
   const high = Math.min(108, Math.ceil(Math.max(...notes) / 12) * 12 + 2)
   const keys = Array.from({ length: high - low + 1 }, (_, i) => low + i)
@@ -397,11 +399,11 @@ export function Coach({ lesson, topic, work, seq, cfg, listen, hide, heard }) {
   )
 }
 
-export function FingerGuide() {
+export function FingerGuide({ active, left }) {
   return (
-    <details>
+    <details open={active != null || undefined}>
       <summary>建议指法 · 手指编号</summary>
-      <svg viewBox="0 0 290 121" width="100%">
+      <svg viewBox="0 0 290 121" width="100%" style={{ maxHeight: 145 }}>
         {[0, 1].map((side) => (
           <g
             key={side}
@@ -427,6 +429,9 @@ export function FingerGuide() {
                 textAnchor="middle"
                 fill="#365b4c"
                 stroke="none"
+                className={
+                  active === n && side === Number(!left) ? 'fingerActive' : ''
+                }
                 fontSize="13"
               >
                 {n}

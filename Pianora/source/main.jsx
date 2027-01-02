@@ -38,10 +38,12 @@ import '@fontsource/cormorant-garamond/latin-600.css'
 import './style.css'
 import './design.css'
 import './journey.css'
+import AudioPanel from './AudioPanel'
+import './ivory.css'
 import { useMusic, Concert, time } from './Music'
 import { Home, Detail, Library, lessonOptions, passed } from './Library'
 import { Courses, technique } from './Teaching'
-import { musicLevel } from './audio'
+import { configureAudio } from './audio'
 export function useBus(event, fn) {
   const callback = ref(fn)
   callback.current = fn
@@ -78,7 +80,8 @@ const defaults = {
   zoom: 1,
   spacing: 10,
   speed: 75,
-  volume: 0.7,
+  volume: 0.85,
+  master: 1,
   tick: 0.45,
   tolerance: 145,
   hint: true,
@@ -450,7 +453,7 @@ function Setup({ cfg, save, status, error, link, fail, cancel, virtual }) {
       precision: deep,
       calibratedAt: Date.now(),
       thresholds: [0.55, 0.55, 0.65],
-      engine: '3.0',
+      engine: '3.2',
     }
     const next = {
       ...cfg,
@@ -910,7 +913,16 @@ export function Modal({ title, close, children }) {
     </div>
   )
 }
-function Preferences({ studio, cfg, update, restart, history, diagnose, lab }) {
+function Preferences({
+  stop,
+  studio,
+  cfg,
+  update,
+  restart,
+  history,
+  diagnose,
+  lab,
+}) {
   return (
     <>
       <button className="on" onClick={diagnose}>
@@ -963,17 +975,13 @@ function Preferences({ studio, cfg, update, restart, history, diagnose, lab }) {
       {[
         ['zoom', '谱面缩放', 0.7, 1.7, 0.1],
         ['spacing', '谱表间距', 4, 24, 1],
-        ['uiVol', '界面音量', 0, 1, 0.05],
-        ['voiceVol', '中文讲解音量', 0, 1, 0.05],
-        ['volume', '钢琴播放音量', 0, 1, 0.05],
-        ['tick', '节拍器音量', 0, 1, 0.05],
         ['speed', '默认速度 %', 25, 125, 5],
         ['a', '基准音 Hz', 420, 460, 0.1],
         ['latency', '额外延迟补偿 ms', 0, 350, 5],
         ['tolerance', '和弦容差 ms', 65, 280, 5],
       ].map(([k, label, min, max, step]) => (
         <React.Fragment key={k}>
-          {k === 'uiVol' && <h3>声音</h3>}
+          {k === 'speed' && <AudioPanel {...{ cfg, update, studio, stop }} />}
           {k === 'speed' && <h3>练习与设备参数</h3>}
           <label>
             {label}　{cfg[k]}
@@ -1095,7 +1103,11 @@ function Analysis({ report: r }) {
 function App() {
   const [span, rangeMode] = state('智能')
   const [stored, save] = useLocal('config', defaults),
-    cfg = { ...defaults, ...stored },
+    cfg = {
+      ...defaults,
+      ...stored,
+      musicVol: stored.musicVol ?? stored.volume ?? defaults.volume,
+    },
     [level, setLevel] = useLocal('level', 0),
     [history, updateHistory] = state([]),
     [savedLast, resume] = useLocal('last', null)
@@ -1130,8 +1142,8 @@ function App() {
   const file = ref(),
     music = useMusic(cfg, go)
   effect(() => {
-    musicLevel(cfg.volume)
-  }, [cfg.volume])
+    configureAudio(cfg)
+  }, [stored])
   effect(() => {
     function check() {
       offlineSet(!navigator.onLine)
@@ -1151,6 +1163,11 @@ function App() {
       window.removeEventListener('focus', check)
     }
   }, [])
+  const libraryY = ref(0)
+  React.useLayoutEffect(() => {
+    if (view === '曲目图书馆')
+      window.scrollTo({ top: libraryY.current, behavior: 'instant' })
+  }, [view])
   function go(v) {
     if (
       v === '设备配置' ||
@@ -1163,7 +1180,8 @@ function App() {
       disconnect()
       cancelVoice()
       fail('')
-      window.scrollTo(0, 0)
+      if (view === '曲目图书馆') libraryY.current = window.scrollY
+      if (v !== '曲目图书馆') window.scrollTo({ top: 0, behavior: 'instant' })
     }
     close()
     nav(v)
@@ -1339,6 +1357,7 @@ function App() {
           music.loading ||
           b.closest('.klavier') ||
           b.closest('.voice') ||
+          b.closest('.audioPanel') ||
           /启用麦克风|开始跟弹|连接设备/.test(b.textContent)
         )
           return
@@ -1448,8 +1467,8 @@ function App() {
                 <Concert
                   music={music}
                   go={go}
-                  volume={cfg.volume}
-                  setVolume={(volume) => save({ ...cfg, volume })}
+                  volume={cfg.musicVol}
+                  setVolume={(musicVol) => save({ ...cfg, musicVol })}
                 />
               ) : (
                 <main key={view} className="home">
@@ -1625,7 +1644,15 @@ function App() {
                   )}
                 </main>
               )}
-              {mini && <Concert mini music={music} go={go} />}
+              {mini && (
+                <Concert
+                  mini
+                  music={music}
+                  go={go}
+                  volume={cfg.musicVol}
+                  setVolume={(musicVol) => save({ ...cfg, musicVol })}
+                />
+              )}
               <nav>
                 {Object.entries(options).map(([v, i]) => (
                   <button
@@ -1653,6 +1680,7 @@ function App() {
         <Modal title={modal} close={close}>
           {modal === '设置' ? (
             <Preferences
+              stop={music.stop}
               studio={studio}
               lab={() => {
                 music.stop()
@@ -1936,14 +1964,14 @@ function App() {
   )
 }
 function Replay({ url, report }) {
-  effect(() => () => blockPlayback(false), [])
+  effect(() => () => blockPlayback(false, 'replay'), [])
   const [bar, position] = state(null)
   return (
     <div>
       <audio
         controls
-        onPlay={() => blockPlayback(true)}
-        onPause={() => blockPlayback(false)}
+        onPlay={() => blockPlayback(true, 'replay')}
+        onPause={() => blockPlayback(false, 'replay')}
         src={url}
         onTimeUpdate={(e) => {
           const time = report.date + e.target.currentTime * 1000

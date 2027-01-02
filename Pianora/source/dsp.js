@@ -1,4 +1,6 @@
-import { mergeChord } from './engine/ensemble.js'
+import { features } from './engine/projection.js'
+import { temporalVote, compact } from './engine/temporal.js'
+import { mergeChord, ensembleFeatures } from './engine/ensemble.js'
 import { separate } from './engine/overlap.js'
 import { distinctNotes } from './engine/consensus.js'
 import { hz } from './engine/projection.js'
@@ -81,6 +83,7 @@ export class Detector {
       this.rms > threshold || ready
         ? this.spectrum(ready ? age - 0.105 : 0)
         : []
+    let audit
     const events = this.tracker.observe(peaks, t, threshold, this.a)
     let preview = []
     if (review) {
@@ -98,7 +101,8 @@ export class Detector {
           threshold,
         )
         const fresh = this.model(delta, this.a)
-        const added = this.model(late, this.a).filter(
+        const reviewRaw = this.model(late, this.a)
+        const added = reviewRaw.filter(
           (n) =>
             !prev.keys.includes(n.m) &&
             !prev.keys.includes(n.m - 12) &&
@@ -118,6 +122,13 @@ export class Detector {
                   [12, 19, 24].includes(Math.abs(n.m - m)),
                 ))),
         )
+        if (added.length)
+          audit = {
+            raw: compact(reviewRaw),
+            filtered: compact(added),
+            late: true,
+            t: prev.t + 0.068,
+          }
         if (added.length)
           events.push(
             ...this.tracker.accept(
@@ -149,7 +160,10 @@ export class Detector {
       const other = decompose(earlier, this.a, threshold * 0.65)
       const peak = Math.max(0, ...peaks.map((p) => p.v))
       const level = Math.max(0, ...current.map((p) => p.v))
-      const raw = this.model(current, this.a)
+      const fitRows =
+        this.model === infer ? features(current, this.a) : undefined
+      const raw = this.model(current, this.a, fitRows)
+      audit = { raw: compact(raw), onset: attack.strength, t: attack.t }
       let notes =
         level >= Math.max(peak * 0.155, threshold * 1.2)
           ? filter(raw, current, attack, this.a)
@@ -217,7 +231,10 @@ export class Detector {
               Math.round(this.rate * (age - 0.105))) /
             this.rate,
         })
-      if (!this.light)
+      // Reuse the costly steady dictionary fit. Temporal features are
+      // appended only after the first classifier has finished reading.
+      if (!this.light && notes.length && (!this.active.size || attack.gap)) {
+        const rows = ensembleFeatures(current, onsetFrame, this.a, fitRows)
         notes = mergeChord(
           notes,
           current,
@@ -226,7 +243,19 @@ export class Detector {
           raw,
           this.active,
           attack,
+          rows,
         )
+        notes = temporalVote(
+          notes,
+          current,
+          onsetFrame,
+          this.a,
+          this.active,
+          attack,
+          audit,
+          rows,
+        )
+      }
       notes = notes.filter(
         (n) =>
           !(
@@ -254,6 +283,7 @@ export class Detector {
           start: residual(this.spectrum(age - 0.06, true), attack.prior),
         }
       }
+      audit.filtered = compact(notes)
       events.push(
         ...this.tracker.accept(notes, attack, t, threshold, this.recent),
       )
@@ -264,6 +294,7 @@ export class Detector {
       noise: this.noise,
       t,
       preview,
+      audit,
       settled: ready,
       active: [...this.active.keys()],
     }

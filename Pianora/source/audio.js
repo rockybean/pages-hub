@@ -1,6 +1,7 @@
-export const name = (m) =>
-  ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'][m % 12] +
-  (Math.floor(m / 12) - 1)
+import { channel as route, configureAudio, voiceGain } from './mixer.js'
+import { name, nearest } from './pitch.js'
+export { configureAudio, name }
+export const monitoring = () => !!worker
 let waiting,
   watchdog,
   ctx,
@@ -62,8 +63,12 @@ function setPhase(text) {
   phase = text
   emit('phase', text)
 }
-export function blockPlayback(active) {
+const inhibitors = new Set()
+export function blockPlayback(value, owner = 'studio') {
+  if (value) inhibitors.add(owner)
+  else if (!inhibitors.delete(owner)) return
   if (!worker) return
+  const active = inhibitors.size > 0
   muteUntil = active ? Infinity : ctx.currentTime + 0.32
   worker.postMessage({ reset: true, until: muteUntil })
   emit('clear')
@@ -228,7 +233,7 @@ export async function connect(conf) {
       worker.postMessage({ capture: node.port }, [node.port])
     } catch {
       node.port.onmessage = ({ data }) => {
-        if (id !== epoch || data.t < muteUntil) return
+        if (id !== epoch || inhibitors.size || data.t < muteUntil) return
         if (ac.currentTime - data.t > 0.25) {
           drops++
           return
@@ -257,10 +262,14 @@ export async function connect(conf) {
     }, 125)
     worker.onmessage = ({ data }) => {
       if (data.initialized) {
-        if (id === epoch) source.connect(node)
+        if (id === epoch) {
+          if (inhibitors.size)
+            worker.postMessage({ reset: true, until: Infinity })
+          source.connect(node)
+        }
         return
       }
-      if (id !== epoch || data.t < muteUntil) return
+      if (id !== epoch || inhibitors.size || data.t < muteUntil) return
       if (ac.currentTime - data.t > 0.32) {
         drops++
         return
@@ -283,7 +292,7 @@ export async function connect(conf) {
         waiting = null
         emit('status', {
           engine:
-            'Piano Recognition Engine 3.1' + (conf.light ? ' · 轻量模式' : ''),
+            'Piano Recognition Engine 3.2' + (conf.light ? ' · 轻量模式' : ''),
           label: track.label || '麦克风',
           list,
           settings,
@@ -300,6 +309,7 @@ export async function connect(conf) {
       for (const e of data.events)
         emit('input', {
           ...e,
+          audit: !e.off ? data.audit : undefined,
           done: data.done,
           capture:
             performance.timeOrigin +
@@ -316,8 +326,8 @@ export function recorder() {
 }
 const buffers = new Map(),
   loading = new Map(),
-  voices = new Set()
-const nearest = (m) => Math.round(m / 3) * 3
+  voices = new Map()
+
 const key = (n) =>
   nearest(n.m) + 'v' + (n.vel < 0.47 ? 4 : n.vel > 0.81 ? 14 : 8)
 export async function loadPiano(notes, progress, activate = true) {
@@ -355,20 +365,18 @@ export async function loadPiano(notes, progress, activate = true) {
   )
 }
 export function silence() {
-  voices.forEach((v) => {
+  voices.forEach((gain, v) => {
     try {
-      v.stop()
+      const now = v.context.currentTime
+      if (gain.cancelAndHoldAtTime) gain.cancelAndHoldAtTime(now)
+      else gain.cancelScheduledValues(now)
+      gain.linearRampToValueAtTime(0, now + 0.012)
+      v.stop(now + 0.015)
     } catch {}
   })
   voices.clear()
 }
-let musicGain,
-  level = 0.7
-export function musicLevel(v) {
-  level = v
-  if (musicGain) musicGain.gain.setTargetAtTime(v, ctx.currentTime, 0.03)
-}
-export function sound(n, when, duration, volume, channel, offset = 0) {
+export function sound(n, when, duration, trim = 1, channel, offset = 0) {
   const ac = context(),
     src = ac.createBufferSource(),
     gain = ac.createGain(),
@@ -377,30 +385,29 @@ export function sound(n, when, duration, volume, channel, offset = 0) {
   src.buffer = buffers.get(key(n))
   src.playbackRate.value = 2 ** ((n.m - nearest(n.m)) / 12)
   filter.frequency.value = 2500 + vel * 10500
-  gain.gain.value =
-    volume * Math.sqrt(vel) * (vel > 0.81 ? 0.61 : vel < 0.47 ? 0.87 : 0.72)
-  gain.gain.setTargetAtTime(0.00001, when + duration, 0.085)
-  if (channel && !musicGain) {
-    musicGain = ac.createGain()
-    musicGain.gain.value = level
-    musicGain.connect(ac.destination)
-  }
+  gain.gain.value = trim * voiceGain(n, channel === 'music')
+  gain.gain.setTargetAtTime(0, when + duration, 0.085)
   src
     .connect(filter)
     .connect(gain)
-    .connect(channel ? musicGain : ac.destination)
+    .connect(route(ac, channel || 'piano'))
   src.start(
     when,
     Math.min(src.buffer.duration, offset * src.playbackRate.value),
   )
   src.stop(when + duration + 0.55)
-  voices.add(src)
+  voices.set(src, gain.gain)
   src.onended = () => voices.delete(src)
   return () => {
     if (!voices.has(src)) return
+    if (when > ac.currentTime) {
+      src.stop()
+      voices.delete(src)
+      return
+    }
     const release = Math.max(when + 0.045, ac.currentTime)
     gain.gain.cancelScheduledValues(release)
-    gain.gain.setTargetAtTime(0.00001, release, 0.055)
+    gain.gain.setTargetAtTime(0, release, 0.055)
     src.stop(release + 0.34)
   }
 }
@@ -417,14 +424,13 @@ export function click(time, volume, accent) {
     x[i] =
       Math.sin((i / ac.sampleRate) * (accent ? 9300 : 6600)) *
       Math.exp((-i / ac.sampleRate) * 145) *
-      volume *
       0.36
   src.buffer = buf
-  src.connect(ac.destination)
+  src.connect(route(ac, 'tick'))
   src.start(time)
 }
 export const toggleLight = (light) => worker?.postMessage({ light })
-export function strike(m, volume, fail) {
+export function strike(m, fail) {
   const n = { m, vel: 0.68 }
   const ac = context()
   let stop,
@@ -433,7 +439,7 @@ export function strike(m, volume, fail) {
   const begin = () => {
     if (cancelled) return
     fail('')
-    stop = sound(n, ac.currentTime, 24, volume)
+    stop = sound(n, ac.currentTime, 24)
     if (lift) stop()
   }
   if (buffers.has(key(n))) begin()

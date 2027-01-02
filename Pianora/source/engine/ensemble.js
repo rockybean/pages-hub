@@ -23,10 +23,14 @@ function profile(peaks) {
     return [best, offset]
   }
 }
-export function ensembleFeatures(peaks, early, a = 440) {
+export function ensembleFeatures(
+  peaks,
+  early,
+  a = 440,
+  rows = features(peaks, a),
+) {
   const steady = profile(peaks),
     initial = profile(early)
-  const rows = features(peaks, a)
   for (const row of rows) {
     const { m, vec } = row,
       f0 = hz(m, a)
@@ -56,8 +60,13 @@ export function ensembleFeatures(peaks, early, a = 440) {
   return rows
 }
 import forest from './ensemble.json' with { type: 'json' }
-export function chordEvidence(peaks, early, a) {
-  return ensembleFeatures(peaks, early, a)
+export function chordEvidence(
+  peaks,
+  early,
+  a,
+  rows = ensembleFeatures(peaks, early, a),
+) {
+  return rows
     .map(({ vec, ...n }) => {
       let score = forest.bias
       for (const tree of forest.trees) {
@@ -70,11 +79,11 @@ export function chordEvidence(peaks, early, a) {
     })
     .sort((a, b) => b.confidence - a.confidence)
 }
-export function mergeChord(notes, peaks, early, a, raw, active, attack) {
+export function mergeChord(notes, peaks, early, a, raw, active, attack, rows) {
   if (!notes.length || (active.size && !attack.gap)) return notes
   const strong = notes.filter((n) => n.confidence >= 0.55)
   if (strong.length < 2) return notes
-  const candidates = chordEvidence(peaks, early, a)
+  const candidates = chordEvidence(peaks, early, a, rows)
   const keys = candidates.filter((n) => n.confidence >= 0.55)
   if (keys.length < 2) return notes
   // A single struck bass can excite a long train of very high partials.

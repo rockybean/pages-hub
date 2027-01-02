@@ -146,6 +146,44 @@ export function NoteAnalysis({ report }) {
           {latency.length} 音（含和弦等待）
         </p>
       )}
+      {report.events.some((e) => e.audit) && (
+        <details>
+          <summary>麦克风识别链路 · 置信度不代表准确率</summary>
+          <small>
+            实弹真值需同步 MIDI 或人工核对。此处显示检测值与谱面目标。
+          </small>
+          {report.events
+            .filter((e) => e.audit)
+            .map((e, i) => (
+              <p key={i}>
+                第 {e.bar} 小节 · {e.id} · 目标 {e.target?.map(name).join('、')}
+                <br />
+                {Object.entries({
+                  初判: e.audit.raw,
+                  复核: e.audit.temporal,
+                  过滤后: e.audit.filtered,
+                }).map(
+                  ([k, rows]) =>
+                    rows && (
+                      <span key={k}>
+                        {k}{' '}
+                        {rows
+                          .map(
+                            ([m, v]) =>
+                              name(m) + ' ' + Math.round(v * 100) + '%',
+                          )
+                          .join(' / ') || '无'}
+                        <br />
+                      </span>
+                    ),
+                )}
+                起音 {Math.round(e.onsetConfidence * 100)}% ·{' '}
+                {Math.round(e.done - e.capture)} ms · {name(e.m)}{' '}
+                {e.feedbackState} · {e.verdict}
+              </p>
+            ))}
+        </details>
+      )}
       {errors.map((e, i) => (
         <p key={i}>
           第 {e.bar} 小节 · {e.verdict}

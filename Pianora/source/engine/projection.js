@@ -7,9 +7,7 @@ export const alternate = steinway.map((partials, i) => {
   if (m >= 96)
     return {
       m,
-      partials: [
-        [440 * 2 ** ((m - 69) / 12) * (1 + 0.012 + 0.0016 * (m - 96)), 1],
-      ],
+      partials: [[hz(m) * (1 + 0.012 + 0.0016 * (m - 96)), 1]],
     }
   return { m, partials }
 })
@@ -21,7 +19,8 @@ export const templates = Array.from({ length: 88 }, (_, i) => {
     partials: bank[b].map(([f, w]) => [f * 2 ** ((i - b * 3) / 12), w]),
   }
 })
-export const hz = (m, a = 440) => a * 2 ** ((m - 69) / 12)
+export { hz }
+import { hz } from '../pitch.js'
 const clip = (x) => Math.min(1, Math.max(0, x))
 // Cache only the latest tuning for each fixed dictionary. The estimators
 // share a spectral basis but have different sparsity penalties.
