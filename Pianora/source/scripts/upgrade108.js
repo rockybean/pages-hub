@@ -13,8 +13,8 @@ try {
   const errors = []
   p.on('pageerror', (e) => errors.push(e))
   p.setDefaultTimeout(16000)
-  const base = 'http://127.0.0.1:8981/pages-hub/Pianora/'
-  let port = 8980
+  const base = 'http://127.0.0.1:8991/pages-hub/Pianora/'
+  let port = 8990
   await p.route(base + '**', async (route) => {
     const r = await p.request.get(
       'http://127.0.0.1:' +
@@ -56,9 +56,9 @@ try {
   await label('返回')
   await click('演奏档案')
   const rows = await read()
-  assert.equal(rows[0].version, '1.0.7')
+  assert.equal(rows[0].version, '1.0.8')
   const last = await p.evaluate(() => localStorage.getItem('pianora:last'))
-  port = 8981
+  port = 8991
   await p.reload()
   await click('个人能力档案')
   await p.getByText(/已保存 1 次练习/).waitFor()
@@ -72,10 +72,10 @@ try {
   await p.locator('.sheet svg').first().waitFor()
   await label('返回')
   await label('设置')
-  assert.match(await p.locator('article').innerText(), /1.0.8 · 自由琴房/)
+  assert.match(await p.locator('article').innerText(), /1.0.9 · 象牙之美/)
   assert.deepEqual(errors, [])
   console.log(
-    'V107 practice restored on V108 with unchanged IDB record and saved position',
+    'V108 practice restored on V109 with unchanged IDB record and saved position',
   )
 } finally {
   await b.close()

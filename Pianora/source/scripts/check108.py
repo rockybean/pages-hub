@@ -11,7 +11,8 @@ assert any(app['build'] in p.read_text() for p in (root/'assets').glob('index-*.
 titles='star ode bach elise minuet farmer arabesque moonlight minor melody candour rain turca'.split()
 for key in titles:
  cover=xml.parse(root/'covers'/(key+'.svg')).getroot()
- assert cover.get('width')=='300' and cover.get('height')=='400'
+ assert cover.get('width')=='240' and cover.get('height')=='320'
+ assert not list(cover.iter('{http://www.w3.org/2000/svg}text'))
  assert xml.parse(root/'scores'/(key+'.musicxml')).find('part/measure/note') is not None
 for p in root.rglob('*.svg'):xml.parse(p)
 audio=list((root/'audio').glob('*.mp3'))

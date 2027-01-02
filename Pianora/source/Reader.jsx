@@ -44,7 +44,7 @@ export default function Reader({ work }) {
       .getPage(page)
       .then(async (p) => {
         if (cancel) return
-        const c = canvas.current,
+        const c = document.createElement('canvas'),
           v = p.getViewport({ scale: 1 }),
           width = box.current.clientWidth * zoom,
           scale = Math.min(
@@ -58,6 +58,15 @@ export default function Reader({ work }) {
         job = p.render({ canvasContext: c.getContext('2d'), viewport })
         await job.promise
         if (!cancel) {
+          const visible = canvas.current
+          visible.width = c.width
+          visible.height = c.height
+          visible.style.width = c.style.width
+          visible.getContext('2d').drawImage(c, 0, 0)
+          visible.classList.remove('ready109')
+          requestAnimationFrame(() => {
+            if (!cancel) visible.classList.add('ready109')
+          })
           info('')
           box.current.scrollTo(0, 0)
         }
@@ -125,7 +134,7 @@ export default function Reader({ work }) {
       </div>
       {msg}
       <div ref={box} className="paperView">
-        <canvas key={page} ref={canvas} />
+        <canvas ref={canvas} />
       </div>
     </section>
   )

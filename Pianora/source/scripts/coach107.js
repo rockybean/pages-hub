@@ -7,7 +7,7 @@ const b = await chromium.launch({
   args: ['--no-sandbox'],
 })
 const url = process.env.URL || 'http://127.0.0.1:8972/'
-const out = 'validation/v107/'
+const out = 'validation/v109/'
 const reports = {}
 try {
   for (const who of (process.env.WHO || 'beginner chord rhythm').split(' ')) {

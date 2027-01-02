@@ -1,13 +1,15 @@
 import React from 'react'
 const paths = {
+  volume: 'M3 9h4l6-5v16l-6-5H3zM16 9q3 3 0 6M19 6q6 6 0 12',
+  record:
+    'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
   listen:
-    'M3 16v-4a9 9 0 1 1 18 0v4M3 13h4v8H5q-2 0-2-2zM21 13h-4v8h2q2 0 2-2z',
-  heart:
-    'M12 21C8 18 2 14 2 8.6A5.6 5.6 0 0 1 12 5a5.6 5.6 0 0 1 10 3.6C22 14 16 18 12 21Z',
+    'M3 14v-2a9 9 0 0 1 18 0v2M3 13h4v7H5a2 2 0 0 1-2-2Zm18 0h-4v7h2a2 2 0 0 0 2-2Z',
+  heart: 'M12 20.4 4.1 13A5.5 5.5 0 0 1 12 5.4 5.5 5.5 0 0 1 19.9 13Z',
   queue: 'M3 6h18M3 12h12M3 18h9m5-4v7l5-3.5Z',
   voice: 'M3 9h4l6-5v16l-6-5H3zM16 8q4 4 0 8M19 5q7 7 0 14',
   search: 'M17 10a7 7 0 1 0-14 0 7 7 0 1 0 14 0m-2 5 6 6',
-  keys: 'M2 5h20v14H2zM7 13v6m5-14v14m5-6v6M5.6 5v8h2.8V5m7.2 0v8h2.8V5',
+  keys: 'M2.5 5.5h19v13h-19zM7 13v5.5M12 6v12m5-5v5.5M5.6 6v7h2.8V6m7.2 0v7h2.8V6',
   left: 'M20 5H4v14h16zM9 5v14M14 5v14M5 7h3v10H5z',
   right: 'M20 5H4v14h16zM9 5v14M14 5v14M16 7h3v10h-3z',
   shuffle:
@@ -19,22 +21,22 @@ const paths = {
   help: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 5 2c-1 1-2 1-2 3m0 3h.01',
   settings:
     'm10 2-.6 2.2-2.2 1.3L5 5 3 8.5 4.6 10v4L3 15.5 5 19l2.2-.5 2.2 1.3L10 22h4l.6-2.2 2.2-1.3 2.2.5 2-3.5-1.6-1.5v-4L21 8.5 19 5l-2.2.5-2.2-1.3L14 2z M15.4 12a3.4 3.4 0 1 1-6.8 0 3.4 3.4 0 1 1 6.8 0',
-  mic: 'M8.4 5.6a3.6 3.6 0 1 1 7.2 0v5.3a3.6 3.6 0 0 1-7.2 0zM8.5 7h1.9m3.2 0h1.9M5 10v1a7 7 0 1 0 14 0v-1M12 18v3.5m-3 0h6',
+  mic: 'M8 7a4 4 0 1 1 8 0v4a4 4 0 0 1-8 0zM8 8h1.6m4.8 0H16M5 10v1a7 7 0 1 0 14 0v-1M12 18v3m-3 0h6',
   midi: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M7 12h.2M9 9h.2M12 7h.2M15 9h.2M17 12h.2M12 18v3',
   close: 'M5 5l14 14M19 5 5 19',
-  home: 'M3 10l9-8 9 8v11h-7v-7h-4v7H3z',
-  library: 'M4 4v16M8 4v16m4-16v16m3-15 5 14',
-  book: 'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6v14',
-  file: 'M4 14v6h16v-6M12 16V3m-6 6 6-6 6 6',
+  home: 'M3 10.5 12 3l9 7.5M5 9v11h14V9M9 14v6m3-6v6m3-6v6',
+  library: 'M3 4h4v16H3zM7 6h4v14H7M3 8h4M3 16h4M13 6l4-1 4 14-4 1zM16 16l4-1',
+  book: 'M12 6Q7 3 2.5 5v14Q7 17 12 20q5-3 9.5-1V5Q17 3 12 6v14M6 9l3 .6m6 0 3-.6',
+  file: 'M4 15v4q0 1 1 1h14q1 0 1-1v-4M12 15V3M7 8l5-5 5 5',
   history: 'M3.4 10A9 9 0 1 1 5 17M3 4v6h6m3-3v5l3.5 2',
-  play: 'M6 4v16l14-8z',
-  pause: 'M8 5v14m8-14v14',
+  play: 'M6 4.5v15L19 12Z',
+  pause: 'M6.5 5h3v14h-3zM14.5 5h3v14h-3z',
   prev: 'M5 5v14M19 5 8 12l11 7z',
   next: 'M19 5v14M5 5l11 7-11 7z',
   loop: 'M3 11V9q0-3 3-3h14l-3-3m3 3-3 3m4 4v2q0 3-3 3H4l3 3m-3-3 3-3',
   full: 'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',
-  metro: 'M10 3h4l6 18H4zM6 17h12M12 17l8-12',
-  note: 'M9 17V6l11-3v12M9 17a3.5 2.5 0 1 1-7 0 3.5 2.5 0 1 1 7 0m11-2a3.5 2.5 0 1 1-7 0 3.5 2.5 0 1 1 7 0',
+  metro: 'M10 3h4l5.5 18h-15L10 3M6 17h12M12 17 20 4m-5 3 3 2M11 8h2',
+  note: 'M9 17V6L20 3v12M9 9l11-3M9 17a3.5 2.5 0 1 1-7 0 3.5 2.5 0 0 1 7 0M20 15a3.5 2.5 0 1 1-7 0 3.5 2.5 0 0 1 7 0',
 }
 export function Icon({ i, size = 21 }) {
   return (
@@ -46,7 +48,7 @@ export function Icon({ i, size = 21 }) {
       stroke="currentColor"
       strokeLinecap="round"
       strokeLinejoin="round"
-      strokeWidth="1.65"
+      strokeWidth="1.7"
       aria-hidden
     >
       <path d={paths[i]} />
@@ -324,23 +326,24 @@ export function Piano({ type: t }) {
     </svg>
   )
 }
+export const collection = {
+  star: '小星星',
+  ode: '欢乐颂',
+  bach: 'C 大调前奏曲',
+  elise: '致爱丽丝',
+  minuet: 'G 大调小步舞曲',
+  farmer: '快乐的农夫',
+  arabesque: '阿拉伯风格曲',
+  minor: 'G 小调小步舞曲',
+  melody: '旋律',
+  candour: '坦率',
+  rain: 'E 小调前奏曲',
+  turca: '土耳其进行曲',
+  moonlight: '月光奏鸣曲 · 第一乐章',
+}
 export function Cover({ id }) {
   const [failed, error] = React.useState('')
-  const title = {
-    star: '小星星',
-    ode: '欢乐颂',
-    bach: 'C 大调前奏曲',
-    elise: '致爱丽丝',
-    minuet: 'G 大调小步舞曲',
-    farmer: '快乐的农夫',
-    arabesque: '阿拉伯风格曲',
-    minor: 'G 小调小步舞曲',
-    melody: '旋律',
-    candour: '坦率',
-    rain: 'E 小调前奏曲',
-    turca: '土耳其进行曲',
-    moonlight: '月光奏鸣曲 · 第一乐章',
-  }[id]
+  const title = collection[id] || id
   return failed === id ? (
     <span className="cover backup">{title}</span>
   ) : (

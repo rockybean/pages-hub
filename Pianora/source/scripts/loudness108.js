@@ -153,7 +153,7 @@ try {
     results[id] = result
     console.log(id, result.lufs, result.truePeak)
     fs.writeFileSync(
-      'validation/v108/' + mode + '.json',
+      'validation/v109/' + mode + '.json',
       JSON.stringify(results, null, 2),
     )
   }

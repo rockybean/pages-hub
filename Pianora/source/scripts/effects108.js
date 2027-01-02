@@ -51,9 +51,9 @@ try {
     return result
   }, url)
   console.log(levels)
-  assert.equal(Object.keys(levels).length, 18)
+  assert.equal(Object.keys(levels).length, 19)
   assert.ok(Object.values(levels).every((x) => x > 0 && x < 1))
-  assert.equal(new Set(Object.values(levels)).size, 18)
+  assert.equal(new Set(Object.values(levels)).size, 19)
 } finally {
   await browser.close()
 }

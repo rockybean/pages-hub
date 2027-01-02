@@ -369,7 +369,7 @@ export function Room(props) {
             {[
               ['屏幕钢琴 · 自由弹奏', 'keys'],
               ['我的乐谱', 'book'],
-              ['演奏录音', 'history'],
+              ['演奏录音', 'record'],
               ['专业节拍器', 'metro'],
               ['音高检测', 'mic'],
             ].map(([t, i], j) => (

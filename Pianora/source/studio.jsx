@@ -791,12 +791,22 @@ function Player({
     }
     const g = seq[i]
     if (!g) return
-    const result = classify(
+    const verdict = classify(
       g,
       events,
       groupWindow(seq, i, work.id, tempo, cfg.tolerance, s.period),
     )
     const parts = breakdown(g, events)
+    // Missing microphone components are unverified. No full credit or
+    // ability penalty until the input supplies the whole chord.
+    const result =
+      verdict === '和弦缺音' && events.some((e) => e.source === 'mic')
+        ? '待确认'
+        : verdict
+    s.lastDetected = events
+      .filter((e) => !e.off)
+      .map((e) => name(e.m) + (confirmed(e) ? '' : ' ?'))
+      .join('、')
     s.observations.push(
       observation(g, parts, result, i, s.laps, events[0]?.delta),
     )
@@ -894,7 +904,11 @@ function Player({
       if (!test) {
         if (++s.uncertain >= 3) assist(true)
         paint('waiting')
-        say('这个音还未确认，请再试一次。')
+        say(
+          g.keys.length > 1 && stage < 2
+            ? summary + ' · 请一起重弹'
+            : '尚未确认，请再弹一次。',
+        )
       }
     } else {
       s.wrong++
@@ -949,7 +963,7 @@ function Player({
       if (test || !cfg.feedback) return
       if (++session.current.uncertain >= 3) assist(true)
       paint('')
-      say('这个音还未确认，请再试一次。')
+      say('尚未确认，请再弹一次。')
     }
   })
   useBus('preview', (ns) => {
@@ -1522,6 +1536,43 @@ function Player({
         <div className="rangebar">
           <button
             onClick={() => {
+              assist(false)
+              paint('')
+              light({})
+              say('请再弹一次。')
+            }}
+          >
+            重试
+          </button>
+          {session.current?.lastDetected && (
+            <button
+              onClick={() => say('最近检测 · ' + session.current.lastDetected)}
+            >
+              查看检测结果
+            </button>
+          )}
+          {!screen && (
+            <button
+              onClick={() => {
+                source(true)
+                assist(false)
+              }}
+            >
+              切换屏幕钢琴
+            </button>
+          )}
+          {!screen && cfg.type !== 3 && (
+            <button
+              onClick={() => {
+                halt(true, false, true)
+                recalibrate(target.keys[0], true)
+              }}
+            >
+              连接 MIDI
+            </button>
+          )}
+          <button
+            onClick={() => {
               halt(true, false, true)
               start(true, 'note')
             }}
@@ -1541,7 +1592,7 @@ function Player({
             <button
               onClick={() => {
                 halt(true, false, true)
-                recalibrate()
+                recalibrate(target.keys[0])
               }}
             >
               重新校准

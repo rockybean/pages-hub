@@ -1,3 +1,5 @@
+import { recoverOctave } from './engine/unison.js'
+import { cleanPeaks } from './engine/roomNoise.js'
 import { resolveIntervals } from './engine/octaves.js'
 import { compete } from './engine/competition.js'
 import { features } from './engine/projection.js'
@@ -35,39 +37,72 @@ export class Detector {
     this.active = this.tracker.active
     this.rms = this.recent = this.last = 0
     this.quiet = true
+    this.stable = 0
     this.attacks = []
     this.review = null
   }
   spectrum(offset = 0, short = false) {
     const buf = this.ring.tail
-    return (short ? this.short : this.long).peaks(
-      buf.subarray(0, buf.length - Math.round(this.rate * offset)),
+    return cleanPeaks(
+      (short ? this.short : this.long).peaks(
+        buf.subarray(0, buf.length - Math.round(this.rate * offset)),
+      ),
+      this.room,
+      this.noise,
     )
   }
   feed(block, t) {
     const rms = this.ring.append(block),
-      threshold = Math.max(0.00018, this.noise * this.gate)
+      // A variable room needs more attack evidence. Once an attack is
+      // isolated, use the quieter central level for its weaker partials.
+      ratio = this.room
+        ? Math.min(2.5, this.room.reference / this.room.noise)
+        : 1,
+      threshold = this.room
+        ? Math.max(0.00015, this.noise * Math.min(3.4, 1.85 * ratio))
+        : Math.max(0.00018, this.noise * this.gate),
+      trigger = this.room
+        ? Math.max(threshold, this.noise * this.gate * ratio)
+        : threshold
+    // After opening or resetting a calibrated input, a ringing tone or
+    // steady fan may look like a strike against the zero-filled history.
+    // Preserve candidates but require a full pre-attack flux history to score.
+    const priming = this.room && this.onsets.history.length < 5
     const next = this.onsets.detect(
       this.ring.tail,
       t,
       rms,
       this.rms,
       this.quiet,
-      threshold,
+      trigger,
       this.active.size < 2,
     )
     if (next) {
       this.review = null
+      next.priming = priming
       next.prior = this.quiet || next.gap ? [] : this.spectrum(0.02)
       this.attacks.push(next)
     }
-    this.quiet = rms < threshold
+    this.quiet = rms < trigger
     this.rms = Math.max(rms, this.rms * 0.85)
     this.recent = Math.max(
       rms,
       this.recent * Math.exp(-block.length / this.rate),
     )
-    if (rms < this.noise * 1.8) this.noise += 0.01 * (rms - this.noise)
+    if (!this.room && this.onsets.lastAttack < 0 && rms < this.noise * 1.8)
+      this.noise += 0.01 * (rms - this.noise)
+    else if (
+      !next &&
+      !this.attacks.length &&
+      !this.active.size &&
+      !this.review &&
+      rms < this.noise * 1.65 &&
+      t - this.onsets.lastAttack > 0.65
+    ) {
+      this.stable += block.length
+      if (this.stable > this.rate * 0.22)
+        this.noise += 0.004 * (rms - this.noise)
+    } else this.stable = 0
     const attack = this.attacks[0],
       age = t - attack?.t,
       ready = age >= 0.105,
@@ -276,6 +311,7 @@ export class Detector {
       )
       if (
         !this.light &&
+        !attack.priming &&
         !this.attacks.length &&
         notes.some((n) => n.confidence > 0.82) &&
         notes.some((n) => n.m < 85)
@@ -297,6 +333,33 @@ export class Detector {
         this.a,
         audit,
       )
+      if (!this.active.size && !attack.prior.length)
+        notes = recoverOctave(
+          notes,
+          fitRows,
+          current,
+          onsetFrame,
+          () => this.spectrum(age - 0.105, true),
+          this.a,
+          audit,
+        )
+      if (this.room && peak < trigger * 2.2) {
+        // Isolated noisy clicks and room fluctuations lack persistent
+        // harmonic support. Keep the candidates visible as uncertain.
+        for (const n of notes) {
+          if (
+            n.strength < trigger &&
+            (n.confidence < 0.94 ||
+              !other.some((o) => o.m === n.m) ||
+              !attack.early?.some((o) => o.m === n.m))
+          )
+            n.confidence = Math.min(0.5, n.confidence)
+        }
+      }
+      if (attack.priming) {
+        audit.priming = true
+        for (const n of notes) n.confidence = Math.min(0.5, n.confidence)
+      }
       audit.filtered = compact(notes)
       events.push(
         ...this.tracker.accept(notes, attack, t, threshold, this.recent),

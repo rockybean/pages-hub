@@ -104,7 +104,7 @@ try {
     )
     if (width === 1180 || width === 390)
       await p.screenshot({
-        path: 'validation/v107/mini-' + width + '.jpg',
+        path: 'validation/v109/mini-' + width + '.jpg',
         quality: 86,
       })
   }

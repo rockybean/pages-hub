@@ -210,6 +210,7 @@ export async function connect(conf) {
       if (!stream) audioRoute('playback')
       return false
     }
+    if (conf.measure) emit('survey', { state: 'init' })
     stream = s
     const track = s.getAudioTracks()[0],
       settings = track.getSettings()
@@ -242,6 +243,8 @@ export async function connect(conf) {
       light: conf.light,
       gate: [2.6, 3.1, 3.6][conf.type],
       noise: conf.noise,
+      measure: conf.measure,
+      room: conf.room?.device === settings.deviceId ? conf.room : null,
     })
     node = new AudioWorkletNode(ac, 'capture')
     let drops = 0,
@@ -289,6 +292,10 @@ export async function connect(conf) {
         return
       }
       if (id !== epoch || inhibitors.size || data.t < muteUntil) return
+      if (data.survey) {
+        emit('survey', data.survey)
+        return
+      }
       if (ac.currentTime - data.t > 0.32) {
         drops++
         return
@@ -311,7 +318,7 @@ export async function connect(conf) {
         waiting = null
         emit('status', {
           engine:
-            'Piano Recognition Engine 3.3' + (conf.light ? ' · 轻量模式' : ''),
+            'Piano Recognition Engine 3.4' + (conf.light ? ' · 轻量模式' : ''),
           label: track.label || '麦克风',
           list,
           settings,
