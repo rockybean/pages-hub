@@ -6,7 +6,8 @@
     "test": "node --test",
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "candidate": "vite build --mode candidate && node scripts/preview112.js"
   },
   "keywords": [],
   "author": "",

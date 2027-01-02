@@ -1470,3 +1470,24 @@ body:has(.diagnose)::after {
 .diagnose {
   contain: layout paint;
 }
+
+/* The additional practice shortcut only exists on the opt-in test build. */
+.recognitionTrial {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  text-align: center;
+  color: #365b4c;
+  margin: 8px auto 20px;
+}
+.recognitionTrial small {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+  color: #685d50;
+}
+.recognitionTrial button { min-height: 44px; font-size: 15px; }
+.trialTag { font: 13px sans-serif; letter-spacing: normal; }
+.arrival:has(.recognitionTrial) .hall { width: min(81dvh, 850px, 110vw); }

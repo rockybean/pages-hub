@@ -1,3 +1,4 @@
+import { libraryKey } from './storage'
 import { Today, PersonalSong } from './Coach'
 import { edition, lessonMode, rank, ranks } from './learning'
 import React, { useState } from 'react'
@@ -86,14 +87,14 @@ function Cards({ list, music, detail, learn, history }) {
 }
 export function Library(props) {
   const { music, history } = props
-  const saved = JSON.parse(sessionStorage.getItem('pianora.library') || '{}')
+  const saved = JSON.parse(sessionStorage.getItem(libraryKey) || '{}')
   const [query, find] = useState(saved.query || ''),
     [author, by] = useState(saved.author || ''),
     [level, lvl] = useState(saved.level || ''),
     [tab, filter] = useState(saved.tab || '全部')
   React.useEffect(() => {
     sessionStorage.setItem(
-      'pianora.library',
+      libraryKey,
       JSON.stringify({ query, author, level, tab }),
     )
   }, [query, author, level, tab])
@@ -287,6 +288,7 @@ export function Home(props) {
   const rec = recent || works[level]
   return (
     <>
+      {props.trialEntry}
       <div className={'hero room107' + (recent ? ' resuming' : '')}>
         {recent && works.includes(rec) && (
           <button

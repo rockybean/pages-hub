@@ -140,7 +140,15 @@ export default function AudioPanel({ cfg, update, studio, stop }) {
         )}
         <small>
           麦克风退出后如声音仍小，请检查系统媒体音量及蓝牙输出。此处测量演奏与试听输出，不包含原生整曲播放、系统语音和设备音量。
-          <a href="./report-111.html" target="_blank" rel="noreferrer">
+          <a
+            href={
+              import.meta.env.MODE === 'candidate'
+                ? './report.html'
+                : './report-111.html'
+            }
+            target="_blank"
+            rel="noreferrer"
+          >
             全曲响度与真峰值
           </a>
         </small>

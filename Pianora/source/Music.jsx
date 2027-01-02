@@ -132,7 +132,15 @@ export function MusicSettings({ m }) {
       <p role="status">{status}</p>
       <p>
         内嵌页面受限时，
-        <a href={__PIANORA__.site} target="_blank" rel="noopener noreferrer">
+        <a
+          href={
+            import.meta.env.MODE === 'candidate'
+              ? location.href
+              : __PIANORA__.site
+          }
+          target="_blank"
+          rel="noopener noreferrer"
+        >
           在 Safari 中打开
         </a>
         ，或将链接复制到 Safari。此检测无法验证锁屏播放。

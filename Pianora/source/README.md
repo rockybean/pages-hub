@@ -127,3 +127,11 @@ Node.js 22.12 以上，在本目录执行 `npm ci`、`npm run dev`。生产构�
 - 《C 大调前奏曲》BWV 846 参照 [Bach-Gesellschaft, XIV, 1866](https://imslp.org/wiki/Das_wohltemperierte_Klavier_I,_BWV_846-869_(Bach,_Johann_Sebastian))，音型和声部依据 [Mutopia 2011/09/12-5](https://github.com/MutopiaProject/MutopiaProject/blob/master/ftp/BachJS/BWV846/wtk1-prelude1/wtk1-prelude1.ly) 的 CC0 转录。35 小节，末和弦采用同时起音，力度与示范为教学处理。未复刻历史印本的全部演奏记号。
 - 钢琴采样使用 Alexander Holm 的 [Salamander Grand Piano V3](https://archive.org/details/SalamanderGrandPianoV3)，[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)，通过 @audio-samples/piano-mp3-velocity4、8、14 的 1.0.5 版获得。文件名中的升号改为 s。中等力度录音用于提取频谱模板。示范采用邻近采样移调、分层力度、释放包络。公开归属见 public/README.md。
 - [Verovio 6.5.0](https://github.com/rism-digital/verovio/tree/version-6.5.0) 按 LGPL-3.0 使用，经 npm 独立引入，无源代码修改，使用自带 Bravura 字体。Cormorant Garamond 来自 Fontsource，按 SIL OFL 许可使用。中文采用系统字体。
+
+### 在线试用识别重生
+
+[打开 V1.1.2 候选版](https://rockybean.github.io/pages-hub/Pianora/preview-1.1.2.html) · [查看测试报告](https://rockybean.github.io/pages-hub/Pianora/preview-1.1.2/report.html)
+
+欢迎页和琴房提供《土耳其进行曲》右手八度试弹。选中后按“开始跟弹”连接麦克风。试用记录、录音、设备设置与正式版隔离，只保存在本地。返回 [V1.1.1 正式版](https://rockybean.github.io/pages-hub/Pianora/) 可继续使用原有存档。
+
+构建使用 `PIANORA_PREVIEW_ROOT=/path/to/main/Pianora npm run candidate`，仅生成 preview-1.1.2.html 和对应子目录，复用正式版已有的乐谱和媒体。用本机 HTTP 服务托管 main 工作树，运行 `node scripts/check-preview112.js /path/to/turca.wav`。文件麦克风输入由 scripts/recognition112/turca.js 生成，不能用该结果推断实琴表现。

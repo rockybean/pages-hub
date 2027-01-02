@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import './progressive.css'
+import { trial } from './storage'
 export const buildInfo = __PIANORA__
 const { site, repo, version, name, build, builtAt, history, changes } =
   buildInfo
@@ -74,6 +75,11 @@ export function About({ studio }) {
         <br />
         发布时间　{date ? fmt(date) : '未获取到正式发布时间'}
       </small>
+      {trial && (
+        <p>
+          <a href="./">返回正式版</a> · 试用记录与正式版分开保存
+        </p>
+      )}
       <details>
         <summary>查看更新记录</summary>
         <ol>
@@ -97,7 +103,13 @@ export function About({ studio }) {
         </ol>
       </details>
       <a
-        href={'https://github.com/' + repo + '/tree/main/Pianora/source'}
+        href={
+          'https://github.com/' +
+          repo +
+          '/tree/' +
+          (trial ? 'feature/pianora-1.1.2' : 'main') +
+          '/Pianora/source'
+        }
         target="_blank"
         rel="noreferrer"
       >

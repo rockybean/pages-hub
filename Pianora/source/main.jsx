@@ -16,7 +16,7 @@ import React, {
 } from 'react'
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
-import { get, set, del, keys, localKey } from './storage'
+import { get, set, del, keys, localKey, trial, trialPath } from './storage'
 import { Icon, Piano, Cover } from './art'
 import {
   bus,
@@ -1273,7 +1273,9 @@ function App() {
     function check() {
       offlineSet(!navigator.onLine)
       if (navigator.onLine)
-        fetch('./version.json', { cache: 'no-store' })
+        fetch(trial ? trialPath + 'version.json' : './version.json', {
+          cache: 'no-store',
+        })
           .then((x) => x.json())
           .then((x) => suggest(newer(x)))
           .catch(() => {})
@@ -1502,7 +1504,39 @@ function App() {
     () => recommend(history, all, prefs, today, cfg.review),
     [history, prefs, extra, today, cfg.review],
   )
+  const trialEntry = trial && (
+    <section className="recognitionTrial">
+      <div>
+        <strong>
+          V{buildInfo.version} · {buildInfo.name}候选版
+        </strong>
+        <small>试用记录单独保存，识别结果仍需实机验证。</small>
+      </div>
+      <button
+        className="outlined"
+        onClick={() => {
+          localStorage.setItem(localKey('screen'), 'false')
+          open(
+            works.find((w) => w.id === 'turca'),
+            {
+              from: 52,
+              bar: 52,
+              end: 53,
+              hand: '右手',
+              savedTempo: 81,
+              mode: '等待跟弹',
+              chapter: -1,
+            },
+          )
+        }}
+      >
+        试弹《土耳其进行曲》右手八度
+        <Icon i="arrow" size={16} />
+      </button>
+    </section>
+  )
   const props = {
+    trialEntry,
     prefs,
     change,
     plan,
@@ -1596,6 +1630,7 @@ function App() {
       )}
       {view === '欢迎' ? (
         <Welcome
+          trialEntry={trialEntry}
           go={go}
           settings={settings}
           voice={
@@ -1637,6 +1672,7 @@ function App() {
             <button className="brand" onClick={() => go('琴房')}>
               <img src="./mark.svg" />
               琴序 <span>Pianora</span>
+              {trial && <small className="trialTag">候选版</small>}
             </button>
             <div className="row">
               {!setup && (
@@ -1905,7 +1941,11 @@ function App() {
           ) : modal === '使用帮助' ? (
             <>
               <p>
-                <a href="./report.html" target="_blank" rel="noreferrer">
+                <a
+                  href={trial ? trialPath + 'report.html' : './report.html'}
+                  target="_blank"
+                  rel="noreferrer"
+                >
                   查看识别测试报告
                 </a>
               </p>
