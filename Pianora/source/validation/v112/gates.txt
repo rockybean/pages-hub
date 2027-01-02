@@ -1,0 +1,11 @@
+PASS single 99.621% >= 98.00%
+PASS chord2 98.492% >= 97.00%
+FAIL octave 94.416% >= 96.00%
+PASS chord3 95.395% >= 95.00%
+PASS chord4 95.285% >= 92.00%
+FAIL 8- 82.504% >= 96.00%
+FAIL 12- 76.220% >= 93.00%
+FAIL confirmed conflict 7.207% <= 2.00%
+PASS wrong score accepted 0.000% <= 1.50%
+FAIL browser octave strict 66.667% >= 100.00%
+HOLD octave, 8-, 12-, confirmed conflict, browser octave strict

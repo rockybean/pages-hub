@@ -1,0 +1,11 @@
+Verified 883294dd3cbea002bac6a4ceb0d7deeef639e936 16 scores and covers, 90 audio files, all SVG and public assets
+HTML SHA-256 1749bd9a3564df53976d7ddd6e37120bc1fa6330840af5c401cf7136f710c5b1
+✔ 代表音和精密扫描分区一致，跳过或重复时间戳不可通过 (1.490594ms)
+ℹ tests 61
+ℹ suites 0
+ℹ pass 61
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8171.283989

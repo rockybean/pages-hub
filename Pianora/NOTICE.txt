@@ -518,3 +518,10 @@ SOFTWARE.
 
 verovio 6.5.0 LGPL-3.0-only
 https://www.npmjs.com/package/verovio/v/6.5.0
+
+V1.1.2 candidate. The onset network, octave classifier and attack profiles
+were fitted in this project from isolated Salamander Grand Piano V3 notes
+(Alexander Holm, CC BY 3.0, sources above) and University of Iowa Musical
+Instrument Samples (Lawrence Fritts). Training used layered, shifted and
+mixed notes. Additional Salamander layers 6, 10 and 12 were used only
+for validation. No third-party transcription model weights are distributed.
