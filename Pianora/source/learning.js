@@ -12,7 +12,7 @@ export const ranks = [
   '正在学习',
   '能够跟弹',
   '能够独立演奏',
-  '已经掌握',
+  '已经稳定掌握',
 ]
 export const independent = (lesson) =>
   ['独立', '主题考核'].includes(lesson?.[5])
@@ -32,18 +32,22 @@ export function rank(work, chapter, history) {
     (r) => r.edition === edition && r.id === work.id && r.chapter === chapter,
   )
   if (!reports.length) return 0
-  const complete = reports.filter((r) => r.pass)
+  const valid = reports.filter(
+    (r) => !r.stats?.pending && !r.interrupted && !r.unresolved && !r.skipped,
+  )
+  const complete = valid.filter((r) => r.pass)
   if (!complete.length) return 1
   const independentRuns = complete.filter(
     (r) => r.stage === 4 && !r.stats.pauses && !r.errors.length,
   )
   if (!independentRuns.length) return 2
   // Two clean, separate unassisted takes. Joining the loop twice is one take.
-  const reliable = reports.filter((r) => r.stage === 4 && !r.task).slice(0, 2)
+  const reliable = valid.filter((r) => r.stage === 4 && !r.task).slice(0, 2)
   if (
     reliable.length === 2 &&
     reliable.every((r) => independentRuns.includes(r)) &&
-    reliable[0].date !== reliable[1].date
+    reliable[0].source === reliable[1].source &&
+    reliable[0].date - reliable[1].date >= 86400000
   )
     return 4
   return 3

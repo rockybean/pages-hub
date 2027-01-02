@@ -131,7 +131,8 @@ test('跟弹不等于掌握，旧版记录不按课号误认，单次循环不�
   assert.equal(rank(w, 0, [{ ...r, pass: false }]), 1)
   assert.equal(rank(w, 0, [r]), 2)
   assert.equal(rank(w, 0, [independent, independent]), 3)
-  assert.equal(rank(w, 0, [{ ...independent, date: 3 }, independent]), 4)
+  assert.equal(rank(w, 0, [{ ...independent, date: 3 }, independent]), 3)
+  assert.equal(rank(w, 0, [{ ...independent, date: 86400003 }, independent]), 4)
   assert.equal(
     rank(w, 0, [
       { ...independent, date: 3, stats: { pauses: 2 } },

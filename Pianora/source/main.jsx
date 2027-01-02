@@ -1,3 +1,5 @@
+import { Coach, NextStep } from './Coach'
+import { recommend } from './adaptive'
 import { About, buildInfo, newer } from './About'
 import { foundations } from './foundations'
 import { Notebook, NoteAnalysis } from './PracticeBook'
@@ -9,6 +11,7 @@ import React, {
   useEffect as effect,
   useRef as ref,
 } from 'react'
+import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 import { get, set, del, keys, localKey } from './storage'
 import { Icon, Piano, Cover } from './art'
@@ -38,6 +41,7 @@ import '@fontsource/cormorant-garamond/latin-600.css'
 import './style.css'
 import './design.css'
 import './journey.css'
+import './tutor.css'
 import AudioPanel from './AudioPanel'
 import './ivory.css'
 import { useMusic, Concert, time } from './Music'
@@ -922,6 +926,8 @@ function Preferences({
   history,
   diagnose,
   lab,
+  prefs,
+  change,
 }) {
   return (
     <>
@@ -960,7 +966,7 @@ function Preferences({
           </select>
         </label>
       )}
-      <h3>象牙乐谱</h3>
+      <h3>外观 · 象牙乐谱</h3>
       <label>
         阅读方式
         <select
@@ -982,7 +988,8 @@ function Preferences({
       ].map(([k, label, min, max, step]) => (
         <React.Fragment key={k}>
           {k === 'speed' && <AudioPanel {...{ cfg, update, studio, stop }} />}
-          {k === 'speed' && <h3>练习与设备参数</h3>}
+          {k === 'a' && <h3>钢琴设备</h3>}
+          {k === 'speed' && <h3>学习与练习速度</h3>}
           <label>
             {label}　{cfg[k]}
             <input
@@ -1031,7 +1038,7 @@ function Preferences({
         onClick={() => {
           const a = document.createElement('a')
           a.href = URL.createObjectURL(
-            new Blob([JSON.stringify({ buildInfo, history, cfg })], {
+            new Blob([JSON.stringify({ buildInfo, history, cfg, prefs })], {
               type: 'application/json',
             }),
           )
@@ -1047,6 +1054,14 @@ function Preferences({
         <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>
         　排谱 · Verovio
       </p>
+      <button
+        onClick={() => {
+          if (confirm('仅清除助教的水平选择、跳过项与复习安排？保留演奏记录。'))
+            change({})
+        }}
+      >
+        重置助教偏好
+      </button>
       <About studio={studio} />
     </>
   )
@@ -1109,6 +1124,7 @@ function App() {
       musicVol: stored.musicVol ?? stored.volume ?? defaults.volume,
     },
     [level, setLevel] = useLocal('level', 0),
+    [prefs, change] = useLocal('coach', {}),
     [history, updateHistory] = state([]),
     [savedLast, resume] = useLocal('last', null)
   const last = restore(
@@ -1187,8 +1203,21 @@ function App() {
     nav(v)
   }
   function detail(w) {
-    selectWork(w.id)
-    go('曲目详情')
+    const enter = () => {
+      selectWork(w.id)
+      go('曲目详情')
+    }
+    if (
+      !document.startViewTransition ||
+      !cfg.motion ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches
+    )
+      return enter()
+    const card = document.querySelector('.album[data-work="' + w.id + '"]')
+    if (!card) return enter()
+    card.classList.add('opening')
+    const transition = document.startViewTransition(() => flushSync(enter))
+    transition.finished.finally(() => card.classList.remove('opening'))
   }
   function learn(w) {
     const done = passed(w, history),
@@ -1315,7 +1344,29 @@ function App() {
     自由练习: 'mic',
     演奏档案: 'history',
   }
+  const [today, refreshDay] = state(Date.now)
+  effect(() => {
+    const refresh = () => refreshDay(Date.now())
+    if (studio) return
+    const timer = setInterval(refresh, 60000)
+    window.addEventListener('focus', refresh)
+    return () => {
+      clearInterval(timer)
+      window.removeEventListener('focus', refresh)
+    }
+  }, [studio])
+  const plan = React.useMemo(
+    () => recommend(history, all, prefs, today, cfg.review),
+    [history, prefs, extra, today, cfg.review],
+  )
   const props = {
+    prefs,
+    change,
+    plan,
+    showReport: (r) => {
+      inspect(r)
+      show('演奏报告')
+    },
     cfg,
     history,
     all,
@@ -1475,6 +1526,8 @@ function App() {
                   {error && <p className="error">{error}</p>}
                   {view === '琴房' ? (
                     <Home {...props} importButton={importButton} />
+                  ) : view === '钢琴助教' ? (
+                    <Coach {...props} />
                   ) : view === '曲目图书馆' ? (
                     <Library {...props} />
                   ) : view === '曲目详情' ? (
@@ -1537,7 +1590,7 @@ function App() {
                       <Keys
                         play
                         labels={cfg.names}
-                        volume={cfg.volume}
+                        volume={cfg.master === 0 ? 0 : cfg.volume}
                         typing={cfg.typing}
                         size={span}
                         change={rangeMode}
@@ -1561,7 +1614,16 @@ function App() {
                   ) : view === '演奏档案' ? (
                     <>
                       <div className="kicker">Practice Journal</div>
-                      <h1>演奏档案</h1>
+                      <div className="line">
+                        <h1>演奏档案</h1>
+                        <button
+                          className="outlined"
+                          onClick={() => go('钢琴助教')}
+                        >
+                          <Icon i="book" />
+                          个人能力档案
+                        </button>
+                      </div>
                       {!history.length ? (
                         <>
                           <p>第一份演奏报告会保存在这里。</p>
@@ -1680,6 +1742,8 @@ function App() {
         <Modal title={modal} close={close}>
           {modal === '设置' ? (
             <Preferences
+              prefs={prefs}
+              change={change}
               stop={music.stop}
               studio={studio}
               lab={() => {
@@ -1767,7 +1831,13 @@ function App() {
                   : ''}
               </p>
               <p>
-                已匹配 {report.hits} / {report.total} 组　错误 {report.wrong} 次
+                已匹配 {report.hits} / {report.total} 组　音组错误{' '}
+                {report.wrong} 次
+                {report.stats?.timed > 0 &&
+                  '　节奏偏差 ' +
+                    (report.stats.timed - report.stats.within) +
+                    ' 次'}
+                {report.skipped && '　包含跳过音组'}
               </p>
               <p>
                 已判定音组准确率{' '}
@@ -1826,6 +1896,20 @@ function App() {
               {report.pass && report.live && picked && report.chapter >= 0 && (
                 <PhraseReturn work={picked} cfg={cfg} report={report} />
               )}
+              {report.mode === '考核' &&
+                !report.pass &&
+                !report.interrupted &&
+                !report.unresolved &&
+                !report.stats?.pending && (
+                  <p>
+                    这次尚未独立完成。可先用当前音提示练习困难小节，再关掉提示复测。
+                  </p>
+                )}
+              <NextStep report={report} {...props} />
+              <button className="coachLink" onClick={() => go('钢琴助教')}>
+                查看能力手账
+                <Icon i="arrow" />
+              </button>
               <NoteAnalysis report={report} />
               {report.events && <Analysis report={report} />}
               {report.pass && report.stage < 4 && (

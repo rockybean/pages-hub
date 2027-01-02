@@ -1,0 +1,632 @@
+{
+  "A0v14": {
+    "peak": -4.4,
+    "rms": -28.93,
+    "attack": -16.28,
+    "range": 33.63,
+    "monoLoss": -0.68
+  },
+  "A0v4": {
+    "peak": -12.52,
+    "rms": -36.31,
+    "attack": -23.95,
+    "range": 31.98,
+    "monoLoss": -0.58
+  },
+  "A0v8": {
+    "peak": -7.95,
+    "rms": -32.4,
+    "attack": -19.92,
+    "range": 33.46,
+    "monoLoss": -0.63
+  },
+  "A1v14": {
+    "peak": -3.68,
+    "rms": -28.9,
+    "attack": -15.37,
+    "range": 29.74,
+    "monoLoss": -1.94
+  },
+  "A1v4": {
+    "peak": -11.44,
+    "rms": -35.39,
+    "attack": -22.48,
+    "range": 31.26,
+    "monoLoss": -2.16
+  },
+  "A1v8": {
+    "peak": -8.63,
+    "rms": -33.22,
+    "attack": -19.7,
+    "range": 26.16,
+    "monoLoss": -2.07
+  },
+  "A2v14": {
+    "peak": -4.29,
+    "rms": -28.39,
+    "attack": -16.09,
+    "range": 29.73,
+    "monoLoss": -1.05
+  },
+  "A2v4": {
+    "peak": -12.8,
+    "rms": -36.32,
+    "attack": -24.26,
+    "range": 28.17,
+    "monoLoss": -0.77
+  },
+  "A2v8": {
+    "peak": -9.88,
+    "rms": -33.78,
+    "attack": -21.67,
+    "range": 27.66,
+    "monoLoss": -0.86
+  },
+  "A3v14": {
+    "peak": -4.39,
+    "rms": -31.0,
+    "attack": -17.85,
+    "range": 32.67,
+    "monoLoss": -5.15
+  },
+  "A3v4": {
+    "peak": -16.79,
+    "rms": -40.7,
+    "attack": -28.08,
+    "range": 27.38,
+    "monoLoss": -5.42
+  },
+  "A3v8": {
+    "peak": -11.64,
+    "rms": -36.93,
+    "attack": -24.03,
+    "range": 31.0,
+    "monoLoss": -5.43
+  },
+  "A4v14": {
+    "peak": -4.55,
+    "rms": -31.04,
+    "attack": -16.8,
+    "range": 34.62,
+    "monoLoss": -4.18
+  },
+  "A4v4": {
+    "peak": -15.19,
+    "rms": -41.17,
+    "attack": -27.08,
+    "range": 27.52,
+    "monoLoss": -4.06
+  },
+  "A4v8": {
+    "peak": -10.18,
+    "rms": -36.24,
+    "attack": -22.21,
+    "range": 34.47,
+    "monoLoss": -4.07
+  },
+  "A5v14": {
+    "peak": -4.89,
+    "rms": -33.95,
+    "attack": -20.96,
+    "range": 30.68,
+    "monoLoss": -1.77
+  },
+  "A5v4": {
+    "peak": -17.72,
+    "rms": -43.18,
+    "attack": -32.52,
+    "range": 25.98,
+    "monoLoss": -1.46
+  },
+  "A5v8": {
+    "peak": -11.27,
+    "rms": -39.86,
+    "attack": -27.0,
+    "range": 28.81,
+    "monoLoss": -1.71
+  },
+  "A6v14": {
+    "peak": -5.52,
+    "rms": -33.07,
+    "attack": -21.81,
+    "range": 34.46,
+    "monoLoss": -4.66
+  },
+  "A6v4": {
+    "peak": -18.37,
+    "rms": -45.85,
+    "attack": -35.05,
+    "range": 24.31,
+    "monoLoss": -4.78
+  },
+  "A6v8": {
+    "peak": -14.14,
+    "rms": -41.76,
+    "attack": -30.6,
+    "range": 24.67,
+    "monoLoss": -4.67
+  },
+  "A7v14": {
+    "peak": -6.82,
+    "rms": -36.57,
+    "attack": -28.09,
+    "range": 33.74,
+    "monoLoss": -0.56
+  },
+  "A7v4": {
+    "peak": -24.77,
+    "rms": -54.36,
+    "attack": -45.67,
+    "range": 19.51,
+    "monoLoss": -1.1
+  },
+  "A7v8": {
+    "peak": -18.62,
+    "rms": -48.12,
+    "attack": -39.14,
+    "range": 24.18,
+    "monoLoss": -0.84
+  },
+  "C1v14": {
+    "peak": -3.3,
+    "rms": -29.29,
+    "attack": -16.18,
+    "range": 31.11,
+    "monoLoss": -1.22
+  },
+  "C1v4": {
+    "peak": -9.58,
+    "rms": -35.26,
+    "attack": -22.02,
+    "range": 28.91,
+    "monoLoss": -0.95
+  },
+  "C1v8": {
+    "peak": -7.82,
+    "rms": -33.37,
+    "attack": -20.14,
+    "range": 30.02,
+    "monoLoss": -1.02
+  },
+  "C2v14": {
+    "peak": -3.83,
+    "rms": -31.4,
+    "attack": -15.78,
+    "range": 23.86,
+    "monoLoss": -2.46
+  },
+  "C2v4": {
+    "peak": -11.22,
+    "rms": -38.52,
+    "attack": -23.37,
+    "range": 22.01,
+    "monoLoss": -2.44
+  },
+  "C2v8": {
+    "peak": -8.17,
+    "rms": -36.05,
+    "attack": -20.38,
+    "range": 22.54,
+    "monoLoss": -2.49
+  },
+  "C3v14": {
+    "peak": -4.49,
+    "rms": -30.53,
+    "attack": -16.66,
+    "range": 29.85,
+    "monoLoss": -1.65
+  },
+  "C3v4": {
+    "peak": -12.4,
+    "rms": -38.21,
+    "attack": -24.22,
+    "range": 28.1,
+    "monoLoss": -1.58
+  },
+  "C3v8": {
+    "peak": -8.99,
+    "rms": -34.73,
+    "attack": -20.77,
+    "range": 29.43,
+    "monoLoss": -1.58
+  },
+  "C4v14": {
+    "peak": -0.88,
+    "rms": -27.94,
+    "attack": -13.51,
+    "range": 30.51,
+    "monoLoss": -1.36
+  },
+  "C4v4": {
+    "peak": -11.69,
+    "rms": -38.27,
+    "attack": -23.86,
+    "range": 25.08,
+    "monoLoss": -1.52
+  },
+  "C4v8": {
+    "peak": -8.12,
+    "rms": -34.98,
+    "attack": -20.4,
+    "range": 29.58,
+    "monoLoss": -1.44
+  },
+  "C5v14": {
+    "peak": -4.12,
+    "rms": -30.75,
+    "attack": -16.04,
+    "range": 34.5,
+    "monoLoss": -7.98
+  },
+  "C5v4": {
+    "peak": -14.2,
+    "rms": -40.58,
+    "attack": -25.88,
+    "range": 33.23,
+    "monoLoss": -8.36
+  },
+  "C5v8": {
+    "peak": -11.11,
+    "rms": -37.7,
+    "attack": -22.93,
+    "range": 33.6,
+    "monoLoss": -8.11
+  },
+  "C6v14": {
+    "peak": -4.65,
+    "rms": -31.88,
+    "attack": -21.11,
+    "range": 23.21,
+    "monoLoss": -2.35
+  },
+  "C6v4": {
+    "peak": -15.21,
+    "rms": -44.34,
+    "attack": -34.35,
+    "range": 23.51,
+    "monoLoss": -2.27
+  },
+  "C6v8": {
+    "peak": -10.62,
+    "rms": -40.2,
+    "attack": -29.47,
+    "range": 22.94,
+    "monoLoss": -2.41
+  },
+  "C7v14": {
+    "peak": -4.48,
+    "rms": -32.11,
+    "attack": -23.01,
+    "range": 33.62,
+    "monoLoss": -1.71
+  },
+  "C7v4": {
+    "peak": -20.71,
+    "rms": -47.96,
+    "attack": -38.96,
+    "range": 22.49,
+    "monoLoss": -1.8
+  },
+  "C7v8": {
+    "peak": -13.85,
+    "rms": -41.08,
+    "attack": -32.0,
+    "range": 29.7,
+    "monoLoss": -1.73
+  },
+  "C8v14": {
+    "peak": -6.19,
+    "rms": -38.21,
+    "attack": -29.21,
+    "range": 21.05,
+    "monoLoss": -3.43
+  },
+  "C8v4": {
+    "peak": -20.66,
+    "rms": -48.56,
+    "attack": -41.56,
+    "range": 17.98,
+    "monoLoss": -2.25
+  },
+  "C8v8": {
+    "peak": -17.49,
+    "rms": -45.79,
+    "attack": -37.1,
+    "range": 19.31,
+    "monoLoss": -2.44
+  },
+  "Ds1v14": {
+    "peak": -3.94,
+    "rms": -27.81,
+    "attack": -15.25,
+    "range": 31.54,
+    "monoLoss": -1.19
+  },
+  "Ds1v4": {
+    "peak": -11.08,
+    "rms": -34.27,
+    "attack": -22.47,
+    "range": 30.14,
+    "monoLoss": -1.01
+  },
+  "Ds1v8": {
+    "peak": -7.52,
+    "rms": -31.32,
+    "attack": -18.95,
+    "range": 31.67,
+    "monoLoss": -1.11
+  },
+  "Ds2v14": {
+    "peak": -4.13,
+    "rms": -29.71,
+    "attack": -15.08,
+    "range": 27.74,
+    "monoLoss": -1.79
+  },
+  "Ds2v4": {
+    "peak": -10.73,
+    "rms": -36.01,
+    "attack": -21.58,
+    "range": 26.77,
+    "monoLoss": -1.41
+  },
+  "Ds2v8": {
+    "peak": -8.54,
+    "rms": -33.67,
+    "attack": -19.19,
+    "range": 27.3,
+    "monoLoss": -1.55
+  },
+  "Ds3v14": {
+    "peak": -4.35,
+    "rms": -30.29,
+    "attack": -16.33,
+    "range": 35.21,
+    "monoLoss": -0.81
+  },
+  "Ds3v4": {
+    "peak": -10.86,
+    "rms": -36.16,
+    "attack": -22.46,
+    "range": 31.74,
+    "monoLoss": -0.68
+  },
+  "Ds3v8": {
+    "peak": -8.82,
+    "rms": -34.34,
+    "attack": -20.46,
+    "range": 34.59,
+    "monoLoss": -0.75
+  },
+  "Ds4v14": {
+    "peak": -3.94,
+    "rms": -32.77,
+    "attack": -18.31,
+    "range": 30.77,
+    "monoLoss": -1.43
+  },
+  "Ds4v4": {
+    "peak": -13.2,
+    "rms": -41.25,
+    "attack": -27.31,
+    "range": 25.75,
+    "monoLoss": -1.41
+  },
+  "Ds4v8": {
+    "peak": -8.75,
+    "rms": -37.3,
+    "attack": -23.02,
+    "range": 30.68,
+    "monoLoss": -1.41
+  },
+  "Ds5v14": {
+    "peak": -4.96,
+    "rms": -30.72,
+    "attack": -16.84,
+    "range": 32.98,
+    "monoLoss": -3.73
+  },
+  "Ds5v4": {
+    "peak": -14.91,
+    "rms": -40.64,
+    "attack": -27.04,
+    "range": 31.52,
+    "monoLoss": -3.7
+  },
+  "Ds5v8": {
+    "peak": -12.17,
+    "rms": -38.09,
+    "attack": -24.46,
+    "range": 31.85,
+    "monoLoss": -3.74
+  },
+  "Ds6v14": {
+    "peak": -3.57,
+    "rms": -29.8,
+    "attack": -18.7,
+    "range": 33.43,
+    "monoLoss": -3.82
+  },
+  "Ds6v4": {
+    "peak": -16.22,
+    "rms": -42.59,
+    "attack": -31.61,
+    "range": 21.32,
+    "monoLoss": -3.79
+  },
+  "Ds6v8": {
+    "peak": -9.22,
+    "rms": -35.72,
+    "attack": -24.56,
+    "range": 25.02,
+    "monoLoss": -3.7
+  },
+  "Ds7v14": {
+    "peak": -6.76,
+    "rms": -36.22,
+    "attack": -26.42,
+    "range": 31.8,
+    "monoLoss": -4.98
+  },
+  "Ds7v4": {
+    "peak": -24.47,
+    "rms": -53.55,
+    "attack": -44.06,
+    "range": 14.54,
+    "monoLoss": -3.84
+  },
+  "Ds7v8": {
+    "peak": -16.52,
+    "rms": -45.7,
+    "attack": -35.88,
+    "range": 22.91,
+    "monoLoss": -4.67
+  },
+  "Fs1v14": {
+    "peak": -3.2,
+    "rms": -27.32,
+    "attack": -15.48,
+    "range": 32.24,
+    "monoLoss": -0.73
+  },
+  "Fs1v4": {
+    "peak": -10.86,
+    "rms": -34.53,
+    "attack": -22.53,
+    "range": 31.6,
+    "monoLoss": -0.73
+  },
+  "Fs1v8": {
+    "peak": -7.04,
+    "rms": -30.81,
+    "attack": -18.96,
+    "range": 31.33,
+    "monoLoss": -0.72
+  },
+  "Fs2v14": {
+    "peak": -3.51,
+    "rms": -28.37,
+    "attack": -14.25,
+    "range": 31.93,
+    "monoLoss": -2.13
+  },
+  "Fs2v4": {
+    "peak": -11.94,
+    "rms": -35.86,
+    "attack": -21.89,
+    "range": 29.68,
+    "monoLoss": -1.93
+  },
+  "Fs2v8": {
+    "peak": -8.42,
+    "rms": -32.46,
+    "attack": -18.34,
+    "range": 31.36,
+    "monoLoss": -1.88
+  },
+  "Fs3v14": {
+    "peak": -5.81,
+    "rms": -31.88,
+    "attack": -18.07,
+    "range": 33.94,
+    "monoLoss": -4.23
+  },
+  "Fs3v4": {
+    "peak": -14.52,
+    "rms": -40.17,
+    "attack": -26.61,
+    "range": 28.04,
+    "monoLoss": -4.24
+  },
+  "Fs3v8": {
+    "peak": -9.89,
+    "rms": -36.03,
+    "attack": -22.26,
+    "range": 30.5,
+    "monoLoss": -4.24
+  },
+  "Fs4v14": {
+    "peak": -5.01,
+    "rms": -30.76,
+    "attack": -16.69,
+    "range": 33.41,
+    "monoLoss": -1.01
+  },
+  "Fs4v4": {
+    "peak": -15.5,
+    "rms": -39.93,
+    "attack": -26.55,
+    "range": 32.08,
+    "monoLoss": -1.02
+  },
+  "Fs4v8": {
+    "peak": -11.34,
+    "rms": -36.65,
+    "attack": -22.73,
+    "range": 32.97,
+    "monoLoss": -1.01
+  },
+  "Fs5v14": {
+    "peak": -4.99,
+    "rms": -30.6,
+    "attack": -16.82,
+    "range": 34.98,
+    "monoLoss": -3.0
+  },
+  "Fs5v4": {
+    "peak": -14.69,
+    "rms": -39.74,
+    "attack": -26.27,
+    "range": 31.64,
+    "monoLoss": -2.96
+  },
+  "Fs5v8": {
+    "peak": -11.17,
+    "rms": -36.36,
+    "attack": -22.76,
+    "range": 32.95,
+    "monoLoss": -2.96
+  },
+  "Fs6v14": {
+    "peak": -4.35,
+    "rms": -33.4,
+    "attack": -22.85,
+    "range": 33.51,
+    "monoLoss": -1.89
+  },
+  "Fs6v4": {
+    "peak": -18.13,
+    "rms": -45.72,
+    "attack": -35.75,
+    "range": 22.33,
+    "monoLoss": -1.67
+  },
+  "Fs6v8": {
+    "peak": -12.39,
+    "rms": -40.48,
+    "attack": -30.21,
+    "range": 26.29,
+    "monoLoss": -1.78
+  },
+  "Fs7v14": {
+    "peak": -7.39,
+    "rms": -37.72,
+    "attack": -28.23,
+    "range": 16.66,
+    "monoLoss": -3.08
+  },
+  "Fs7v4": {
+    "peak": -18.22,
+    "rms": -48.73,
+    "attack": -39.6,
+    "range": 13.63,
+    "monoLoss": -2.96
+  },
+  "Fs7v8": {
+    "peak": -14.18,
+    "rms": -45.18,
+    "attack": -35.52,
+    "range": 17.67,
+    "monoLoss": -3.14
+  }
+}

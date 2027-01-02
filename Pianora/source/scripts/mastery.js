@@ -68,7 +68,8 @@ try {
   await p.getByText('演奏报告', { exact: true }).waitFor()
   assert.match(await p.locator('article').innerText(), /错误 3 次/)
   await click('回到本课 · 分段练习')
-  for (const expect of ['能够独立演奏', '已经掌握']) {
+  let attempt = 0
+  for (const expect of ['能够独立演奏', '能够独立演奏']) {
     await click('独立完成')
     await click('独立完成本课')
     await click('开始演奏')
@@ -78,7 +79,7 @@ try {
     await p.getByText('演奏报告', { exact: true }).waitFor()
     await p.locator('.reviewNote h3').waitFor()
     assert.equal(await p.locator('.reviewNote h3').innerText(), expect)
-    if (expect === '能够独立演奏') await click('回到本课 · 独立完成')
+    if (attempt++ === 0) await click('回到本课 · 独立完成')
   }
   await p.screenshot({ path: 'validation/teaching/mastery.jpg' })
   assert.deepEqual(errors, [])
