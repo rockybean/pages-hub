@@ -1,3 +1,4 @@
+import { engineName } from './diagnosticLog.js'
 import { hz, name } from '../pitch.js'
 // Audio-clock batches already arrive in FIFO order via a dedicated port.
 // Late review can refine a pending note, but cannot issue a second Note On.
@@ -33,7 +34,7 @@ export class EventStream {
         frequency: Number.isFinite(e.cents)
           ? hz(e.m, a) * 2 ** (e.cents / 1200)
           : null,
-        engine: 'Pianora 4.1',
+        engine: engineName,
         quality: { rms: frame.rms, noise: frame.noise },
       })
     }

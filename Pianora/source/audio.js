@@ -1,3 +1,4 @@
+import { log, engineName } from './engine/diagnosticLog.js'
 import { channel as route, configureAudio, voiceGain } from './mixer.js'
 import { name, nearest } from './pitch.js'
 export { configureAudio, name }
@@ -252,7 +253,8 @@ export async function connect(conf) {
       room: changed ? null : conf.room,
     })
     node = new AudioWorkletNode(ac, 'capture')
-    let drops = 0,
+    let relayLate = 0,
+      uiLate = 0,
       quietSince = null
     // Transfer the consumer end once. Audio blocks then bypass React and
     // score layout on the main thread. Older engines can fall back to relay.
@@ -261,10 +263,7 @@ export async function connect(conf) {
     } catch {
       node.port.onmessage = ({ data }) => {
         if (id !== epoch || inhibitors.size || data.t < muteUntil) return
-        if (ac.currentTime - data.t > 0.25) {
-          drops++
-          return
-        }
+        if (ac.currentTime - data.t > 0.25) relayLate++
         worker.postMessage(data, [data.block.buffer])
       }
     }
@@ -301,12 +300,13 @@ export async function connect(conf) {
         emit('survey', data.survey)
         return
       }
-      if (ac.currentTime - data.t > 0.32) {
-        drops++
-        return
-      }
+      if (ac.currentTime - data.t > 0.32) uiLate++
       lastInput = performance.now()
-      data.perf.drops = drops + (data.perf.late || 0)
+      Object.assign(data.perf, {
+        relayLate,
+        uiLate,
+        deliveryMs: Math.max(0, ac.currentTime - data.t) * 1000,
+      })
       if (data.reset) emit('clear')
       const low = data.rms < Math.max(0.00024, data.noise * 2.5)
       quietSince = low ? (quietSince ?? data.t) : null
@@ -319,11 +319,11 @@ export async function connect(conf) {
       if (phase !== text) setPhase(text)
       if (!ready) {
         ready = true
+        log.connect(track.label || '麦克风', ac.sampleRate, settings)
         waiting?.(true)
         waiting = null
         emit('status', {
-          engine:
-            'Piano Recognition Engine 4.1' + (conf.light ? ' · 轻量模式' : ''),
+          engine: engineName + (conf.light ? ' · 轻量模式' : ''),
           label: track.label || '麦克风',
           list,
           settings,
@@ -336,18 +336,21 @@ export async function connect(conf) {
         .filter((e) => !e.off)
         .map((e) => 1000 * (ac.currentTime - e.t))
         .at(0)
+      log.observe(data, text)
       emit('meter', data)
       if (data.preview.length) emit('preview', data.preview)
       for (const e of data.events)
         emit('input', {
           ...e,
-          audit: !e.off ? data.audit : undefined,
+          audit: !e.off ? e.audit : undefined,
           done: data.done,
           capture:
             performance.timeOrigin +
             performance.now() -
             (ac.currentTime - e.t) * 1000,
         })
+      // Advance the grouping clock only AFTER every event in this batch.
+      emit('processed', data.watermark)
     }
     return firstBlock
   }

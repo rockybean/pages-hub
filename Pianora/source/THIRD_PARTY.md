@@ -2,6 +2,9 @@
 
 ## 应用与测试材料
 
+本次在本地用下列钢琴单键录音做时移、混音和频谱特征提取，训练逐键起音网络与八度复核模型。离线评测另用 @audio-samples/piano-mp3-velocity6、10、12 的 1.0.5 包（Alexander Holm，CC BY 3.0）。不分发新增录音。PyTorch 2.8 CPU 与 scikit-learn 1.8 仅用于训练，不加入应用运行依赖。
+
+
 - [Salamander Grand Piano V3](https://archive.org/details/SalamanderGrandPianoV3)，Alexander Holm，[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)。MP3 经过文件重命名、音高插值、混合与音量变换。第 8 力度层用于特征提取和训练。打包来源见 public/README.md。
 - [University of Iowa Musical Instrument Samples](https://theremin.music.uiowa.edu/MIS.html)，Lawrence Fritts，Electronic Music Studios。该项目允许无使用限制地使用录音。仅在开发环境处理 Steinway & Sons Model B 独立按键，mf 用于模板与训练。未分发 Iowa 原录音。
 - 内置谱本依据和教学编配列在 README.md。未添加外部整曲录音。meSpeak 2.0.2 只在隔离测试中生成一句语音，不随应用打包。

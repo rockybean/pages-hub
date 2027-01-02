@@ -1,3 +1,4 @@
+import { log } from './engine/diagnosticLog.js'
 import { buildInfo } from './About'
 import { observation } from './practice'
 import Journey from './Journey'
@@ -30,7 +31,7 @@ import {
 import {
   groups,
   follow,
-  classify,
+  practiceVerdict,
   confirmed,
   breakdown,
   groupWindow,
@@ -807,18 +808,15 @@ function Player({
     }
     const g = seq[i]
     if (!g) return
-    const verdict = classify(
+    const mic = !screen && cfg.type !== 3
+    const result = practiceVerdict(
       g,
       events,
       groupWindow(seq, i, work.id, tempo, cfg.tolerance, s.period),
+      mic,
     )
     const parts = breakdown(g, events)
-    // Missing microphone components are unverified. No full credit or
-    // ability penalty until the input supplies the whole chord.
-    const result =
-      verdict === '和弦缺音' && events.some((e) => e.source === 'mic')
-        ? '待确认'
-        : verdict
+    if (mic) log.match(g, events, result, range.hand, range.mode, i)
     s.lastDetected = events
       .filter((e) => !e.off)
       .map((e) => name(e.m) + (confirmed(e) ? '' : ' ?'))
@@ -828,7 +826,8 @@ function Player({
     )
     if (!test) {
       if (parts.confirmed.length) color(parts.confirmed, 'correct')
-      if (parts.extra.length) color(parts.extra, 'mistake')
+      if (parts.extra.length)
+        color(parts.extra, result === '待确认' ? 'uncertain' : 'mistake')
       if (g.keys.length > 1 && parts.missing.length && stage < 2)
         color(parts.missing, 'uncertain')
       if (parts.pending.length) color(parts.pending, 'uncertain')
@@ -841,7 +840,7 @@ function Player({
       [
         ['已确认', g.keys.length > 1 ? [] : parts.confirmed],
         ['尚未确认', parts.missing],
-        ['多余', parts.extra],
+        [result === '待确认' ? '待确认' : '多余', parts.extra],
         ['待确认', parts.pending],
       ]
         .filter(([, v]) => v.length)
@@ -854,7 +853,7 @@ function Player({
       e.verdict = result
       e.feedbackState = test
         ? '隐藏'
-        : !confirmed(e)
+        : !confirmed(e) || (result === '待确认' && !g.keys.includes(e.m))
           ? '待确认'
           : g.keys.includes(e.m)
             ? '已确认'
@@ -922,8 +921,9 @@ function Player({
         paint('waiting')
         say(
           g.keys.length > 1 && stage < 2
-            ? summary + ' · 请一起重弹'
-            : '未确认琴音，请再弹一次。',
+            ? (keys.length ? '听到 ' + keys.map(name).join('、') + ' · ' : '') +
+                summary
+            : '未确认琴音',
         )
       }
     } else {
@@ -968,6 +968,12 @@ function Player({
       paint('')
     }
   })
+  useBus('processed', (through) => {
+    const s = session.current
+    if (!s || s.demo || !Number.isFinite(through)) return
+    s.through = through
+    if (s.pending.length && through >= s.closeAt) s.flush?.()
+  })
   useBus('meter', (data) => {
     if (
       data.settled &&
@@ -979,7 +985,7 @@ function Player({
       if (test || !cfg.feedback) return
       if (++session.current.uncertain >= 3) assist(true)
       paint('')
-      say('未确认琴音，请再弹一次。')
+      say('未确认琴音')
     }
   })
   useBus('preview', (ns) => {
@@ -1074,7 +1080,7 @@ function Player({
       }
     }
     const flush = () => {
-      if (session.current !== s) return
+      if (session.current !== s || !s.pending.length) return
       const batch = s.pending
       s.pending = []
       judge(s, batch)
@@ -1084,17 +1090,16 @@ function Player({
       })
     }
     clearTimeout(s.chord)
-    if (
-      s.pending.length === 1 &&
-      seq[cursor.current]?.keys.length === 1 &&
-      e.source !== 'mic'
-    )
-      s.chord = setTimeout(flush, 28)
-    else
+    if (e.source === 'mic') {
+      // A busy main thread cannot split an octave before its second event
+      // arrives. Only the worker's processed audio time can close this batch.
+      s.closeAt = s.pending[0].t + windowMs / 1000
+      s.flush = flush
+    } else
       s.chord = setTimeout(
         flush,
-        e.source === 'mic' && seq[cursor.current]?.keys.length === 1
-          ? Math.min(windowMs, 38)
+        seq[cursor.current]?.keys.length === 1
+          ? 28
           : Math.max(8, windowMs - 1000 * (e.t - s.pending[0].t)),
       )
   })
@@ -1318,10 +1323,10 @@ function Player({
         } else if (fixed) {
           const i = cursor.current
           if (
-            now >=
+            (screen || cfg.type === 3 ? now : (s.through ?? -Infinity)) >=
             s.at(i) +
               Math.min(0.42, seq[i + 1] ? (s.at(i + 1) - s.at(i)) / 2 : 0.4) +
-              (screen || cfg.type === 3 ? 0.02 : 0.25) +
+              (screen || cfg.type === 3 ? 0.02 : 0.045) +
               cfg.latency / 1000
           )
             judge(s, s.bins[i] || [])
@@ -1437,7 +1442,8 @@ function Player({
           <div>
             <h3>{work.title}</h3>
             <small>
-              {topic?.title || lesson?.[0] || '全曲练习'} · 第 {target?.bar} /{' '}
+              {topic?.title || lesson?.[0] || '全曲练习'} ·{' '}
+              {work.id === 'turca' ? '展开谱 ' : ''}第 {target?.bar} /{' '}
               {data.count} 小节
             </small>
           </div>
@@ -1562,7 +1568,7 @@ function Player({
           )}
         </div>
       )}
-      {help && !test && (
+      {help && !test && range.mode === '等待跟弹' && (
         <div className="rangebar">
           <button
             onClick={() => {
@@ -1574,125 +1580,7 @@ function Player({
           >
             重试
           </button>
-          {session.current?.lastDetected && (
-            <button
-              onClick={() => say('最近检测 · ' + session.current.lastDetected)}
-            >
-              查看检测结果
-            </button>
-          )}
-          {!screen && (
-            <button
-              onClick={() => {
-                source(true)
-                assist(false)
-              }}
-            >
-              切换屏幕钢琴
-            </button>
-          )}
-          {!screen && cfg.type !== 3 && (
-            <button
-              onClick={() => {
-                halt(true, false, true)
-                recalibrate(target.keys[0], true)
-              }}
-            >
-              连接 MIDI
-            </button>
-          )}
-          <button
-            onClick={() => {
-              halt(true, false, true)
-              start(true, 'note')
-            }}
-          >
-            听这个音
-          </button>
-          {lesson && !exercise && target.keys.length > 1 && (
-            <button
-              onClick={() =>
-                choose({ type: 'split', start: whole.indexOf(target) })
-              }
-            >
-              拆开练每个音
-            </button>
-          )}
-          {!screen && (
-            <button
-              onClick={() => {
-                halt(true, false, true)
-                recalibrate(target.keys[0])
-              }}
-            >
-              重新校准
-            </button>
-          )}
-          <button
-            onClick={() => {
-              halt(true, false, true)
-              navigate(range.from)
-              assist(false)
-            }}
-          >
-            重新练习本段
-          </button>
-          {!fixed && session.current && !session.current.demo && (
-            <button
-              onClick={() => {
-                const s = session.current,
-                  i = cursor.current
-                clearTimeout(s.chord)
-                s.pending = []
-                s.trail = []
-                s.skips = (s.skips || 0) + 1
-                s.errors.push({
-                  bar: target.bar,
-                  reason: '跳过',
-                  text: labels(target),
-                })
-                s.observations.push(
-                  observation(target, breakdown(target, []), '跳过', i, s.laps),
-                )
-                assist(false)
-                advance(s, i)
-              }}
-            >
-              跳过此组
-            </button>
-          )}
-          <details>
-            <summary>查看实际检测结果</summary>
-            {session.current?.events
-              .filter((e) => e.m && !e.off)
-              .slice(-6)
-              .map((e) => (
-                <p key={e.id}>
-                  {name(e.m)} · {e.feedbackState || '等待判定'} · {e.verdict} ·{' '}
-                  {Math.round(100 * e.confidence)}%
-                </p>
-              ))}
-          </details>
-        </div>
-      )}
-      {help && !test && (
-        <div className="rangebar">
-          <button
-            onClick={() => {
-              halt(true, false, true)
-              start(true, true)
-            }}
-          >
-            听一遍本段
-          </button>
-          <button
-            onClick={() => {
-              configure({ from: target.bar, to: target.bar, chapter: -1 })
-              repeat(true)
-            }}
-          >
-            单独练习本小节
-          </button>
+          <button onClick={() => show('识别帮助')}>识别帮助</button>
         </div>
       )}
       <div className="status">
@@ -1886,8 +1774,148 @@ function Player({
                 </button>
               )}
             </>
+          ) : panel === '识别帮助' ? (
+            <div
+              onClickCapture={(e) => {
+                if (e.target.closest('button')) show('')
+              }}
+            >
+              <p>
+                {session.current?.lastDetected
+                  ? '听到 ' + session.current.lastDetected
+                  : '暂无本段检测结果'}
+              </p>
+              {session.current?.lastDetected && (
+                <button
+                  onClick={() =>
+                    say('最近检测 · ' + session.current.lastDetected)
+                  }
+                >
+                  查看检测结果
+                </button>
+              )}
+              {!screen && (
+                <button
+                  onClick={() => {
+                    source(true)
+                    assist(false)
+                  }}
+                >
+                  切换屏幕钢琴
+                </button>
+              )}
+              {!screen && cfg.type !== 3 && (
+                <button
+                  onClick={() => {
+                    halt(true, false, true)
+                    recalibrate(target.keys[0], true)
+                  }}
+                >
+                  连接 MIDI
+                </button>
+              )}
+              <button
+                onClick={() => {
+                  halt(true, false, true)
+                  start(true, 'note')
+                }}
+              >
+                听这个音
+              </button>
+              {lesson && !exercise && target.keys.length > 1 && (
+                <button
+                  onClick={() =>
+                    choose({ type: 'split', start: whole.indexOf(target) })
+                  }
+                >
+                  拆开练每个音
+                </button>
+              )}
+              {!screen && (
+                <button
+                  onClick={() => {
+                    halt(true, false, true)
+                    recalibrate(target.keys[0])
+                  }}
+                >
+                  重新校准
+                </button>
+              )}
+              <button
+                onClick={() => {
+                  halt(true, false, true)
+                  navigate(range.from)
+                  assist(false)
+                }}
+              >
+                重新练习本段
+              </button>
+              {!fixed && session.current && !session.current.demo && (
+                <button
+                  onClick={() => {
+                    const s = session.current,
+                      i = cursor.current
+                    clearTimeout(s.chord)
+                    s.pending = []
+                    s.trail = []
+                    s.skips = (s.skips || 0) + 1
+                    s.errors.push({
+                      bar: target.bar,
+                      reason: '跳过',
+                      text: labels(target),
+                    })
+                    s.observations.push(
+                      observation(
+                        target,
+                        breakdown(target, []),
+                        '跳过',
+                        i,
+                        s.laps,
+                      ),
+                    )
+                    assist(false)
+                    advance(s, i)
+                  }}
+                >
+                  跳过此组
+                </button>
+              )}
+              <details>
+                <summary>查看实际检测结果</summary>
+                {session.current?.events
+                  .filter((e) => e.m && !e.off)
+                  .slice(-6)
+                  .map((e) => (
+                    <p key={e.id}>
+                      {name(e.m)} · {e.feedbackState || '等待判定'} ·{' '}
+                      {e.verdict} · {Math.round(100 * e.confidence)}%
+                    </p>
+                  ))}
+              </details>
+
+              <button
+                onClick={() => {
+                  halt(true, false, true)
+                  start(true, true)
+                }}
+              >
+                听一遍本段
+              </button>
+              <button
+                onClick={() => {
+                  configure({ from: target.bar, to: target.bar, chapter: -1 })
+                  repeat(true)
+                }}
+              >
+                单独练习本小节
+              </button>
+            </div>
           ) : panel === '更多设置' ? (
             <>
+              {!test && target && (
+                <button onClick={() => show('识别帮助')}>识别帮助</button>
+              )}
+              <button onClick={() => show('输入诊断')}>识别诊断</button>
               <h3>练习阶段</h3>
               {stages.map((l, i) => (
                 <button

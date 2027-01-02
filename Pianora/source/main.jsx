@@ -524,7 +524,7 @@ function Setup({
       precision: deep,
       calibratedAt: Date.now(),
       thresholds: [0.55, 0.55, 0.65],
-      engine: '4.1',
+      engine: '5.0',
       room: midi ? null : { ...survey, device: status.device },
     }
     const next = {

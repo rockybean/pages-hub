@@ -1,3 +1,4 @@
+import { log, engineName } from './engine/diagnosticLog.js'
 import { black } from './pitch.js'
 import { buildInfo } from './About'
 import Reference from './Reference'
@@ -113,19 +114,33 @@ export default function Diagnostics({ cfg, status, link, error }) {
   })
   const active = midi ? held : frame?.active || []
   const notes = recent.filter((n) => recent[0].t - n.t <= 0.13)
+  const latest = log.matches.at(-1)
+  const stats = frame?.perf ?? log.last?.perf
   const values = [
     [
       '输入音量',
-      midi ? '力度 ' + (recent[0]?.velocity ?? '—') : db(frame?.rms),
+      midi
+        ? '力度 ' + (recent[0]?.velocity ?? '—')
+        : db(frame?.rms ?? log.last?.rms),
     ],
-    ['环境底噪', midi ? '不适用' : db(frame?.noise)],
+    ['环境底噪', midi ? '不适用' : db(frame?.noise ?? log.last?.noise)],
     ['基准音', midi ? '数字音高' : (frame?.a ?? cfg.a) + ' Hz'],
-    ['输入采样率', status?.rate ? status.rate + ' Hz' : '—'],
-    ['最近推理', ms(frame?.perf.compute)],
-    ['推理 P95', ms(frame?.perf.compute95)],
+    [
+      '输入采样率',
+      (status?.rate ?? log.input?.rate)
+        ? (status?.rate ?? log.input.rate) + ' Hz'
+        : '—',
+    ],
+    ['最近推理', ms(stats?.compute)],
+    ['推理 P95', ms(stats?.compute95)],
     ['起音至主线程', ms(lag)],
-    ['丢失采样点', frame?.perf.samplesLost ?? '—'],
-    ['跳过块数', frame?.perf.drops ?? '—'],
+    ['丢失采样点', stats?.samplesLost ?? '—'],
+    ['音频中断', stats?.gaps ?? '—'],
+    ['当前积压估计', ms(stats?.backlog)],
+    ['最大积压估计', ms(stats?.peakBacklog)],
+    ['待合并事件', stats?.pending ?? '—'],
+    ['主线程迟到批次', stats?.uiLate ?? '—'],
+    ['采集至送达', ms(stats?.deliveryMs)],
   ]
   return (
     <section className="diagnose">
@@ -165,6 +180,63 @@ export default function Diagnostics({ cfg, status, link, error }) {
           </div>
         ))}
       </dl>
+      <details>
+        <summary>高级识别诊断 · {engineName}</summary>
+        <p>
+          {log.input?.label || '尚无麦克风记录'} ·{' '}
+          {log.last?.quality || '待检测'}
+        </p>
+        {latest && (
+          <p>
+            第 {latest.bar} 小节 · {latest.hand} · {latest.mode}
+            <br />
+            目标 {latest.target.map(name).join('、')} · 检测{' '}
+            {latest.actual.map((n) => name(n.m)).join('、') || '无'} ·{' '}
+            {latest.result}
+          </p>
+        )}
+        <p>
+          仅保留当前页面最近一次连接的 512 个起音与 256
+          次判定。断开后可导出，不含录音、波形、文件名或设备标识符。
+        </p>
+        <button
+          disabled={!log.last}
+          onClick={() => {
+            const a = document.createElement('a')
+            a.download = 'pianora-diagnostics.json'
+            a.href = URL.createObjectURL(
+              new Blob([JSON.stringify(log.report(buildInfo), null, 2)], {
+                type: 'application/json',
+              }),
+            )
+            a.click()
+            setTimeout(() => URL.revokeObjectURL(a.href), 10000)
+          }}
+        >
+          导出识别诊断报告
+        </button>
+        <button
+          disabled={!log.last}
+          onClick={() => {
+            log.reset()
+            show([])
+            set(null)
+            measure(null)
+          }}
+        >
+          清除诊断记录
+        </button>
+        {log.frames
+          .slice(-12)
+          .reverse()
+          .map((n) => (
+            <p key={n.id}>
+              {n.t.toFixed(3)} s · {n.name} · {Math.round(n.confidence * 100)}%
+              · {n.state === 'confirmed' ? '已确认' : '待确认'} ·{' '}
+              {ms(n.latency)}
+            </p>
+          ))}
+      </details>
       {status?.rate && !midi ? <Reference /> : null}
       <small>
         琴序 V{buildInfo.version} · {buildInfo.build.slice(0, 12)} ·{' '}
@@ -205,14 +277,16 @@ export default function Diagnostics({ cfg, status, link, error }) {
           <span>{n.t.toFixed(3)}</span>
           <span>{name(n.m)}</span>
           <span>
-            {midi
+            {midi || !Number.isFinite(n.cents)
               ? '—'
               : (
                   (frame?.a ?? cfg.a) *
                   2 ** ((n.m - 69 + n.cents / 100) / 12)
                 ).toFixed(1)}
           </span>
-          <span>{midi ? '—' : n.cents.toFixed(1)}</span>
+          <span>
+            {midi || !Number.isFinite(n.cents) ? '—' : n.cents.toFixed(1)}
+          </span>
           <span>{(n.confidence * 100).toFixed(1)}%</span>
           <span>
             {confirmed(n)
@@ -226,7 +300,7 @@ export default function Diagnostics({ cfg, status, link, error }) {
       <p>
         {midi
           ? 'MIDI 直接记录音高编号和踏板控制值。'
-          : '频率由模板音高偏移估算。置信度表示证据强度。推理耗时按确认帧统计，起音至主线程包含音频分析窗，不含硬件与绘屏。'}
+          : '频率由模板音高偏移估算。置信度表示证据强度。处理耗时按音频块统计，起音至主线程包含音频分析窗，不含硬件与绘屏。'}
       </p>
       {status?.settings && (
         <details>

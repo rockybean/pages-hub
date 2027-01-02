@@ -20,7 +20,7 @@ import { residual, filter } from './engine/filter.js'
 import { infer } from './engine/model.js'
 export { hz } from './engine/projection.js'
 
-export class Detector {
+class SpectralDetector {
   constructor(rate, a = 440, gate = 3, model = infer) {
     this.rate = rate
     this.a = a
@@ -438,6 +438,43 @@ export class Detector {
       audit,
       settled: ready,
       active: [...this.active.keys()],
+    }
+  }
+}
+
+import { KeyStream } from './engine/keyStream.js'
+import { Fusion } from './engine/fusion.js'
+export class Detector extends SpectralDetector {
+  reset() {
+    super.reset()
+    this.stream = new KeyStream(this.rate)
+    this.fusion = new Fusion()
+    this.fusion.estimate = (age) =>
+      this.model(this.spectrum(age - 0.057, true), this.a)
+  }
+  feed(block, t) {
+    const frame = super.feed(block, t)
+    const floor = Math.max(0.00018, this.noise * 1.8)
+    const hits = this.stream.push(this.ring.tail, t, floor, this.a)
+    const events = this.fusion.update(frame, hits, t, this.stream, floor)
+    if (!frame && !events.length) return
+    return {
+      preview: [],
+      rms: this.rms,
+      noise: this.noise,
+      t,
+      ...frame,
+      events,
+      settled:
+        events.some((e) => !e.off) ||
+        !!(
+          frame?.settled &&
+          !this.fusion.pending.length &&
+          !frame.events.some((e) => !e.off)
+        ),
+      watermark: this.fusion.watermark,
+      pending: this.fusion.pending.length,
+      active: [...this.fusion.voices.keys()],
     }
   }
 }

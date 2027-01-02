@@ -20,10 +20,9 @@ export class Monitor {
     return 'ok'
   }
   record(ms, frame) {
-    if (!frame?.settled) return
     this.cost.push(ms)
     if (this.cost.length > 96) this.cost.shift()
-    const onset = frame.events.find((e) => !e.off)
+    const onset = frame?.events.find((e) => !e.off)
     if (onset) this.latency.push((frame.t - onset.t) * 1000)
     if (this.latency.length > 96) this.latency.shift()
   }

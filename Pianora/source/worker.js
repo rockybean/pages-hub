@@ -2,18 +2,19 @@ import { RoomNoise } from './engine/roomNoise.js'
 import { EventStream, trace } from './engine/eventStream.js'
 const stream = new EventStream()
 let survey
-import { Detector } from './dsp'
-import { Monitor } from './engine/monitor'
-import { templates } from './engine/projection'
-import { decompose } from './engine/partials'
+import { Detector } from './dsp.js'
+import { Monitor } from './engine/monitor.js'
+import { templates } from './engine/projection.js'
+import { decompose } from './engine/partials.js'
 let until = 0,
   latestClock = 0,
-  late = 0
+  late = 0,
+  peakBacklog = 0
 let capturePort,
   detector,
   monitor,
   reset = false
-onmessage = function handle({ data: d }) {
+globalThis.onmessage = function handle({ data: d }) {
   // Audio and performance clocks can diverge under CPU pressure. Refresh the
   // mapping periodically so a transient backlog cannot silence the worker.
   if (d.clockSync != null) {
@@ -55,10 +56,10 @@ onmessage = function handle({ data: d }) {
   if (!d.block || d.t < until) return
   // Compare audio timestamps only. A busy main thread cannot cause a
   // permanent mismatch between the OS clock and the audio device clock.
-  if (latestClock - d.t > 0.25) {
-    late++
-    return
-  }
+  // Late audio is still evidence. Drain in audio time, never skip to "now".
+  const backlog = Math.max(0, latestClock - d.t) * 1000
+  peakBacklog = Math.max(peakBacklog, backlog)
+  if (backlog > 250) late++
   const continuity = monitor.check(d.t, d.block.length)
   if (continuity === 'duplicate') return
   if (continuity === 'gap') {
@@ -94,7 +95,14 @@ onmessage = function handle({ data: d }) {
       wave: trace(d.block),
       span: [detector.ring.start, detector.ring.end],
       reset,
-      perf: { ...monitor.read(), late },
+      perf: {
+        ...monitor.read(),
+        late,
+        backlog,
+        peakBacklog,
+        pending: result.pending,
+        estimatedBlocks: Math.round((backlog * detector.rate) / d.block.length),
+      },
       a: detector.a,
       done: performance.timeOrigin + performance.now(),
     })

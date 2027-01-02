@@ -237,3 +237,17 @@ export function follow(seq, i, keys, session, id, t) {
   if (fallback < i && fast && trail.length >= 2) return i
   return fallback
 }
+
+// Missing evidence and low-certainty conflicts must not become student errors.
+// This layer cannot turn a rejected group into a pass.
+export function practiceVerdict(g, events, span, microphone) {
+  const verdict = classify(g, events, span)
+  if (!microphone || verdict === '正确') return verdict
+  if (
+    verdict === '和弦缺音' ||
+    verdict === '遗漏音符' ||
+    events.some((e) => !e.off && !g.keys.includes(e.m) && e.confidence < 0.85)
+  )
+    return '待确认'
+  return verdict
+}
