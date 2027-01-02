@@ -1,3 +1,4 @@
+import { unite } from './attacks.js'
 import { courses } from './curriculum.js'
 import { additions } from './repertoire'
 import { readArpeggios } from './arpeggios'
@@ -108,7 +109,9 @@ export async function score(work, width, settings) {
   if (!data) {
     const xml =
       work.xml ||
-      (await fetch('./scores/' + work.id + '.musicxml').then((r) => r.text()))
+      (await fetch(
+        './scores/' + work.id + '.musicxml?v=' + __PIANORA__.version,
+      ).then((r) => r.text()))
     edition = xml
     rolls = readArpeggios(xml)
     if (!toolkit)
@@ -166,7 +169,7 @@ export async function score(work, width, settings) {
   // Locate individual lines of the Bach accompaniment from the encoded
   // voice numbers, respecting backup and ties. Avoid inferring by pitch.
   const layers = new Map()
-  if (work.id === 'bach') {
+  if (['bach', 'moonlight'].includes(work.id)) {
     const doc = new DOMParser().parseFromString(edition, 'application/xml')
     let div = 1
     Array.from(doc.querySelectorAll('part > measure')).forEach((bar, i) => {
@@ -195,10 +198,13 @@ export async function score(work, width, settings) {
           (Number(el.querySelector('octave').textContent) + 1) * 12 +
           'C D EF G A B'.indexOf(el.querySelector('step').textContent) +
           Number(el.querySelector('alter')?.textContent || 0)
-        layers.set(
-          measures[i].q + prev / div + ':' + m,
-          Number(el.querySelector('voice')?.textContent),
-        )
+        const key = Math.round((measures[i].q + prev / div) * 24) + ':' + m
+        const v = Number(el.querySelector('voice')?.textContent)
+        const part =
+          work.id === 'moonlight'
+            ? { 1: 1, 2: 2, 3: 3, 4: 2, 5: 1, 6: 3 }[v]
+            : v
+        layers.set(key, [...new Set([...(layers.get(key) || []), part])])
       }
     })
   }
@@ -214,11 +220,41 @@ export async function score(work, width, settings) {
           : '左手'
         const phrase = work.id === 'bach' ? 8 : 4
         const unit =
-          work.id === 'minuet' ? 3 : work.id.startsWith('elise') ? 1.5 : 4
+          work.id === 'arabesque'
+            ? 2
+            : work.id === 'minuet'
+              ? 3
+              : work.id.startsWith('elise')
+                ? 1.5
+                : 4
+        const v = layers.get(Math.round(q * 24) + ':' + n.midi)
+        const layer = v?.includes(1) ? 1 : v?.[0]
+        const left = hand === '左手',
+          rapid = (bar >= 19 && bar <= 26) || (bar >= 35 && bar <= 42)
+        const weight =
+          work.id === 'moonlight'
+            ? layer === 1
+              ? 0.64
+              : layer === 2
+                ? 0.34
+                : 0.48
+            : work.id === 'farmer'
+              ? left
+                ? 0.79
+                : 0.52
+              : work.id === 'arabesque'
+                ? rapid === left
+                  ? 0.77
+                  : 0.51
+                : left
+                  ? 0.49
+                  : 0.74
         const vel =
           work.xml || work.midi
-            ? n.velocity
-            : (hand === '左手' ? 0.49 : 0.74) *
+            ? work.id === 'study-19'
+              ? [0.32, 0.45, 0.58, 0.74, 0.86, 0.66, 0.5, 0.32][q]
+              : n.velocity
+            : weight *
               (0.86 +
                 0.16 *
                   Math.sin(
@@ -241,7 +277,8 @@ export async function score(work, width, settings) {
           ? pedal.find((e) => e.ticks > off && e.value < 0.5)?.ticks
           : off
         return {
-          layer: layers.get(q + ':' + n.midi),
+          layer,
+          layers: v,
           hold: holds.find((p) => p.down <= q && p.q > q)?.q,
           id: n.id || i + '-' + j,
           m: n.midi,
@@ -261,7 +298,7 @@ export async function score(work, width, settings) {
   if (!notes.length || notes.some((n) => n.m < 21 || n.m > 108))
     throw Error('需要包含 88 键范围内的钢琴音符')
   return {
-    notes,
+    notes: ['farmer', 'moonlight'].includes(work.id) ? unite(notes) : notes,
     measures,
     count: measures.length || notes.at(-1).bar,
     pages: tk?.getPageCount() || 0,

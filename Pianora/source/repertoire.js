@@ -1,3 +1,4 @@
+import {volumes} from './courses105.js'
 import { courses } from './curriculum.js'
 const beethoven = '路德维希·凡·贝多芬'
 const elise = {
@@ -38,4 +39,4 @@ export const study = {
     ['入门合奏', 1, 9, '双手', '第 3 小节左手按住 A2，右手从 A4 落下再接 C4。'],
   ],
 }
-export const additions = [elise, minuet]
+export const additions = [elise, minuet,...volumes]

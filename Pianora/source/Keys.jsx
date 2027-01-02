@@ -50,7 +50,10 @@ export default function Keys({
     size === '88 键'
       ? 52
       : size === '自选'
-        ? clamp(Math.floor(width / 36), 7, 17)
+        ? Math.max(
+            targets.length > 1 ? max - min : 0,
+            clamp(Math.floor(width / 36), 7, 17),
+          )
         : clamp(
             Math.max(
               max - min,
@@ -81,7 +84,8 @@ export default function Keys({
   const left =
     size === '88 键'
       ? 0
-      : manual != null
+      : manual != null &&
+          !(targets.length > 1 && (manual > min || manual + count < max))
         ? clamp(manual, 0, 52 - count)
         : auto.current
   const start = whites[left],

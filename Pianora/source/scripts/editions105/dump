@@ -1,0 +1,15 @@
+#(define logger
+ (lambda (ctx)
+  (make-engraver
+    (listeners
+      ((note-event engraver ev)
+       (let* ((p (ly:event-property ev 'pitch))
+        (d (ly:event-property ev 'duration))
+        (t (ly:context-current-moment ctx))
+        (arts (ly:event-property ev 'articulations)))
+       (format #t "ROW ~a ~a ~a ~a ~a ~a ~a ~a ~a ~a\n"
+         (ly:context-id (ly:context-parent ctx)) (ly:context-id ctx)
+         (ly:moment-main t) (ly:moment-main (ly:duration-length d))
+         (ly:pitch-octave p) (ly:pitch-notename p) (* 2 (ly:pitch-alteration p))
+         (ly:duration-log d) (ly:duration-dot-count d)
+         (map (lambda (a) (list (car (ly:event-property a 'class)) (ly:event-property a 'articulation-type) (ly:event-property a 'digit) (ly:event-property a 'span-direction))) arts))))))))

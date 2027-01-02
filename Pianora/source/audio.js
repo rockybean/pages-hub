@@ -283,7 +283,7 @@ export async function connect(conf) {
         waiting = null
         emit('status', {
           engine:
-            'Piano Recognition Engine 3.0' + (conf.light ? ' · 轻量模式' : ''),
+            'Piano Recognition Engine 3.1' + (conf.light ? ' · 轻量模式' : ''),
           label: track.label || '麦克风',
           list,
           settings,

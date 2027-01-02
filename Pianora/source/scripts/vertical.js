@@ -43,7 +43,16 @@ try {
     )
   })
   await p.goto(process.env.URL || 'http://localhost:5173/')
-  for (const [i, key] of ['star', 'ode', 'bach', 'elise', 'minuet'].entries()) {
+  for (const [i, key] of [
+    'star',
+    'ode',
+    'bach',
+    'elise',
+    'minuet',
+    'farmer',
+    'arabesque',
+    'moonlight',
+  ].entries()) {
     if (i === 0) await p.getByText('开始练琴').click()
     await p.getByText('打开', { exact: true }).nth(i).click()
     await p.getByText('开始跟弹').click()
@@ -57,7 +66,7 @@ try {
     await p.evaluate(
       async ([chords, ppq]) => {
         for (const [q, keys] of Object.entries(chords)) {
-          window.testInput(keys, 1000 + (q / ppq) * 1000)
+          window.testInput([...new Set(keys)], 1000 + (q / ppq) * 1000)
           if (q % 480 === 0) await new Promise((r) => setTimeout(r, 25))
         }
       },

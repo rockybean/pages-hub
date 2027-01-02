@@ -1,3 +1,4 @@
+import { buildInfo } from './About'
 import { observation } from './practice'
 import Journey from './Journey'
 import { edition, lessonTask, lessonMode, independent } from './learning'
@@ -38,7 +39,7 @@ import {
 const inPart = (n, hand) =>
   hand === '双手' ||
   n.hand === hand ||
-  (n.layer === { 内声部: 2, 低声部: 3 }[hand] && n.layer != null)
+  (n.layers?.includes({ 旋律声部: 1, 内声部: 2, 低声部: 3 }[hand]) ?? false)
 const modes = ['等待跟弹', '自适应', '固定速度', '考核']
 const labels = (g) => g?.keys.map(name).join(' + ')
 export default function Studio({
@@ -177,7 +178,9 @@ function Player({
         (!cfg.calibrated && cfg.type !== 3 && !cfg.basic),
     ),
     [layout, view] = state(
-      !screen && (cfg.calibrated || cfg.basic) ? '专注乐谱' : '乐谱与琴键',
+      !screen && !work.rows && (cfg.calibrated || cfg.basic)
+        ? '专注乐谱'
+        : '乐谱与琴键',
     ),
     [size, zoom] = state('智能'),
     [task, assign] = state(initialTask),
@@ -197,7 +200,7 @@ function Player({
       clearTimeout(lights.current[m])
       lights.current[m] = setTimeout(
         () => light((old) => ({ ...old, [m]: '' })),
-        state === 'mistake' ? 780 : 410,
+        state === 'mistake' ? 780 : state === 'uncertain' ? 640 : 410,
       )
     }
     light((old) => ({
@@ -341,20 +344,26 @@ function Player({
       heardBefore: heard,
     })
   }, [range, tempo, loop, heard, panel, task, stage, chapterStep])
-  const finger = target?.notes.find((n) => n.hand === '右手')
+  const finger = target?.notes.find(
+    (n) => n.hand === (work.id === 'farmer' ? '左手' : '右手'),
+  )
   const tip = !finger
     ? null
-    : work.id === 'star' && finger.bar <= 2
-      ? [1, null, 2, null, 3, 1, null, 4, null, 5][finger.m - 60]
-      : work.id === 'ode' && finger.bar <= 8
-        ? [1, null, 2, null, 3, 4, null, 5][finger.m - 60]
-        : work.id === 'bach' && finger.bar === 1
-          ? { 67: 1, 72: 3, 76: 5 }[finger.m]
-          : work.id.startsWith('elise') && finger.bar < 3
-            ? { 76: 5, 75: 4 }[finger.m]
-            : work.id === 'minuet' && finger.bar === 1
-              ? { 74: 5, 67: 1, 69: 2, 71: 3, 72: 4 }[finger.m]
-              : null
+    : work.id === 'farmer' && finger.q <= 0.5
+      ? { 48: 5, 53: 2 }[finger.m]
+      : work.id === 'arabesque' && [3, 4].includes(finger.bar)
+        ? { 69: 1, 71: 2, 72: 3, 74: 4, 76: 5 }[finger.m]
+        : work.id === 'star' && finger.bar <= 2
+          ? [1, null, 2, null, 3, 1, null, 4, null, 5][finger.m - 60]
+          : work.id === 'ode' && finger.bar <= 8
+            ? [1, null, 2, null, 3, 4, null, 5][finger.m - 60]
+            : work.id === 'bach' && finger.bar === 1
+              ? { 67: 1, 72: 3, 76: 5 }[finger.m]
+              : work.id.startsWith('elise') && finger.bar < 3
+                ? { 76: 5, 75: 4 }[finger.m]
+                : work.id === 'minuet' && finger.bar === 1
+                  ? { 74: 5, 67: 1, 69: 2, 71: 3, 72: 4 }[finger.m]
+                  : null
   const pages = memo(
     () =>
       data.pages
@@ -545,6 +554,8 @@ function Player({
       !s.stats.pending &&
       (!fixed || (s.stats.timed > 0 && s.stats.within / s.stats.timed >= 0.8))
     const report = {
+      version: buildInfo.version,
+      build: buildInfo.build,
       edition,
       task,
       taskClean: clean,
@@ -743,18 +754,24 @@ function Player({
     if (!test) {
       if (parts.confirmed.length) color(parts.confirmed, 'correct')
       if (parts.extra.length) color(parts.extra, 'mistake')
+      if (g.keys.length > 1 && parts.missing.length && stage < 2)
+        color(parts.missing, 'uncertain')
       if (parts.pending.length) color(parts.pending, 'uncertain')
     }
     if (events.length) events[0].q = g.q
-    const summary = [
-      ['已确认', parts.confirmed],
-      ['缺少', parts.missing],
-      ['多余', parts.extra],
-      ['待确认', parts.pending],
-    ]
-      .filter(([, v]) => v.length)
-      .map(([label, v]) => label + ' ' + v.map(name).join(' '))
-      .join(' · ')
+    const summary =
+      (g.keys.length > 1
+        ? '已确认 ' + parts.confirmed.length + '/' + g.keys.length + ' · '
+        : '') +
+      [
+        ['已确认', g.keys.length > 1 ? [] : parts.confirmed],
+        ['尚未确认', parts.missing],
+        ['多余', parts.extra],
+        ['待确认', parts.pending],
+      ]
+        .filter(([, v]) => v.length)
+        .map(([label, v]) => label + ' ' + v.map(name).join(' '))
+        .join(' · ')
     if (events.length) events[0].group = parts
     for (const e of events) {
       e.bar = g.bar
@@ -833,7 +850,8 @@ function Player({
           '目标 ' + labels(g) + '，输入 ' + (keys.map(name).join(' + ') || '—'),
       })
       if (!test && cfg.feedback) {
-        if (s.streak >= 2 && stage !== 5) color(parts.missing, 'goal')
+        if (g.keys.length === 1 && s.streak >= 2 && stage !== 5)
+          color(parts.missing, 'goal')
         paint('wrong')
         say(
           (s.streak >= 2 && range.mode === '自适应' ? '重新定位中 · ' : '') +
@@ -842,7 +860,7 @@ function Player({
             (stage === 5 ? '请对照乐谱再试' : summary) +
             (cfg.hint && stage !== 5 ? ' · 目标 ' + labels(g) : '') +
             (s.streak >= 2 && tip && cfg.fingers
-              ? ' · 试用右手 ' + tip + ' 指'
+              ? ' · 试用' + finger.hand + ' ' + tip + ' 指'
               : ''),
         )
       }
@@ -939,8 +957,15 @@ function Player({
       if (!session.current) return
     }
     s.pending.push(e)
-    if (!test && confirmed(e) && seq[cursor.current].keys.includes(e.m))
+    if (!test && confirmed(e) && seq[cursor.current].keys.includes(e.m)) {
       color([e.m], 'correct')
+      const g = seq[cursor.current]
+      if (g.keys.length > 1 && stage < 2 && cfg.feedback) {
+        const part = breakdown(g, s.pending)
+        color(part.missing, 'uncertain')
+        say('已确认 ' + part.confirmed.length + '/' + g.keys.length + ' 个音')
+      }
+    }
     const flush = () => {
       if (session.current !== s) return
       const batch = s.pending
@@ -988,7 +1013,13 @@ function Player({
     }
     const ac = context(),
       first = cursor.current
-    const meter = work.id === 'minuet' || work.id.startsWith('elise') ? 3 : 4,
+    const meter =
+        work.meter ||
+        (work.id === 'arabesque'
+          ? 2
+          : work.id === 'minuet' || work.id.startsWith('elise')
+            ? 3
+            : 4),
       unit = work.id.startsWith('elise') ? 0.5 : 1
     const s = {
       demo,
@@ -1066,7 +1097,11 @@ function Player({
         const { bar, q } = seq[offset]
         const downbeat = data.measures[bar - 1]?.q ?? q
         return (
-          (unit === 0.5 && [1, 10].includes(bar) ? 2 : 0) +
+          (work.id === 'farmer' && bar === 1
+            ? 3.5
+            : unit === 0.5 && [1, 10].includes(bar)
+              ? 2
+              : 0) +
           (q - downbeat) / unit
         )
       }
@@ -1481,7 +1516,12 @@ function Player({
         {beatFlash && (
           <strong key={beatFlash} className="beat">
             {beatFlash} /{' '}
-            {work.id === 'minuet' || work.id.startsWith('elise') ? 3 : 4}
+            {work.meter ||
+              (work.id === 'arabesque'
+                ? 2
+                : work.id === 'minuet' || work.id.startsWith('elise')
+                  ? 3
+                  : 4)}
           </strong>
         )}
         {!exercise && data.pages > 1 && (
@@ -1515,7 +1555,7 @@ function Player({
                 ? '重复音 · '
                 : '接着弹 '}
             {target.keys.map(name).join('、')}
-            {cfg.fingers && tip ? '　右手 ' + tip + ' 指' : ''}
+            {cfg.fingers && tip ? '　' + finger.hand + ' ' + tip + ' 指' : ''}
           </b>
         )}
         <button
@@ -1602,7 +1642,7 @@ function Player({
                 '双手',
                 '左手',
                 '右手',
-                ...(['内声部', '低声部'].includes(range.hand)
+                ...(['旋律声部', '内声部', '低声部'].includes(range.hand)
                   ? [range.hand]
                   : []),
               ].map((h) => (
@@ -1666,11 +1706,14 @@ function Player({
                   {l}
                 </button>
               ))}
-              {work.id === 'bach' && (
+              {['bach', 'moonlight'].includes(work.id) && (
                 <>
-                  <h3>左手分声部</h3>
+                  <h3>分声部练习</h3>
                   <p>单独聆听或跟弹谱中标记的声部。</p>
-                  {['内声部', '低声部'].map((hand) => (
+                  {(work.id === 'moonlight'
+                    ? ['旋律声部', '内声部', '低声部']
+                    : ['内声部', '低声部']
+                  ).map((hand) => (
                     <button
                       key={hand}
                       onClick={() => configure({ hand, chapter: -1 })}

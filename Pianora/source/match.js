@@ -39,6 +39,9 @@ export function classify(g, events) {
   return '正确'
 }
 export const profiles = {
+  farmer: { window: 125, back: 10, ahead: 3, elasticity: 0.29 },
+  arabesque: { window: 84, back: 14, ahead: 3, elasticity: 0.35 },
+  moonlight: { window: 140, back: 16, ahead: 3, elasticity: 0.43 },
   star: { window: 145, back: 8, ahead: 2, elasticity: 0.21 },
   ode: { window: 120, back: 9, ahead: 3, elasticity: 0.29 },
   bach: { window: 88, back: 16, ahead: 4, elasticity: 0.38 },

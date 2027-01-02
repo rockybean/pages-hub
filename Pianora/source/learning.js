@@ -66,6 +66,29 @@ export function lessonTask(groups, task) {
   const scoped =
     task.scope?.type === 'slice' ? lessonTask(groups, task.scope) : groups
   const notes = scoped.flatMap((g) => g.notes)
+  if (task.type === 'triplets') {
+    const pattern = [60, 62, 64, 62]
+    return Array.from({ length: 12 }, (_, i) => {
+      const m = pattern[Math.floor(i / 3)],
+        q = i / 3
+      return {
+        q,
+        bar: 1,
+        keys: [m],
+        notes: [
+          {
+            id: 'triplet-' + i,
+            bar: 1,
+            q,
+            d: 0.27,
+            hand: '右手',
+            m,
+            vel: i % 3 === 0 ? 0.68 : 0.52,
+          },
+        ],
+      }
+    })
+  }
   if (task.type === 'keys') {
     const keys = [...new Set(notes.map((n) => n.m))].sort((a, b) => a - b)
     return exercise(keys, notes)

@@ -133,7 +133,7 @@ export function Library(props) {
           <option value="">全部难度</option>
           <option>启蒙</option>
           <option>初级</option>
-          <option>中级</option>
+          <option>中级</option><option>高级</option>
         </select>
         <select
           value={author}
@@ -168,7 +168,7 @@ export function Library(props) {
         </button>
       )}
       <details className="planned">
-        <summary>教学规划 · 另 25 首待核验谱本</summary>
+        <summary>教学规划 · 另 {planned.length} 首待核验谱本</summary>
         <p>下列作品尚未开放播放与跟弹。</p>
         {planned.map(([title, t]) => (
           <p key={title}>

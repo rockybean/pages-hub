@@ -15,6 +15,16 @@ const cues = {
   三拍: '数三下为一组，第一下稍有分量，后两下轻。',
 }
 const joins = {
+  farmer: [
+    [5, 6],
+    [9, 10],
+    [13, 14],
+  ],
+  moonlight: [
+    [39, 43],
+    [55, 59],
+    [63, 69],
+  ],
   elise: [
     [45, 47],
     [60, 62],
@@ -115,10 +125,10 @@ export function Demonstrate({ seq, cfg, meter = 4, kind }) {
           </div>
         ))}
       </div>
-      {kind === '三拍' && (
+      {['三拍', '三连音'].includes(kind) && (
         <div className="waltz">
           {[1, 2, 3].map((x) => (
-            <b key={x} className={i % meter === x - 1 ? 'on' : ''}>
+            <b key={x} className={i % 3 === x - 1 ? 'on' : ''}>
               {x}
             </b>
           ))}
@@ -161,7 +171,13 @@ export default function Journey({
   const part = task ? lessonTask(seq, task) : seq
   const short = part.slice(0, Math.min(6, part.length))
   const notes = [...new Set(part.flatMap((g) => g.keys))].sort((a, b) => a - b)
-  const meter = work.id === 'minuet' || work.id.startsWith('elise') ? 3 : 4
+  const meter =
+    work.meter ||
+    (work.id === 'arabesque'
+      ? 2
+      : work.id === 'minuet' || work.id.startsWith('elise')
+        ? 3
+        : 4)
   const drill = !task && simple.includes(kind) ? { type: 'drill', kind } : null
   const offset = Math.min(index * len, seq.length - 1)
   const jump = (a, b, options = {}) => {
@@ -187,6 +203,9 @@ export default function Journey({
         ))}
       </div>
       <p>{goal}</p>
+      {work.id === 'moonlight' && kind === '三连音' && (
+        <p>练习时每个拍点重复三次短音。四下拍点，共十二个起音。</p>
+      )}
       {phase === 0 && (
         <>
           <button className="outlined" onClick={() => listen(false)}>
@@ -258,6 +277,14 @@ export default function Journey({
             meter={meter}
             kind={kind}
           />
+          {kind === '三连音' && (
+            <button
+              className="outlined"
+              onClick={() => choose({ type: 'triplets' }, 3, { speed: 80 })}
+            >
+              试弹一拍三音 · 原创节奏练习
+            </button>
+          )}
           {drill && (
             <>
               <p>{cues[kind]}</p>
@@ -340,11 +367,13 @@ export default function Journey({
             </button>
           )}
           {hand === '双手' &&
-            ['左手', '右手'].map((h) => (
-              <button key={h} onClick={() => choose(null, 0, { hand: h })}>
-                单练{h}
-              </button>
-            ))}
+            ['左手', '右手']
+              .filter((h) => seq.some((g) => g.notes.some((n) => n.hand === h)))
+              .map((h) => (
+                <button key={h} onClick={() => choose(null, 0, { hand: h })}>
+                  单练{h}
+                </button>
+              ))}
           {kind === '和声' && (
             <details open>
               <summary>按和声循环</summary>
@@ -382,7 +411,7 @@ export default function Journey({
             预备 {meter} 拍后开始。每小节数 {meter}{' '}
             拍，第一拍稍重。麦克风跟弹时用视觉节拍。速度可在底栏继续微调。
           </p>
-          {[50, 65, 80, 100].map((speed) => (
+          {[50, 65, 80, 90, 100].map((speed) => (
             <button key={speed} onClick={() => choose(task, 3, { speed })}>
               {speed}% · {Math.round((work.tempo * speed) / 100)} BPM
             </button>
