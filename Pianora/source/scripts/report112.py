@@ -12,7 +12,7 @@ def text(data):
 oldread=lambda x:json.loads(Path('validation/v111/'+x+'.json').read_bytes())
 def percent(x):return f'{100*x:.2f}%'
 results.append('# 琴序 V1.1.2 · 识别重生')
-text('候选版，未通过正式验收。基线为 V1.1.1 的 74bb21c，生产候选构建为 '+read('runs')[0]['build']+'。快速连奏、强弱差异和八度仍有缺口。请勿将此结果当作真琴准确率。')
+text('原站已更新至 V1.1.2，识别指标未全部通过验收。基线为 V1.1.1 的 74bb21c，本轮识别基准测试构建为 '+read('runs')[0]['build']+'。快速连奏、强弱差异和八度仍有缺口。请勿将此结果当作真琴准确率。')
 text('最终留出集为 882 段、3,836 次起音。与 V1.1.1 相比，漏音从 642 个减少到 407 个，误报从 443 个增加到 468 个。发生重复键漏检的次数从 424 降到 228。八度 F1 为 94.42%，仍低于 96%。每秒 8 组和 12 组也没有达标。')
 text('根因与修复：旧版迟到的采集块和界面事件会被直接丢弃，部分共鸣保护规则会拦截真实新起音。现在按音频时间保留事件，新模型独立检测每键瞬态，再结合低键分音和两键共同能量变化复核八度。谱面不参与生成识别音高。详见 validation/METHOD112.md。')
 text('## 81 BPM · 土耳其进行曲')
@@ -204,11 +204,11 @@ text('Linux Chromium 文件麦克风 33.6 秒，同序号样本。估计起音�
 text('## 功能回归和发布判断')
 text('生产构建成功，Node 自动化测试 61 项全部通过。16 份乐谱与 168 个章节的范围、分手筛选、完整与缺一个音的集合判定已检查。模拟 MIDI 等待跟弹跑完 16 首，不能替代声音测试。')
 text('开发构建的 Chromium 回归覆盖权限拒绝、输入中断、环境采集及推进、88 键、触点与踏板、聆听与谱面、队列、续播、嵌入兼容性及旧存档。详情见 regression.txt。没有重新验证真实锁屏或耳机控制。操作系统后台行为、iPad 远近摆位、不同钢琴、实踩踏板及真实家庭环境仍待实机验收。')
-text('结论：候选分支保留供复核。独立集多音组有额外误报，压力输入仍可能错分，暂不合并、打正式标签或替换线上站点。下一步需要独立琴型、真实力度和连续共鸣样本，重点检查重复低音与多个琴弦共同泛音的冲突。')
+text('独立集多音组有额外误报，压力输入仍可能错分。网页部署与识别性能验收分开记录。下一步需要独立琴型、真实力度和连续共鸣样本，重点检查重复低音与多个琴弦共同泛音的冲突。')
 md='\n'.join(results)+'\n'
 Path('validation/V112.md').write_text(md)
 from html import escape
-page=Path('public/report-111.html').read_text().split('<body>')[0].replace('1.1.1','1.1.2')+'<body><main><a href="./">返回琴序</a>　<a href="report-111.html">上版测试</a>　<a href="https://github.com/rockybean/pages-hub/tree/feature/pianora-1.1.2/Pianora/source/validation/v112">逐条数据</a>'
+page=Path('public/report-111.html').read_text().split('<body>')[0].replace('1.1.1','1.1.2')+'<body><main><a href="./">返回琴序</a>　<a href="report-111.html">上版测试</a>　<a href="https://github.com/rockybean/pages-hub/tree/main/Pianora/source/validation/v112">逐条数据</a>'
 inside=False
 for line in results:
  if line.startswith('|'):

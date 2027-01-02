@@ -250,7 +250,7 @@ export function Hall() {
     </svg>
   )
 }
-export function Welcome({ go, settings, voice, trialEntry }) {
+export function Welcome({ go, settings, voice }) {
   return (
     <main className="arrival">
       <div className="arrivalTools">
@@ -266,7 +266,6 @@ export function Welcome({ go, settings, voice, trialEntry }) {
         </h1>
       </div>
       <Hall />
-      {trialEntry}
       <div className="doors">
         <button className="primary" onClick={() => go('设备配置')}>
           <Icon i="book" />
