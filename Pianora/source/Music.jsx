@@ -15,17 +15,21 @@ const beats = {
   minuet: 192,
   farmer: 80.5,
   arabesque: 110,
+  minor: 192,
+  melody: 96,
+  candour: 152,
+  rain: 101,
+  turca: 447,
   moonlight: 276,
 }
 function second(w, q) {
-  const phrase =
-    w.id === 'arabesque'
-      ? 8
-      : w.id === 'bach'
-        ? 32
-        : ['elise', 'minuet'].includes(w.id)
-          ? 12
-          : 16
+  const phrase = ['arabesque', 'turca'].includes(w.id)
+    ? 8
+    : w.id === 'bach'
+      ? 32
+      : ['elise', 'minuet', 'minor'].includes(w.id)
+        ? 12
+        : 16
   const breaths = w.id === 'star' ? 0.06 : w.id === 'ode' ? 0.13 : 0.08
   return (
     (q * 60) / w.tempo +

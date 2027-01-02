@@ -1,0 +1,6 @@
+ftp/BachJS/BWVAnh115/anna-magdalena-05/anna-magdalena-05.ly
+ftp/BurgmullerJFF/O100/25EF-01/25EF-01.ly
+ftp/ChopinFF/O28/Chop-28-4/Chop-28-4.ly
+ftp/MozartWA/KV331/KV331_3_RondoAllaTurca/KV331_3_RondoAllaTurca-lys/KV331_3_RondoAllaTurca.ly
+ftp/SchumannR/O68/schumann-op68-01-melodie/schumann-op68-01-melodie.ly
+ftp/MozartWA/KV331/KV331_3_RondoAllaTurca/KV331_3_RondoAllaTurca-lys/KV331_3_RondoAllaTurcaNotes.ly

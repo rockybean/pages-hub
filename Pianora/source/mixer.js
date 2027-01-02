@@ -89,6 +89,11 @@ const trims = {
   minuet: 6.3,
   farmer: 2.1,
   arabesque: 2.1,
+  minor: 5,
+  melody: 6.3,
+  candour: 4,
+  rain: 6,
+  turca: 3,
   moonlight: 7.4,
 }
 // Partial compensation of the measured first 500 ms falloff, never per-key

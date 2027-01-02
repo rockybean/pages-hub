@@ -1,3 +1,6 @@
+import { Room, Recital, StorageSize, KeySettings } from './Room'
+import { Player, practiceTake } from './Takes'
+const Reader = React.lazy(() => import('./Reader'))
 import { Coach, NextStep } from './Coach'
 import { recommend } from './adaptive'
 import { About, buildInfo, newer } from './About'
@@ -26,7 +29,7 @@ import {
   currentPhase,
   toggleLight,
 } from './audio'
-import { works, importWork } from './score'
+import { works, importWork, score } from './score'
 import { Welcome, Hall } from './Hall'
 import { Voice, gesture, cancelVoice } from './soundscape'
 import Diagnostics, { Keyboard } from './Diagnostics'
@@ -44,6 +47,7 @@ import './journey.css'
 import './tutor.css'
 import AudioPanel from './AudioPanel'
 import './ivory.css'
+import './room.css'
 import { useMusic, Concert, time } from './Music'
 import { Home, Detail, Library, lessonOptions, passed } from './Library'
 import { Courses, technique } from './Teaching'
@@ -457,7 +461,7 @@ function Setup({ cfg, save, status, error, link, fail, cancel, virtual }) {
       precision: deep,
       calibratedAt: Date.now(),
       thresholds: [0.55, 0.55, 0.65],
-      engine: '3.2',
+      engine: '3.3',
     }
     const next = {
       ...cfg,
@@ -918,6 +922,7 @@ export function Modal({ title, close, children }) {
   )
 }
 function Preferences({
+  manage,
   stop,
   studio,
   cfg,
@@ -1062,6 +1067,18 @@ function Preferences({
       >
         重置助教偏好
       </button>
+      <h3>自由琴房</h3>
+      <KeySettings cfg={cfg} save={update} />
+      <StorageSize />
+      {!studio && (
+        <div className="rTools">
+          {['我的乐谱', '演奏录音', '专业节拍器'].map((t) => (
+            <button key={t} onClick={() => manage(t)}>
+              {t}
+            </button>
+          ))}
+        </div>
+      )}
       <About studio={studio} />
     </>
   )
@@ -1116,7 +1133,6 @@ function Analysis({ report: r }) {
   )
 }
 function App() {
-  const [span, rangeMode] = state('智能')
   const [stored, save] = useLocal('config', defaults),
     cfg = {
       ...defaults,
@@ -1151,6 +1167,8 @@ function App() {
     [modal, show] = state(''),
     [status, setStatus] = state(null),
     [error, fail] = state(''),
+    [roomTab, roomPage] = state(''),
+    [pdf, readPdf] = state(),
     [extra, add] = state([]),
     [session, enter] = state(),
     [report, inspect] = state(null),
@@ -1185,6 +1203,8 @@ function App() {
       window.scrollTo({ top: libraryY.current, behavior: 'instant' })
   }, [view])
   function go(v) {
+    roomPage('')
+    if (v === '自由练习') music.stop()
     if (
       v === '设备配置' ||
       v === '练习' ||
@@ -1291,7 +1311,7 @@ function App() {
   }, [recent, view])
   function open(work, options = {}) {
     if (work.pdf) {
-      play(URL.createObjectURL(work.pdf))
+      readPdf(work)
       show('PDF 阅读 · 不支持跟弹')
       return
     }
@@ -1315,12 +1335,34 @@ function App() {
     e.target.value = ''
     if (!f) return
     try {
+      show('正在解析乐谱…')
       const item = await importWork(f)
+      if (!item.pdf) await score(item, innerWidth, cfg)
+      else {
+        const pdf = await import('pdfjs-dist/build/pdf.mjs')
+        pdf.GlobalWorkerOptions.workerSrc = (
+          await import('pdfjs-dist/build/pdf.worker.min.mjs?url')
+        ).default
+        const task = pdf.getDocument({
+          data: await f.arrayBuffer(),
+          isEvalSupported: false,
+        })
+        try {
+          await task.promise
+        } finally {
+          await task.destroy()
+        }
+      }
       await set('work:' + item.id, item)
       add([...extra, item])
-      open(item)
+      close()
+      if (item.xml && /请核对|可能|估算|起始速度/.test(item.notice)) {
+        readPdf(item)
+        show('导入说明')
+      } else open(item)
     } catch (e) {
-      fail(e.message)
+      fail(e.message || '无法解析文件')
+      if (cfg.ui) gesture('fail', cfg.uiVol)
       show('导入失败')
     }
   }
@@ -1334,6 +1376,7 @@ function App() {
   function close() {
     if (['钢琴识别诊断', '音符识别测试'].includes(modal)) disconnect()
     URL.revokeObjectURL(url)
+    readPdf(null)
     play('')
     show('')
   }
@@ -1385,7 +1428,7 @@ function App() {
     music.w &&
     !setup &&
     !studio &&
-    !['聆听', '欢迎', '自由演奏', '屏幕演奏'].includes(view)
+    !['聆听', '欢迎', '自由演奏', '屏幕演奏', '自由练习'].includes(view)
   const importButton = (
     <button className="outlined" onClick={() => show('导入乐谱')}>
       <Icon i="file" />
@@ -1404,7 +1447,7 @@ function App() {
           !b ||
           b.disabled ||
           status?.rate ||
-          music.playing ||
+          (music.playing && b.getAttribute('aria-label') !== '收藏') ||
           music.loading ||
           b.closest('.klavier') ||
           b.closest('.voice') ||
@@ -1414,13 +1457,20 @@ function App() {
           return
         const what = b.getAttribute('aria-label') || b.textContent
         gesture(
-          what === '返回'
-            ? 'back'
-            : what.includes('页')
-              ? 'page'
-              : what === '收藏'
-                ? 'heart'
-                : 'tap',
+          b.dataset.fx ||
+            (what === '关闭'
+              ? 'close'
+              : /设置|更多|菜单/.test(what)
+                ? 'open'
+                : b.classList.contains('primary')
+                  ? 'primary'
+                  : what === '返回'
+                    ? 'back'
+                    : what.includes('页')
+                      ? 'page'
+                      : what === '收藏'
+                        ? 'heart'
+                        : 'tap'),
           cfg.uiVol,
         )
       }}
@@ -1508,7 +1558,7 @@ function App() {
                 save={(v) => {
                   save(v)
                   go('琴房')
-                  if (v.ui) gesture('done', v.uiVol)
+                  if (v.ui) gesture('calibrate', v.uiVol)
                 }}
               />
             </>
@@ -1535,67 +1585,21 @@ function App() {
                   ) : view === '专业课程' ? (
                     <Courses {...props} />
                   ) : view === '自由练习' ? (
-                    <>
-                      <div className="line">
-                        <h1>自由练习</h1>
-                        {importButton}
-                      </div>
-                      <button className="entry" onClick={() => go('屏幕演奏')}>
-                        <Icon i="keys" />
-                        屏幕钢琴 · 自由弹奏
-                        <Icon i="arrow" />
-                      </button>
-                      <button className="entry" onClick={() => go('自由演奏')}>
-                        <Icon i="keys" />
-                        无乐谱自由演奏分析
-                        <Icon i="arrow" />
-                      </button>
-                      {recent && (
-                        <>
-                          <h3>最近练习</h3>
-                          <button
-                            className="entry"
-                            onClick={() => open(recent, last)}
-                          >
-                            {recent.title} · 第 {last.bar} 小节
-                            <Icon i="arrow" />
-                          </button>
-                        </>
-                      )}
-                      <h3>我的乐谱</h3>
-                      {!extra.length && (
-                        <p>可导入 MusicXML、MXL、MIDI 或 PDF 阅读材料。</p>
-                      )}
-                      {[...extra, ...works].map((w) => (
-                        <div key={w.id} className="line entry">
-                          <span>
-                            {w.title}　{w.level}
-                          </span>
-                          <button className="outlined" onClick={() => open(w)}>
-                            {w.pdf ? '阅读' : '打开'}
-                          </button>
-                        </div>
-                      ))}
-                    </>
+                    <Room
+                      key={roomTab}
+                      {...{
+                        ...props,
+                        tab: roomTab,
+                        importButton,
+                        extra,
+                        add,
+                        status,
+                        save,
+                        link,
+                      }}
+                    />
                   ) : view === '屏幕演奏' ? (
-                    <div className="recital">
-                      <button onClick={() => go('自由练习')}>
-                        <Icon i="back" />
-                        自由练习
-                      </button>
-                      <h1>屏幕钢琴</h1>
-                      <p>
-                        拖动上方小键盘切换音区。按下延音，松开后声音会继续。
-                      </p>
-                      <Keys
-                        play
-                        labels={cfg.names}
-                        volume={cfg.master === 0 ? 0 : cfg.volume}
-                        typing={cfg.typing}
-                        size={span}
-                        change={rangeMode}
-                      />
-                    </div>
+                    <Recital {...{ go, cfg, save, link, status }} />
                   ) : view === '自由演奏' ? (
                     <>
                       <button onClick={() => go('自由练习')}>
@@ -1723,7 +1727,7 @@ function App() {
                     onClick={() => go(v)}
                   >
                     <Icon i={v === '自由练习' ? 'keys' : i} />
-                    {v}
+                    {v === '自由练习' ? '自由琴房' : v}
                   </button>
                 ))}
               </nav>
@@ -1742,6 +1746,10 @@ function App() {
         <Modal title={modal} close={close}>
           {modal === '设置' ? (
             <Preferences
+              manage={(t) => {
+                go('自由练习')
+                roomPage(t)
+              }}
               prefs={prefs}
               change={change}
               stop={music.stop}
@@ -1800,8 +1808,12 @@ function App() {
             <>
               <p>
                 MusicXML / MXL 支持排谱和跟弹。MIDI
-                以每四拍一组匹配事件，仅显示音名。PDF 仅供阅读。
+                按音轨与节拍匹配，仅显示音名。PDF
+                仅供阅读。导入的乐谱保存在本机。
               </p>
+              <div className="file108">
+                <Icon i="file" />
+              </div>
               <button className="primary" onClick={() => file.current.click()}>
                 选择本地文件
               </button>
@@ -2020,7 +2032,15 @@ function App() {
                   载入录音
                 </button>
               )}
-              {url && <Replay url={url} report={report} />}
+              {(url ||
+                (report.source !== '麦克风' && report.events?.length > 0)) && (
+                <Player
+                  key={report.date}
+                  work={picked}
+                  url={url}
+                  item={practiceTake(report)}
+                />
+              )}
               <details>
                 <summary>查看演奏事件</summary>
                 <pre>{JSON.stringify(report.events, null, 2)}</pre>
@@ -2037,35 +2057,32 @@ function App() {
                 删除记录及录音
               </button>
             </>
-          ) : url ? (
-            <iframe src={url} />
+          ) : modal === '导入说明' && pdf ? (
+            <>
+              <p>
+                {pdf.title} · {pdf.notice}
+              </p>
+              <button
+                className="primary"
+                onClick={() => {
+                  close()
+                  open(pdf)
+                }}
+              >
+                打开乐谱
+              </button>
+            </>
+          ) : pdf ? (
+            <React.Suspense fallback="载入阅读器…">
+              <Reader work={pdf} />
+            </React.Suspense>
+          ) : modal === '正在解析乐谱…' ? (
+            <progress aria-label="正在解析" />
           ) : (
             <p>{error}</p>
           )}
         </Modal>
       )}
-    </div>
-  )
-}
-function Replay({ url, report }) {
-  effect(() => () => blockPlayback(false, 'replay'), [])
-  const [bar, position] = state(null)
-  return (
-    <div>
-      <audio
-        controls
-        onPlay={() => blockPlayback(true, 'replay')}
-        onPause={() => blockPlayback(false, 'replay')}
-        src={url}
-        onTimeUpdate={(e) => {
-          const time = report.date + e.target.currentTime * 1000
-          position(
-            report.events.findLast((n) => (n.capture || n.received) <= time)
-              ?.bar,
-          )
-        }}
-      />
-      <p>{bar ? '回放位置 · 第 ' + bar + ' 小节' : '准备回放'}</p>
     </div>
   )
 }

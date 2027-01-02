@@ -39,4 +39,5 @@ export const study = {
     ['入门合奏', 1, 9, '双手', '第 3 小节左手按住 A2，右手从 A4 落下再接 C4。'],
   ],
 }
-export const additions = [elise, minuet,...volumes]
+import {newWorks} from './courses108.js'
+export const additions = [elise, minuet,...volumes,...newWorks]

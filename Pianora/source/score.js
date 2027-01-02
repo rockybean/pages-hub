@@ -55,7 +55,14 @@ export async function importWork(file) {
     source: file.name,
     lessons: [],
   }
-  if (ext === 'pdf') return { ...item, pdf: file }
+  if (!['pdf', 'musicxml', 'mxl', 'xml', 'mid', 'midi'].includes(ext))
+    throw Error('文件格式不支持')
+  if (ext === 'pdf') {
+    if (file.size > 64e6) throw Error('PDF 超过 64 MB')
+    if (!(await file.slice(0, 1024).text()).includes('%PDF-'))
+      throw Error('PDF 文件头损坏')
+    return { ...item, pdf: file }
+  }
   if (file.size > 12e6) throw Error('乐谱文件超过 12 MB')
   if (['mid', 'midi'].includes(ext)) {
     const midi = await import('@tonejs/midi')
@@ -65,6 +72,8 @@ export async function importWork(file) {
     return {
       ...item,
       midi: data.toJSON(),
+      notice:
+        'MIDI 自动转换为音名与时间轴。分手按音轨或中央 C 估算，未恢复原谱指法。',
       tempo: Math.round(data.header.tempos[0]?.bpm || 120),
     }
   }
@@ -93,13 +102,43 @@ export async function importWork(file) {
       .querySelector('score-partwise > part > measure note pitch')
   )
     throw Error('需要含音高的分部式 MusicXML')
+  const doc = new DOMParser().parseFromString(xml, 'application/xml')
+  const count = (q) => doc.querySelectorAll(q).length
+  if (doc.querySelector('parsererror')) throw Error('MusicXML 结构损坏')
+  const extract = (q) => doc.querySelector(q)?.textContent.trim()
+  const info = {
+    key: extract('key fifths'),
+    time: extract('time beats') + '/' + extract('time beat-type'),
+    bars: count('part:first-of-type measure'),
+    ties: count('tie'),
+    slurs: count('slur'),
+    repeats: count('repeat'),
+    dynamic: count('dynamics'),
+    tempo: count('sound[tempo]'),
+  }
   return {
     ...item,
+    title: extract('work-title') || extract('movement-title') || item.title,
+    by: extract('creator[type="composer"]') || item.by,
+    info,
+    notice: [
+      info.time === 'undefined/undefined' ? '' : info.time,
+      info.repeats || count('ending,segno,coda')
+        ? '请核对反复与跳转，部分结构可能无法自动展开。'
+        : '',
+      count('grace,ornaments,transpose')
+        ? '装饰音、移调可能与原谱存在差异。'
+        : '',
+      info.tempo > 1 ? '按起始速度练习。' : '',
+      count('part') > 2 ? '多声部按谱表或音轨估算分手。' : '',
+    ]
+      .filter(Boolean)
+      .join(' · '),
     xml,
     tempo: +xml.match(/<sound[^>]+tempo="([\d.]+)"/)?.[1] || 80,
   }
 }
-let toolkit
+const tools = {}
 export async function score(work, width, settings) {
   let tk,
     measures = [],
@@ -115,12 +154,13 @@ export async function score(work, width, settings) {
       ).then((r) => r.text()))
     edition = xml
     rolls = readArpeggios(xml)
-    if (!toolkit)
-      toolkit = Promise.all([
+    const slot = settings.replay ? 'replay' : 'main'
+    if (!tools[slot])
+      tools[slot] = Promise.all([
         import('verovio/wasm'),
         import('verovio/esm'),
       ]).then(async ([m, t]) => new t.VerovioToolkit(await m.default()))
-    tk = await toolkit
+    tk = await tools[slot]
     tk.setOptions({
       pageWidth: Math.max(
         1050,
@@ -210,97 +250,152 @@ export async function score(work, width, settings) {
       }
     })
   }
+  const signatures = data.header.timeSignatures || []
+  function midiBar(q) {
+    const s = signatures.findLast((x) => x.ticks / data.header.ppq <= q)
+    return s
+      ? Math.floor(
+          (s.measures || 0) +
+            (q - s.ticks / data.header.ppq) /
+              ((s.timeSignature[0] * 4) / s.timeSignature[1]) +
+            1e-6,
+        ) + 1
+      : Math.floor(q / 4) + 1
+  }
   const notes = data.tracks
     .flatMap((track, i) =>
-      track.notes.map((n, j) => {
-        const q = n.ticks / data.header.ppq
-        const bar = tk
-          ? measures.findLastIndex((t) => t.q <= q + 0.0001) + 1
-          : Math.floor(q / 4) + 1
-        const hand = (data.tracks.length > 1 ? i === 0 : n.midi >= 60)
-          ? '右手'
-          : '左手'
-        const phrase = work.id === 'bach' ? 8 : 4
-        const unit =
-          work.id === 'arabesque'
-            ? 2
-            : work.id === 'minuet'
-              ? 3
-              : work.id.startsWith('elise')
-                ? 1.5
-                : 4
-        const v = layers.get(Math.round(q * 24) + ':' + n.midi)
-        const layer = v?.includes(1) ? 1 : v?.[0]
-        const left = hand === '左手',
-          rapid = (bar >= 19 && bar <= 26) || (bar >= 35 && bar <= 42)
-        const weight =
-          work.id === 'moonlight'
-            ? layer === 1
-              ? 0.64
-              : layer === 2
-                ? 0.34
-                : 0.48
-            : work.id === 'farmer'
-              ? left
-                ? 0.79
-                : 0.52
-              : work.id === 'arabesque'
-                ? rapid === left
-                  ? 0.77
-                  : 0.51
-                : left
-                  ? 0.49
-                  : 0.74
-        const vel =
-          work.xml || work.midi
-            ? work.id === 'study-19'
-              ? [0.32, 0.45, 0.58, 0.74, 0.86, 0.66, 0.5, 0.32][q]
-              : n.velocity
-            : weight *
-              (0.86 +
-                0.16 *
-                  Math.sin(
-                    ((((bar - 1) % phrase) + (q % unit) / unit) / phrase) *
-                      Math.PI,
-                  ) +
-                (q % (unit === 4 ? 2 : unit) === 0 ? 0.09 : 0)) *
-              (work.id === 'bach' && bar > 23 && bar < 32 ? 1.13 : 1) *
-              (work.id === 'elise'
-                ? bar >= 83 && bar <= 100
-                  ? 1.14
-                  : bar < 46 || bar >= 106
-                    ? 0.86
-                    : 1
-                : 1)
-        const pedal = track.controlChanges?.[64] || []
-        const off = n.ticks + n.durationTicks
-        const held = pedal.findLast((e) => e.ticks <= off)?.value >= 0.5
-        const release = held
-          ? pedal.find((e) => e.ticks > off && e.value < 0.5)?.ticks
-          : off
-        return {
-          layer,
-          layers: v,
-          hold: holds.find((p) => p.down <= q && p.q > q)?.q,
-          id: n.id || i + '-' + j,
-          m: n.midi,
-          roll: rolls.find(
-            (r) =>
-              r.bar === bar && Math.abs(q - measures[bar - 1]?.q - r.q) < 0.02,
-          )?.direction,
-          q,
-          d: ((release ?? off) - n.ticks) / data.header.ppq,
-          bar,
-          hand,
-          vel,
-        }
-      }),
+      work.track >= 0 && i !== work.track
+        ? []
+        : track.notes.map((n, j) => {
+            const q = n.ticks / data.header.ppq
+            const bar = tk
+              ? measures.findLastIndex((t) => t.q <= q + 0.0001) + 1
+              : midiBar(q)
+            const hand = (data.tracks.length > 1 ? i === 0 : n.midi >= 60)
+              ? '右手'
+              : '左手'
+            const phrase = work.id === 'bach' ? 8 : 4
+            const unit = ['arabesque', 'turca'].includes(work.id)
+              ? 2
+              : ['minuet', 'minor'].includes(work.id)
+                ? 3
+                : work.id.startsWith('elise')
+                  ? 1.5
+                  : 4
+            const v = layers.get(Math.round(q * 24) + ':' + n.midi)
+            const layer = v?.includes(1) ? 1 : v?.[0]
+            const left = hand === '左手',
+              rapid = (bar >= 19 && bar <= 26) || (bar >= 35 && bar <= 42)
+            const weight =
+              work.id === 'rain'
+                ? (left ? 0.36 : 0.63) * (bar >= 16 && bar < 20 ? 1.18 : 1)
+                : work.id === 'turca'
+                  ? left
+                    ? 0.5
+                    : bar >= 50 && bar <= 65
+                      ? 0.8
+                      : 0.72
+                  : work.id === 'melody'
+                    ? left
+                      ? 0.43
+                      : 0.72
+                    : work.id === 'minor'
+                      ? left
+                        ? 0.56
+                        : 0.75
+                      : work.id === 'candour'
+                        ? (left ? 0.46 : 0.71) *
+                          (bar >= 17 && bar <= 24
+                            ? 1 + 0.09 * Math.sin(((bar - 17) * Math.PI) / 7)
+                            : 1)
+                        : work.id === 'moonlight'
+                          ? layer === 1
+                            ? 0.64
+                            : layer === 2
+                              ? 0.34
+                              : 0.48
+                          : work.id === 'farmer'
+                            ? left
+                              ? 0.79
+                              : 0.52
+                            : ['arabesque', 'turca'].includes(work.id)
+                              ? rapid === left
+                                ? 0.77
+                                : 0.51
+                              : left
+                                ? 0.49
+                                : 0.74
+            const vel =
+              work.xml || work.midi
+                ? work.id === 'study-19'
+                  ? [0.32, 0.45, 0.58, 0.74, 0.86, 0.66, 0.5, 0.32][q]
+                  : n.velocity
+                : weight *
+                  (0.86 +
+                    0.16 *
+                      Math.sin(
+                        ((((bar - 1) % phrase) + (q % unit) / unit) / phrase) *
+                          Math.PI,
+                      ) +
+                    (q % (unit === 4 ? 2 : unit) === 0 ? 0.09 : 0)) *
+                  (work.id === 'bach' && bar > 23 && bar < 32 ? 1.13 : 1) *
+                  (work.id === 'elise'
+                    ? bar >= 83 && bar <= 100
+                      ? 1.14
+                      : bar < 46 || bar >= 106
+                        ? 0.86
+                        : 1
+                    : 1)
+            const pedal = track.controlChanges?.[64] || []
+            const off = n.ticks + n.durationTicks
+            const held = pedal.findLast((e) => e.ticks <= off)?.value >= 0.5
+            const lifted =
+              held && pedal.find((e) => e.ticks > off && e.value < 0.5)
+            const release = held ? lifted?.ticks : off
+            return {
+              layer,
+              layers: v,
+              hold: holds.find((p) => p.down <= q && p.q > q)?.q,
+              id: n.id || i + '-' + j,
+              m: n.midi,
+              roll: rolls.find(
+                (r) =>
+                  r.bar === bar &&
+                  Math.abs(q - measures[bar - 1]?.q - r.q) < 0.02,
+              )?.direction,
+              q:
+                work.midi && Number.isFinite(n.time)
+                  ? (n.time * work.tempo) / 60
+                  : q,
+              d:
+                work.midi && Number.isFinite(n.duration)
+                  ? ((lifted?.time > n.time + n.duration
+                      ? lifted.time - n.time
+                      : n.duration) *
+                      work.tempo) /
+                    60
+                  : ((release ?? off) - n.ticks) / data.header.ppq,
+              bar,
+              hand,
+              vel,
+            }
+          }),
     )
     .sort((a, b) => a.q - b.q)
   if (!notes.length || notes.some((n) => n.m < 21 || n.m > 108))
     throw Error('需要包含 88 键范围内的钢琴音符')
   return {
-    notes: ['farmer', 'moonlight'].includes(work.id) ? unite(notes) : notes,
+    notes: [
+      'farmer',
+      'moonlight',
+      'melody',
+      'rain',
+      'turca',
+      'minor',
+      'candour',
+    ].includes(work.id)
+      ? unite(notes)
+      : notes,
     measures,
     count: measures.length || notes.at(-1).bar,
     pages: tk?.getPageCount() || 0,

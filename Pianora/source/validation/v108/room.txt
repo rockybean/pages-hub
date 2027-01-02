@@ -1,0 +1,13 @@
+record, pause, playback and MIDI with pedal OK
+audio beat times [
+  8.71433560090703,
+  9.503809285117555,
+  10.29328296932808,
+  11.082756653538606,
+  11.872230337749132
+]
+PDF read, position and bookmark OK
+MIDI selected track MIDI 事件匹配 · 自动转换音名
+MIDI 自动转换为音名与时间轴。分手按音轨或中央 C 估算，未恢复原谱指法。
+G♯4
+file mic C4, waveform, MediaRecorder and replay OK

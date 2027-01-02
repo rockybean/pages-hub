@@ -614,6 +614,7 @@ function Player({
       pedal: s.events.filter((e) => e.pedal != null).map((e) => e.pedal),
       coverage: s.matched.size,
       date: s.date,
+      recordStart: s.recordStart,
       id: work.id,
       title: work.title,
       chapter: range.chapter,
@@ -1080,9 +1081,9 @@ function Player({
       first = cursor.current
     const meter =
         work.meter ||
-        (work.id === 'arabesque'
+        (['arabesque', 'turca'].includes(work.id)
           ? 2
-          : work.id === 'minuet' || work.id.startsWith('elise')
+          : ['minuet', 'minor'].includes(work.id) || work.id.startsWith('elise')
             ? 3
             : 4),
       unit = work.id.startsWith('elise') ? 0.5 : 1
@@ -1144,6 +1145,7 @@ function Player({
           if (s.events.some((n) => n.m && !n.off))
             set(s.date, e.data).catch(() => say('录音存储失败'))
         }
+        s.recordStart = Date.now()
         s.rec.start()
       }
       s.listening = ac.currentTime
@@ -1477,7 +1479,7 @@ function Player({
         </div>
       ) : (
         <div
-          className="sheet"
+          className={'sheet ' + (!session.current ? 'reading108' : '')}
           ref={scroller}
           onPointerDown={down}
           onPointerMove={sweep}
@@ -1498,7 +1500,8 @@ function Player({
             </>
           ) : (
             <div className="panel">
-              <h2>MIDI 事件匹配 · 每四拍一组</h2>
+              <h2>MIDI 事件匹配 · 自动转换音名</h2>
+              <small>{work.notice}</small>
               {seq.slice(pos, pos + 12).map((g, i) => (
                 <button
                   key={i}
@@ -1622,9 +1625,10 @@ function Player({
           <strong key={beatFlash} className="beat">
             {beatFlash} /{' '}
             {work.meter ||
-              (work.id === 'arabesque'
+              (['arabesque', 'turca'].includes(work.id)
                 ? 2
-                : work.id === 'minuet' || work.id.startsWith('elise')
+                : ['minuet', 'minor'].includes(work.id) ||
+                    work.id.startsWith('elise')
                   ? 3
                   : 4)}
           </strong>

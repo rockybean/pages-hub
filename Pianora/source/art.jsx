@@ -334,6 +334,11 @@ export function Cover({ id }) {
     minuet: 'G 大调小步舞曲',
     farmer: '快乐的农夫',
     arabesque: '阿拉伯风格曲',
+    minor: 'G 小调小步舞曲',
+    melody: '旋律',
+    candour: '坦率',
+    rain: 'E 小调前奏曲',
+    turca: '土耳其进行曲',
     moonlight: '月光奏鸣曲 · 第一乐章',
   }[id]
   return failed === id ? (
