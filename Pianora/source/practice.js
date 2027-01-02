@@ -53,10 +53,14 @@ export function trouble(history) {
   const rows = new Map()
   const key = (r, bar) => JSON.stringify([r.id, r.hand, bar])
   for (const r of [...history].sort((a, b) => a.date - b.date)) {
+    if (r.interrupted || r.unresolved || r.stats?.pending || r.skipped) continue
     if (r.task && r.task.type !== 'slice') continue
     const affected = new Set()
     for (const e of r.errors || []) {
-      if (!e.bar || ['待确认', '无法确认', '跟谱位置丢失'].includes(e.reason))
+      if (
+        !e.bar ||
+        ['跳过', '待确认', '无法确认', '跟谱位置丢失'].includes(e.reason)
+      )
         continue
       const k = key(r, e.bar)
       const row = rows.get(k) || { n: 0, errors: new Map() }

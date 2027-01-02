@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { context, loadPiano, sound, monitoring } from './audio'
+import { sessionInfo, context, loadPiano, sound, monitoring } from './audio'
 import { measure, voiceGain } from './mixer'
 import { Voice, gesture, cancelVoice } from './soundscape'
 import { score, works } from './score'
@@ -120,6 +120,8 @@ export default function AudioPanel({ cfg, update, studio, stop }) {
         {stats ? (
           <>
             <p>
+              系统路由 · {sessionInfo()}
+              <br />
               {stats.state} · {stats.rate} Hz ·{' '}
               {stats.peak === '−∞' ? '当前窗口静音' : '检测到输出'}
               <br />
@@ -137,7 +139,7 @@ export default function AudioPanel({ cfg, update, studio, stop }) {
           <p>播放声音后可查看数据。</p>
         )}
         <small>
-          分析主输出的单声道合并信号，设备音量和系统中文语音不在测量范围。
+          麦克风退出后如声音仍小，请检查系统媒体音量及蓝牙输出。分析主输出的单声道合并信号，设备音量和系统中文语音不在测量范围。
           <a href="./report.html" target="_blank" rel="noreferrer">
             全曲响度与真峰值
           </a>

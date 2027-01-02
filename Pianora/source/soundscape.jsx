@@ -3,7 +3,7 @@ import { channel, speechLevel, duck } from './mixer.js'
 import { Icon } from './art'
 import { context, blockPlayback, monitoring } from './audio'
 // Short, unpitched wood and paper gestures. No samples or network requests.
-export function gesture(kind, volume, when) {
+export function gesture(kind, volume, when, accent = 1) {
   if (!volume || monitoring()) return
   try {
     const a = context(),
@@ -42,12 +42,12 @@ export function gesture(kind, volume, when) {
         weak: 1380,
       }[kind] || 1640
     f.Q.value = paper ? 0.9 : 3.6
-    g.gain.value = paper ? 0.26 : 0.91
+    g.gain.value = accent * (paper ? 0.22 : kind === 'tap' ? 0.55 : 0.86)
     s.connect(f)
       .connect(g)
       .connect(channel(a, ['strong', 'weak'].includes(kind) ? 'tick' : 'ui'))
     s.start(t)
-    if (kind === 'done') gesture('heart', volume * 0.65, t + 0.103)
+    if (kind === 'done') gesture('heart', volume, t + 0.128, 0.55)
   } catch {}
 }
 let speaking = false
@@ -88,10 +88,15 @@ export function Voice({ cfg, text, short = false }) {
     if (!voices.length && engine.getVoices().length)
       return error('请先在系统中安装普通话语音')
     cancelVoice()
-    const u = new SpeechSynthesisUtterance(text)
+    const u = new SpeechSynthesisUtterance(
+      text
+        .replace(/([A-G])♯(\d)/g, '升$1 $2')
+        .replace(/([A-G])(\d)/g, '$1 $2')
+        .replace(/　| · /g, '，'),
+    )
     u.lang = 'zh-CN'
     u.volume = speechLevel(cfg)
-    u.rate = 0.92
+    u.rate = 0.9
     if (voices.length)
       u.voice =
         voices.find((v) => /natural|tingting|xiaoxiao|美嘉/i.test(v.name)) ||

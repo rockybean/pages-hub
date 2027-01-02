@@ -1,3 +1,4 @@
+import { compete } from './engine/competition.js'
 import { features } from './engine/projection.js'
 import { temporalVote, compact } from './engine/temporal.js'
 import { mergeChord, ensembleFeatures } from './engine/ensemble.js'
@@ -106,6 +107,9 @@ export class Detector {
           (n) =>
             !prev.keys.includes(n.m) &&
             !prev.keys.includes(n.m - 12) &&
+            (!prev.keys.some((m) => [19, 24, 28].includes(n.m - m)) ||
+              (n.m < 90 &&
+                fresh.some((o) => o.m === n.m && o.confidence > 0.9))) &&
             n.confidence > 0.68 &&
             fit.some((o) => o.m === n.m) &&
             (fresh.some(
@@ -283,6 +287,7 @@ export class Detector {
           start: residual(this.spectrum(age - 0.06, true), attack.prior),
         }
       }
+      notes = compete(notes, audit, onsetFrame, current, this.a)
       audit.filtered = compact(notes)
       events.push(
         ...this.tracker.accept(notes, attack, t, threshold, this.recent),

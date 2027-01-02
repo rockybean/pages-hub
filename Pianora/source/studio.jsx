@@ -69,6 +69,7 @@ export default function Studio({
   task: initialTask,
   phase = 0,
   savedStage,
+  coach,
   savedIndex,
   returnTo,
   recalibrate,
@@ -133,6 +134,7 @@ export default function Studio({
         task: initialTask,
         phase,
         savedStage,
+        coach,
         savedIndex,
         returnTo,
         recalibrate,
@@ -168,6 +170,7 @@ function Player({
   task: initialTask,
   phase = 0,
   savedStage,
+  coach,
   savedIndex,
   returnTo,
   recalibrate,
@@ -251,7 +254,7 @@ function Player({
         ),
     ),
     [loop, repeat] = state(savedLoop ?? !!slow),
-    [metro, tick] = state(false)
+    [metro, tick] = state(() => mode === '固定速度' && !!coach)
   const [panel, show] = state(guided ? '本课目标' : ''),
     [run, playing] = state(''),
     [notice, say] = state(''),
@@ -298,6 +301,7 @@ function Player({
     if (g && !session.current?.demo)
       resume({
         id: work.id,
+        coach,
         edition,
         task,
         savedStage: stage,
@@ -323,6 +327,7 @@ function Player({
     if (!target || session.current?.demo) return
     resume({
       id: work.id,
+      coach,
       edition,
       task,
       savedStage: stage,
@@ -462,7 +467,7 @@ function Player({
   }, [])
   effect(() => {
     const area = scroller.current
-    area.querySelectorAll('.measure').forEach((el) => {
+    area?.querySelectorAll('.measure').forEach((el) => {
       const b = data.measures.findIndex((x) => x.id === el.id) + 1
       el.classList.toggle(
         'selectedBar',
@@ -471,7 +476,7 @@ function Player({
           b <= Math.max(...selecting),
       )
     })
-  }, [selecting, pages])
+  }, [selecting, pages, exercise])
   function point(e) {
     // A measure also owns the empty space between the two staves.
     const hit = Array.from(scroller.current.querySelectorAll('.measure')).find(
@@ -489,12 +494,13 @@ function Player({
   }
   effect(() => {
     const root = scroller.current
+    if (!root) return
     const preventScroll = (e) => {
       if (drag.current?.active && e.cancelable) e.preventDefault()
     }
     root.addEventListener('touchmove', preventScroll, { passive: false })
     return () => root.removeEventListener('touchmove', preventScroll)
-  }, [])
+  }, [exercise])
   function down(e) {
     if (run || !data.pages || !e.isPrimary) return
     const b = point(e)
@@ -547,13 +553,40 @@ function Player({
     if (s.rec?.state === 'recording') s.rec.stop()
     if (!save || !s.events.some((e) => !e.off && e.m)) return
     const clean =
+      !s.skips &&
       completed &&
       s.first === 0 &&
       s.matched.size === seq.length &&
       !s.wrong &&
       !s.stats.pending &&
+      !s.unresolved &&
+      !s.interrupted &&
       (!fixed || (s.stats.timed > 0 && s.stats.within / s.stats.timed >= 0.8))
     const report = {
+      coach:
+        coach?.tag &&
+        (coach.hand !== range.hand ||
+          coach.from !== range.from ||
+          coach.to !== range.to ||
+          coach.mode !== range.mode ||
+          JSON.stringify(coach.task) !== JSON.stringify(task || undefined))
+          ? undefined
+          : coach,
+      completed,
+      interrupted: !!s.interrupted,
+      unresolved: s.unresolved || 0,
+      skipped: s.errors.some((e) => e.reason === '跳过'),
+      reaction: s.reaction,
+      parts: new Set(seq.flatMap((g) => g.notes.map((n) => n.hand))).size,
+      barStarts: seq.reduce((map, g, i) => {
+        map[g.bar] ??= i
+        return map
+      }, {}),
+      handsByBar: seq.reduce((map, g) => {
+        const hands = (map[g.bar] ??= [])
+        for (const n of g.notes) if (!hands.includes(n.hand)) hands.push(n.hand)
+        return map
+      }, {}),
       version: buildInfo.version,
       build: buildInfo.build,
       edition,
@@ -571,7 +604,11 @@ function Player({
       course: topic?.title || lesson?.[0],
       stats: s.stats,
       cleanLoops:
-        s.prevErrors === s.errors.length && s.prevPending === s.stats.pending
+        !s.skips &&
+        !s.unresolved &&
+        !s.interrupted &&
+        s.prevErrors === s.errors.length &&
+        s.prevPending === s.stats.pending
           ? s.cleanLoops
           : 0,
       pedal: s.events.filter((e) => e.pedal != null).map((e) => e.pedal),
@@ -631,13 +668,17 @@ function Player({
   )
   useBus('status', (v) => {
     if (!v && !screen && session.current && !session.current.demo) {
+      session.current.interrupted = true
       halt()
       say('输入已中断，请重新连接。')
     }
   })
   effect(() => {
     function pause() {
-      if (document.hidden) halt()
+      if (document.hidden && session.current) {
+        session.current.interrupted = true
+        halt()
+      }
     }
     document.addEventListener('visibilitychange', pause)
     return () => document.removeEventListener('visibilitychange', pause)
@@ -698,6 +739,8 @@ function Player({
     }
     if (loop) {
       const clean =
+        !s.skips &&
+        !s.unresolved &&
         s.wrong === s.prevWrong &&
         s.stats.pending === s.prevPending &&
         s.errors.length === s.prevErrors &&
@@ -736,6 +779,7 @@ function Player({
         )
         if (seq[i].keys.length > 1) s.stats.chords++
         s.errors.push({
+          index: i,
           bar: seq[i].bar,
           reason: '遗漏音符',
           text: labels(seq[i]),
@@ -807,6 +851,7 @@ function Player({
     ) {
       s.stats.within--
       s.errors.push({
+        index: i,
         bar: g.bar,
         reason: dt < 0 ? '过早起音' : '过晚起音',
         text: Math.round(dt * 1000) + ' ms',
@@ -822,6 +867,7 @@ function Player({
       ) {
         s.stats.pauses++
         s.errors.push({
+          index: i,
           bar: g.bar,
           reason: '乐句停顿',
           text: (t - prev.t).toFixed(1) + ' 秒',
@@ -855,6 +901,7 @@ function Player({
       s.miss = i
       if (!test && s.streak >= 3) assist(true)
       s.errors.push({
+        index: i,
         bar: g.bar,
         reason: result,
         text:
@@ -895,10 +942,10 @@ function Player({
       data.settled &&
       !data.events.some((e) => !e.off) &&
       session.current &&
-      !session.current.demo &&
-      !test &&
-      cfg.feedback
+      !session.current.demo
     ) {
+      session.current.unresolved = (session.current.unresolved || 0) + 1
+      if (test || !cfg.feedback) return
       if (++session.current.uncertain >= 3) assist(true)
       paint('')
       say('这个音还未确认，请再试一次。')
@@ -932,6 +979,8 @@ function Player({
     const e = { ...event, bar: seq[cursor.current]?.bar, received: Date.now() }
     s.events.push(e)
     if (e.off || e.pedal != null) return
+    if (confirmed(e) && !fixed)
+      s.reaction ??= Math.round(performance.now() - s.start)
     if (fixed) {
       const t =
         e.t -
@@ -1399,7 +1448,7 @@ function Player({
         </div>
       )}
       {exercise ? (
-        <div className="sheet studyStrip">
+        <div className="sheet studyStrip" ref={scroller}>
           <small>
             独立练习 ·{' '}
             {task.kind || (task.type === 'split' ? '逐音拆分' : '寻找琴键')}　
@@ -1416,8 +1465,13 @@ function Player({
             </p>
           )}
           {!run && (
-            <button className="outlined" onClick={() => choose(null)}>
-              回到本课
+            <button
+              className="outlined"
+              onClick={() =>
+                lesson ? choose(null) : configure({ from: range.from })
+              }
+            >
+              {lesson ? '回到本课' : '回到乐谱'}
             </button>
           )}
         </div>
@@ -1507,7 +1561,7 @@ function Player({
                 clearTimeout(s.chord)
                 s.pending = []
                 s.trail = []
-                s.wrong++
+                s.skips = (s.skips || 0) + 1
                 s.errors.push({
                   bar: target.bar,
                   reason: '跳过',
@@ -1594,9 +1648,11 @@ function Player({
             notice ||
             (!heard && lesson && !run && !test
               ? '先听一听这一段。'
-              : test
-                ? '自己弹，结束后查看报告。'
-                : '')}
+              : coach?.assessment && !run
+                ? '先听一听，再开始跟弹。'
+                : test
+                  ? '自己弹，结束后查看报告。'
+                  : '')}
         </span>
         {hints && (
           <b>
@@ -1640,7 +1696,7 @@ function Player({
           range={seq.slice(pos, pos + 10).flatMap((g) => g.keys)}
           lit={run === '聆听' ? demoKeys : live}
           feedback={test || run === '聆听' ? {} : flash}
-          volume={cfg.volume}
+          volume={cfg.master === 0 ? 0 : cfg.volume}
         />
       )}
       <footer>

@@ -45,8 +45,24 @@ export function emit(type, detail) {
   }
   bus.dispatchEvent(new CustomEvent(type, { detail }))
 }
+// Safari can keep the low-volume recording route after getUserMedia.
+// Release it only after stopping our capture tracks. No system volume writes.
+let sessionWarning = ''
+export function sessionInfo() {
+  return sessionWarning || navigator.audioSession?.type || '浏览器自动管理'
+}
+function audioRoute(type) {
+  try {
+    const session = navigator.audioSession
+    if (session && session.type !== type) session.type = type
+    sessionWarning = ''
+  } catch {
+    sessionWarning = '音频路由切换受限，请检查系统输出设备'
+  }
+}
 export function context() {
   if (!ctx || ctx.state === 'closed') {
+    if (!stream) audioRoute('playback')
     ctx = new AudioContext({ latencyHint: 'interactive' })
     ctx.onstatechange = () => {
       if (ctx.state !== 'running') disconnect('设备连接中断')
@@ -86,6 +102,7 @@ export function disconnect(reason = '未连接') {
   clearInterval(watchdog)
   epoch++
   stream?.getTracks().forEach((t) => t.stop())
+  if (ctx) audioRoute('playback')
   node?.disconnect()
   worker?.terminate()
   if (port) port.onmidimessage = null
@@ -179,6 +196,7 @@ export async function connect(conf) {
     const ac = context()
     await ac.resume()
     if (id !== epoch) return false
+    audioRoute('auto')
     const s = await navigator.mediaDevices.getUserMedia({
       audio: {
         autoGainControl: false,
@@ -189,6 +207,7 @@ export async function connect(conf) {
     })
     if (id !== epoch) {
       s.getTracks().forEach((t) => t.stop())
+      if (!stream) audioRoute('playback')
       return false
     }
     stream = s

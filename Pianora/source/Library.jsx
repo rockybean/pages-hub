@@ -1,4 +1,4 @@
-import { trouble, retrySection } from './practice'
+import { Today, PersonalSong } from './Coach'
 import { edition, lessonMode, rank, ranks } from './learning'
 import React, { useState } from 'react'
 import { study } from './repertoire'
@@ -39,6 +39,7 @@ function Cards({ list, music, detail, learn, history }) {
       {list.map((w) => (
         <div
           className={'album' + (w.id === music.id ? ' currentTrack' : '')}
+          data-work={w.id}
           key={w.id}
         >
           <button
@@ -196,7 +197,16 @@ export function Library(props) {
     </>
   )
 }
-export function Detail({ work: w, music, open, go, history, learn, cfg }) {
+export function Detail({
+  work: w,
+  music,
+  open,
+  go,
+  history,
+  learn,
+  cfg,
+  prefs,
+}) {
   const done = passed(w, history)
   return (
     <>
@@ -211,7 +221,7 @@ export function Detail({ work: w, music, open, go, history, learn, cfg }) {
             {w.by}　·　{w.level}　·　{time(duration(w))}
           </small>
           <h1>
-            {w.title} <Heart music={music} id={w.id} />
+            <span>{w.title}</span> <Heart music={music} id={w.id} />
           </h1>
           <em>{w.sub}</em>
           <p>{w.intro}</p>
@@ -236,6 +246,7 @@ export function Detail({ work: w, music, open, go, history, learn, cfg }) {
         <h2>学习路径 · {progress(w, history)}</h2>
         <Voice cfg={cfg} text={w.intro} />
       </div>
+      <PersonalSong {...{ work: w, history, open, prefs }} />
       <p>{w.source}</p>
       <small>
         按自己的水平选课。跟弹、独奏与掌握分别记录。指法建议尚未由钢琴教师终审。
@@ -274,13 +285,18 @@ export function Home(props) {
     cfg,
   } = props
   const rec = recent || works[level]
-  const weak =
-    cfg.review &&
-    trouble(history).find((row) => all.some((w) => w.id === row.id))
-  const w = weak && all.find((x) => x.id === weak.id)
   return (
     <>
-      <div className="hero">
+      <div className={'hero room107' + (recent ? ' resuming' : '')}>
+        {recent && works.includes(rec) && (
+          <button
+            className="resumeArt"
+            aria-label="继续上次练习"
+            onClick={() => open(rec, last)}
+          >
+            <Cover id={rec.id} />
+          </button>
+        )}
         <Hall />
         <section>
           <div className="kicker">
@@ -301,7 +317,7 @@ export function Home(props) {
               </small>
             </>
           ) : (
-            <p>选一首喜欢的曲子，听一遍，再从第一句开始。</p>
+            <p>选一首喜欢的曲子，从第一句开始。</p>
           )}
           <div className="actions">
             {recent && (
@@ -324,47 +340,16 @@ export function Home(props) {
           </div>
         </section>
       </div>
+      <Today {...props} />
       <div className="line">
-        <h2>今日练习</h2>
-        {props.importButton}
-        {!history.length && (
-          <select
-            aria-label="我的水平"
-            value={level}
-            onChange={(e) => setLevel(+e.target.value)}
-          >
-            <option value={0}>初次接触</option>
-            <option value={1}>已有基础</option>
-            <option value={2}>进阶练习</option>
-          </select>
-        )}
-      </div>
-      {w ? (
-        <button
-          className="entry"
-          onClick={() => open(w, retrySection(weak, w))}
-        >
-          {w.title} · 巩固第 {weak.bar} 小节 · {weak.reason}
-          <Icon i="arrow" />
-        </button>
-      ) : (
-        <button
-          className="entry"
-          onClick={() => learn(recent?.lessons.length ? rec : works[level])}
-        >
-          {recent?.lessons.length ? rec.title : works[level].title}　
-          {recent?.lessons.length
-            ? '继续分段练习'
-            : ['重复音与手指放松', '相邻琴键衔接', '和声与分解音型'][level]}
-          <Icon i="arrow" />
-        </button>
-      )}
-      <div className="line">
-        <h2>曲目推荐</h2>
-        <button onClick={() => go('曲目图书馆')}>
-          全部曲目
-          <Icon i="arrow" />
-        </button>
+        <h2>曲库与聆听</h2>
+        <div>
+          {props.importButton}
+          <button onClick={() => go('曲目图书馆')}>
+            全部曲目
+            <Icon i="arrow" />
+          </button>
+        </div>
       </div>
       <Cards {...props} list={works} />
     </>

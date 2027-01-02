@@ -13,7 +13,10 @@ const names = {
   master: 'master',
 }
 function scale(k) {
-  return curve(levels[names[k]]) * (ducked && k === 'music' ? 0.25 : 1)
+  return (
+    curve(levels[names[k]]) *
+    (ducked && ['piano', 'music'].includes(k) ? 0.18 : 1)
+  )
 }
 function update(k) {
   if (!bus) return
@@ -31,6 +34,7 @@ export function configureAudio(cfg) {
 }
 export function duck(value) {
   ducked = value
+  update('piano')
   update('music')
 }
 export function channel(ac, k) {
@@ -76,21 +80,27 @@ export function measure() {
     gains: Object.keys(names).map((k) => bus[k].gain.value.toFixed(2)),
   }
 }
-// Fixed per-performance trim in dB, derived from validation/v106/before.json.
+// Fixed trims from EBU R128 renders. No per-chord gain or auto-normalization.
 const trims = {
-  star: 5.6,
-  ode: 3.8,
-  bach: 3.1,
-  elise: 3.3,
-  minuet: 5.1,
-  farmer: 1.4,
-  arabesque: 1.5,
-  moonlight: 4.6,
+  star: 7,
+  ode: 4.7,
+  bach: 4.2,
+  elise: 4.4,
+  minuet: 6.3,
+  farmer: 2.1,
+  arabesque: 2.1,
+  moonlight: 7.4,
 }
-export function voiceGain({ vel = 0.65, work }, music) {
+// Partial compensation of the measured first 500 ms falloff, never per-key
+// normalization. Keep softer strikes and the natural loss of treble sustain.
+export function registerTrim(m) {
+  return Math.max(0, Math.min(5, (m - 72) * 0.14))
+}
+export function voiceGain({ m = 60, vel = 0.65, work }, music) {
+  const trim = (music ? (trims[work] ?? 2) : 9.6) + registerTrim(m)
   return (
     Math.sqrt(vel) *
     (vel > 0.81 ? 0.61 : vel < 0.47 ? 0.87 : 0.72) *
-    10 ** ((music ? (trims[work] ?? 0) : 6.5) / 20)
+    10 ** (trim / 20)
   )
 }

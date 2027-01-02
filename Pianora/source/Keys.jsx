@@ -311,7 +311,7 @@ export default function Keys({
               轻触开启琴声
             </button>
           ) : volume === 0 ? (
-            '钢琴音量为零，请在设置中调高'
+            '主音量或钢琴音量为零，请在设置中调高'
           ) : loading ? (
             '正在准备钢琴采样…'
           ) : (

@@ -7,7 +7,7 @@ const paths = {
   queue: 'M3 6h18M3 12h12M3 18h9m5-4v7l5-3.5Z',
   voice: 'M3 9h4l6-5v16l-6-5H3zM16 8q4 4 0 8M19 5q7 7 0 14',
   search: 'M17 10a7 7 0 1 0-14 0 7 7 0 1 0 14 0m-2 5 6 6',
-  keys: 'M2 5h20v14H2zM7 5v14M12 5v14M17 5v14M6 5v8h2V5M16 5v8h2V5',
+  keys: 'M2 5h20v14H2zM7 13v6m5-14v14m5-6v6M5.6 5v8h2.8V5m7.2 0v8h2.8V5',
   left: 'M20 5H4v14h16zM9 5v14M14 5v14M5 7h3v10H5z',
   right: 'M20 5H4v14h16zM9 5v14M14 5v14M16 7h3v10h-3z',
   shuffle:
@@ -26,7 +26,7 @@ const paths = {
   library: 'M4 4v16M8 4v16m4-16v16m3-15 5 14',
   book: 'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6v14',
   file: 'M4 14v6h16v-6M12 16V3m-6 6 6-6 6 6',
-  history: 'M3 12a9 9 0 1 0 2-6L3 9m0-6v6h6m3-2v6l4 2',
+  history: 'M3.4 10A9 9 0 1 1 5 17M3 4v6h6m3-3v5l3.5 2',
   play: 'M6 4v16l14-8z',
   pause: 'M8 5v14m8-14v14',
   prev: 'M5 5v14M19 5 8 12l11 7z',

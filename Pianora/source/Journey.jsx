@@ -579,7 +579,9 @@ export function Review({ r, w, history, open }) {
           ? '主要主题已掌握。全曲另有对比段与快速段。'
           : ''}
         {level === 4 && r.chapter === w.lessons.length - 1 && r.pass
-          ? '整首曲目已掌握。'
+          ? w.rows
+            ? '本项练习已稳定掌握。'
+            : '整首曲目已掌握。'
           : ''}
       </p>
       <p>
@@ -593,7 +595,7 @@ export function Review({ r, w, history, open }) {
                   ? '可以继续下一课，稍后再连起来复习。'
                   : '试着录下完整演奏，回听句尾与声部平衡。'
                 : level === 3
-                  ? '再独立弹一遍，检查是否稳定。'
+                  ? '隔天再独立弹一遍，检查是否稳定。'
                   : '下一步可尝试' + stage + '。'
               : '先放慢速度，练稳一小段再连接。'}
         {advice}
