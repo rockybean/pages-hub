@@ -7,10 +7,25 @@ import { localKey } from './storage'
 import { cancelVoice } from './soundscape'
 export const time = (s) =>
   Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0')
-const beats = { star: 48, ode: 64, bach: 140, elise: 187.5, minuet: 192 }
+const beats = {
+  star: 48,
+  ode: 64,
+  bach: 140,
+  elise: 187.5,
+  minuet: 192,
+  farmer: 80.5,
+  arabesque: 110,
+  moonlight: 276,
+}
 function second(w, q) {
   const phrase =
-    w.id === 'bach' ? 32 : ['elise', 'minuet'].includes(w.id) ? 12 : 16
+    w.id === 'arabesque'
+      ? 8
+      : w.id === 'bach'
+        ? 32
+        : ['elise', 'minuet'].includes(w.id)
+          ? 12
+          : 16
   const breaths = w.id === 'star' ? 0.06 : w.id === 'ode' ? 0.13 : 0.08
   return (
     (q * 60) / w.tempo +
@@ -101,7 +116,7 @@ export function useMusic(cfg, go) {
           vel:
             n.vel *
             (n.hand === '左手'
-              ? w.id === 'bach'
+              ? ['bach', 'farmer', 'arabesque'].includes(w.id)
                 ? 1.08
                 : 0.86
               : w.id === 'ode'

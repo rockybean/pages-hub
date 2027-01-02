@@ -65,10 +65,10 @@ for n in ['cases','new','baseline','current','browser-initial','browser-path','b
     shutil.copy(src/(n+'.json'),out)
     links+=f'<a href="./results/physical/{n}.json">{n}</a>　'
 base=Path('public/report-teaching.html').read_text().split('<body>')[0]
-repo='https://github.com/rockybean/pages-hub/blob/v1.0.3-physical.1/Pianora/source/'
-page=base+f'''<body><main><a href="./">返回琴序</a>　<a href="./report-teaching.html">上版测试与选型</a>　<a href="{repo}validation/PHYSICAL.md">方法与复现</a>
+base=base.replace('琴序 1.0.3','琴序 1.0.4')
+page=base+f'''<body><main><a href="./">返回琴序</a>　<a href="./report-teaching.html">上版测试与选型</a>
 <h1>实体钢琴练习 · 验证记录</h1>
-<p>V1.0.3 · physical-1 预发布。保留五首曲目与 48 课。另 25 首仍在规划中。没有进行实体琴、真实 MIDI 硬件、iPad 或教师终审。以下数据不能用来推断家庭环境中的准确率。</p>
+<p>V1.0.4 · 本地开发版。保留五首曲目与 48 课。另 25 首仍在规划中。没有进行实体琴、真实 MIDI 硬件、iPad 或教师终审。以下数据不能用来推断家庭环境中的准确率。</p>
 <h2>浏览器内的完整练习</h2>
 <p>先试听，再用 Chromium 的文件麦克风输入整首测试音频，经过 AudioWorklet、Worker、实际跟谱和演奏报告。开头静音检查光标，结束刷新检查进度。初测发生在加入多音组重定位之前。前两轮有其他测试并发运行，另外单独复测两首等待跟弹曲目。浏览器输入存在波动，不作严格的单变量比较。</p>
 {integration}
@@ -89,6 +89,6 @@ page=base+f'''<body><main><a href="./">返回琴序</a>　<a href="./report-teac
 {browser}
 <p>本次单音 P95 为 264 ms，高于上版的 207.8 ms，也超过 250 ms 目标。单音共 21 批，其中两次为 264 ms 和 389 ms。计时从音频起音估计到 Worker 消息后第二个动画帧，按确认批次统计，不含真实设备采集延迟与跟弹等待时间。FPS 是该段运行的平均值。没有完成 iPad 30 分钟压力测试。</p>
 <h2>界面记录</h2><section>{photos}</section>
-<h2>原始数据</h2><p>{links}</p><a href="{repo}validation/teaching/new.json">上版同集输出</a>
+<h2>原始数据</h2><p>{links}</p><a href="./results/teaching/new.json">上版同集输出</a>
 </main></body></html>'''
 Path('public/report.html').write_text(page)

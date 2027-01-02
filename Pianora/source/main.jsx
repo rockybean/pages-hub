@@ -1,3 +1,5 @@
+import { About, buildInfo, newer } from './About'
+import { foundations } from './foundations'
 import { Notebook, NoteAnalysis } from './PracticeBook'
 import RecognitionLab from './RecognitionLab'
 import { edition, restore } from './learning'
@@ -908,7 +910,7 @@ export function Modal({ title, close, children }) {
     </div>
   )
 }
-function Preferences({ cfg, update, restart, history, diagnose, lab }) {
+function Preferences({ studio, cfg, update, restart, history, diagnose, lab }) {
   return (
     <>
       <button className="on" onClick={diagnose}>
@@ -916,7 +918,7 @@ function Preferences({ cfg, update, restart, history, diagnose, lab }) {
         钢琴识别诊断
       </button>
       <button onClick={lab}>音符识别测试</button>
-      <p>V1.0.3　指尖琴境 · 七阶段课程 · 实机验证中</p>
+      <p>V{buildInfo.version}　实体钢琴练习 · 七阶段课程 · 实机验证中</p>
       {cfg.lastSpotCheck && (
         <details>
           <summary>上次单项检测</summary>
@@ -1021,7 +1023,7 @@ function Preferences({ cfg, update, restart, history, diagnose, lab }) {
         onClick={() => {
           const a = document.createElement('a')
           a.href = URL.createObjectURL(
-            new Blob([JSON.stringify({ history, cfg })], {
+            new Blob([JSON.stringify({ buildInfo, history, cfg })], {
               type: 'application/json',
             }),
           )
@@ -1037,6 +1039,7 @@ function Preferences({ cfg, update, restart, history, diagnose, lab }) {
         <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>
         　排谱 · Verovio
       </p>
+      <About studio={studio} />
     </>
   )
 }
@@ -1135,11 +1138,7 @@ function App() {
       if (navigator.onLine)
         fetch('./version.json', { cache: 'no-store' })
           .then((x) => x.json())
-          .then((x) =>
-            suggest(
-              x.version !== '1.0.3' || (x.build && x.build !== 'physical-1'),
-            ),
-          )
+          .then((x) => suggest(newer(x)))
           .catch(() => {})
     }
     check()
@@ -1234,7 +1233,7 @@ function App() {
   }
   const setup = view === '设备配置',
     studio = view === '练习' && !!session,
-    all = [...works, study, ...extra],
+    all = [...works, study, ...foundations, ...extra],
     recent = all.find((w) => w.id === last?.id)
   effect(() => {
     if (view === '练习' && !session && (recent || !last)) {
@@ -1654,6 +1653,7 @@ function App() {
         <Modal title={modal} close={close}>
           {modal === '设置' ? (
             <Preferences
+              studio={studio}
               lab={() => {
                 music.stop()
                 show('音符识别测试')

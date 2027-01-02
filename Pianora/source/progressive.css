@@ -1,0 +1,91 @@
+.path105,
+.about105 {
+  margin: 20px 0 36px;
+  border-block: 1px solid #b29a7077;
+  padding: 16px 0;
+  color: #302b24;
+}
+.path105 .studyLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 16px 4px;
+  border-top: 1px solid #b29a7040;
+  animation: studyIn 0.22s ease-out;
+}
+.path105 .studyLine > div:last-child {
+  flex-shrink: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.path105 .studyLine h3,
+.path105 .studyLine p {
+  margin: 5px 0;
+}
+.path105 .studyLine small {
+  color: #365b4c;
+  font: 14px system-ui;
+  margin-left: 0.65em;
+}
+.path105 button,
+.about105 button {
+  min-height: 44px;
+}
+.path105 .filters {
+  overflow: auto;
+  display: flex;
+  gap: 8px;
+  white-space: nowrap;
+}
+.path105 .filters button {
+  flex: none;
+}
+.about105 ol {
+  margin-left: 0.65rem;
+  list-style: none;
+  border-left: 1px solid #b29a70;
+  padding: 0 0 0 1.35rem;
+}
+.about105 li {
+  position: relative;
+}
+.about105 li:before {
+  content: '';
+  position: absolute;
+  top: 0.6rem;
+  left: -1.63rem;
+  background: #b29a70;
+  border-radius: 50%;
+  width: 0.5rem;
+  height: 0.5rem;
+}
+.about105 small {
+  display: block;
+  line-height: 1.8;
+}
+.about105 a,
+.about105 b {
+  color: #365b4c;
+}
+@keyframes studyIn {
+  from {
+    opacity: 0.3;
+    transform: translateY(3px);
+  }
+}
+@media (max-width: 860px) {
+  .path105 .studyLine {
+    display: block;
+  }
+  .path105 .studyLine > div:last-child {
+    margin-top: 10px;
+    justify-content: flex-end;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .path105 .studyLine {
+    animation: none;
+  }
+}

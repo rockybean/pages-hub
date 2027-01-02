@@ -1,3 +1,4 @@
+import { mergeChord } from './engine/ensemble.js'
 import { separate } from './engine/overlap.js'
 import { distinctNotes } from './engine/consensus.js'
 import { hz } from './engine/projection.js'
@@ -216,6 +217,16 @@ export class Detector {
               Math.round(this.rate * (age - 0.105))) /
             this.rate,
         })
+      if (!this.light)
+        notes = mergeChord(
+          notes,
+          current,
+          onsetFrame,
+          this.a,
+          raw,
+          this.active,
+          attack,
+        )
       notes = notes.filter(
         (n) =>
           !(

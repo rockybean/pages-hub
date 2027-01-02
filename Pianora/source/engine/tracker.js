@@ -31,7 +31,7 @@ export class Tracker {
         this.states.set(m, 'ended')
         events.push({ ...e, end: e.seen, duration: e.seen - e.t, off: true })
         this.active.delete(m)
-      } else this.states.set(m, 'sustained')
+      } else this.states.set(m, e.seen < t ? 'decaying' : 'sustained')
     }
     return events
   }
@@ -72,7 +72,7 @@ export class Tracker {
       )
         continue
       const state =
-        n.confidence >= thresholdFor(n.m) && notes.length <= 7
+        n.confidence >= thresholdFor(n.m) && notes.length <= 10
           ? 'confirmed'
           : n.confidence < 0.35
             ? 'unconfirmed'

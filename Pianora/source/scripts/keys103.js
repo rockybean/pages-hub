@@ -20,6 +20,22 @@ try {
     window.observed = []
     window.notes = []
     window.asked = 0
+    window.level = 0
+    const wire = AudioNode.prototype.connect
+    AudioNode.prototype.connect = function (dst, ...args) {
+      if (dst !== this.context.destination) return wire.call(this, dst, ...args)
+      if (!window.out) {
+        const a = (window.out = this.context.createAnalyser())
+        a.fftSize = 2048
+        wire.call(a, dst)
+        const buf = new Float32Array(a.fftSize)
+        setInterval(() => {
+          a.getFloatTimeDomainData(buf)
+          for (const x of buf) window.level = Math.max(level, Math.abs(x))
+        }, 10)
+      }
+      return wire.call(this, out, ...args)
+    }
     const start = AudioBufferSourceNode.prototype.start,
       emit = EventTarget.prototype.dispatchEvent
     AudioBufferSourceNode.prototype.start = function (...args) {
@@ -56,7 +72,10 @@ try {
     key = (m) => p.locator('[data-note="' + m + '"]')
   const shot = async (t) => {
     await p.waitForTimeout(360)
-    await p.screenshot({ path: 'validation/teaching/' + t + '.jpg', quality: 88 })
+    await p.screenshot({
+      path: 'validation/teaching/' + t + '.jpg',
+      quality: 88,
+    })
   }
   await p.goto(url)
   await click('直接进入琴房')
@@ -123,12 +142,29 @@ try {
   }
   const release = () =>
     cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-  const ten = Array.from({length:10},(_,i)=>57+i)
+  const ten = Array.from({ length: 10 }, (_, i) => 57 + i)
+  await p.waitForTimeout(630)
+  await p.evaluate(() => {
+    window.level = 0
+    window.observed = []
+  })
   await chord(ten)
-  await p.waitForTimeout(80)
-  assert.equal(await p.locator('.manual .down').count(),10)
+  await p.waitForTimeout(320)
+  const tenStats = await p.evaluate(() => ({
+    peak: level,
+    sources: observed.length,
+    spread: observed.at(-1).t - observed[0].t,
+  }))
+  console.log(tenStats)
+  assert.equal(tenStats.sources, 10)
+  assert.ok(tenStats.peak > 0.001 && tenStats.peak < 1)
+  assert.equal(await p.locator('.manual .down').count(), 10)
   await release()
-  assert.equal(await p.locator('.manual .down').count(),0)
+  assert.equal(await p.locator('.manual .down').count(), 0)
+  await p.waitForTimeout(650)
+  await p.evaluate(() => (window.level = 0))
+  await p.waitForTimeout(170)
+  assert((await p.evaluate(() => level)) < 0.0001)
   console.log('Ten simultaneous touch events passed')
   await click('延音')
   await chord([60, 64, 67])

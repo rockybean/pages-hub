@@ -1,3 +1,4 @@
+import { unite } from '../attacks.js'
 // Stream entire project scores through the real detector without giving it
 // any information about the work, piano keys, tempo, hands or boundaries.
 import { Detector } from '../dsp.js'
@@ -41,12 +42,21 @@ for (const [id, bpm] of [
   ['star', 84],
   ['ode', 92],
   ['bach', 60],
+  ...(process.env.EIGHT
+    ? [
+        ['elise', 72],
+        ['minuet', 100],
+        ['farmer', 100],
+        ['arabesque', 126],
+        ['moonlight', 52],
+      ]
+    : []),
 ]) {
   tk.loadData(fs.readFileSync('public/scores/' + id + '.musicxml', 'utf8'))
   const { header, tracks } = tk.renderToMIDIJson()
   const map = tk.renderToTimemap({ includeMeasures: true })
   const bars = map.filter((x) => x.measureOn)
-  const expected = tracks
+  const rendered = tracks
     .flatMap((t, h) =>
       t.notes.map((n) => {
         const q = n.ticks / header.ppq
@@ -60,6 +70,9 @@ for (const [id, bpm] of [
       }),
     )
     .sort((a, b) => a.q - b.q)
+  const expected = ['moonlight', 'farmer'].includes(id)
+    ? unite(rendered)
+    : rendered
   const data = new Float32Array(
     Math.ceil((5 + (map.at(-1).qstamp * 60) / bpm) * rate),
   )
@@ -144,6 +157,9 @@ for (const [id, bpm] of [
   output.push({ summary, events, misses: errors, extra })
 }
 fs.writeFileSync(
-  'validation/physical/' + (process.argv[2] || 'current') + '.json',
+  (process.env.RESULTS || 'validation/physical') +
+    '/' +
+    (process.argv[2] || 'current') +
+    '.json',
   JSON.stringify(output),
 )

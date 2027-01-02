@@ -1,3 +1,4 @@
+import { buildInfo } from './About'
 import Reference from './Reference'
 import React, { useState, useEffect, useRef } from 'react'
 import { useBus } from './main'
@@ -155,6 +156,10 @@ export default function Diagnostics({ cfg, status, link, error }) {
         ))}
       </dl>
       {status?.rate && !midi ? <Reference /> : null}
+      <small>
+        琴序 V{buildInfo.version} · {buildInfo.build.slice(0, 12)} ·{' '}
+        {cfg.light ? '轻量识音' : '多音复核'}
+      </small>
       <h3>起音记录</h3>
       <div className="diagrow">
         <span>音频秒</span>

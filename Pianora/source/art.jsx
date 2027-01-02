@@ -332,6 +332,9 @@ export function Cover({ id }) {
     bach: 'C 大调前奏曲',
     elise: '致爱丽丝',
     minuet: 'G 大调小步舞曲',
+    farmer: '快乐的农夫',
+    arabesque: '阿拉伯风格曲',
+    moonlight: '月光奏鸣曲 · 第一乐章',
   }[id]
   return failed === id ? (
     <span className="cover backup">{title}</span>
@@ -341,7 +344,7 @@ export function Cover({ id }) {
       width="90"
       height="120"
       alt={title + '封面'}
-      src={'./covers/' + id + '.svg?v=103'}
+      src={'./covers/' + id + '.svg?v=' + __PIANORA__.version}
       onError={() => error(id)}
     />
   )
