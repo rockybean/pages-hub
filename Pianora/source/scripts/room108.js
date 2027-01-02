@@ -67,7 +67,7 @@ const text = (t) => p.getByText(t, { exact: true }).first(),
     await wait(300)
     const w = await p.evaluate(() => document.body.scrollWidth - innerWidth)
     assert.ok(w <= 1, n + ' overflow ' + w)
-    await p.screenshot({ path: 'validation/v108/' + n + '.jpg', quality: 88 })
+    await p.screenshot({ path: 'validation/v109/' + n + '.jpg', quality: 88 })
   }
 const key = p.locator('[data-note="60"]')
 async function enter(url, prefix) {

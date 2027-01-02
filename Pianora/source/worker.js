@@ -1,3 +1,5 @@
+import { RoomNoise } from './engine/roomNoise.js'
+let survey
 import { Detector } from './dsp'
 import { Monitor } from './engine/monitor'
 import { templates } from './engine/projection'
@@ -24,6 +26,8 @@ onmessage = function handle({ data: d }) {
   if (d.rate) {
     detector = new Detector(d.rate, d.a, d.gate)
     monitor = new Monitor(d.rate)
+    if (d.measure) survey = new RoomNoise(d.rate)
+    if (d.room) detector.room = d.room
     detector.light = d.light
     // Compile both numerical paths against the installed spectral dictionary.
     // No event tracker, microphone data, or UI output is involved.
@@ -42,6 +46,7 @@ onmessage = function handle({ data: d }) {
     latestClock = 0
     detector.reset()
     monitor.end = null
+    survey?.reset()
     reset = true
   }
   if (!d.block || d.t < until) return
@@ -56,6 +61,23 @@ onmessage = function handle({ data: d }) {
   if (continuity === 'gap') {
     detector.reset()
     reset = true
+    survey?.reset()
+  }
+  if (survey) {
+    const report = survey.push(d.block)
+    if (report) {
+      postMessage({ survey: { ...report, rate: detector.rate }, t: d.t })
+      if (report.state === 'analysis') {
+        const profile = survey.analyze()
+        survey = null
+        detector.reset()
+        if (profile.state === 'complete') {
+          detector.noise = profile.noise
+          detector.room = profile
+        }
+        postMessage({ survey: profile, t: d.t })
+      }
+    }
   }
   const start = performance.now()
   const result = detector.feed(d.block, d.t)

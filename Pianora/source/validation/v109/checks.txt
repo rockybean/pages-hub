@@ -1,0 +1,335 @@
+gallery109 OK
+visual109 OK
+smoke108 OK
+upgrade108 OK
+concert108 OK
+vertical108 OK
+coach107 OK
+environment109 OK
+interrupt109 OK
+permission OK
+keys108 OK
+room108 OK
+imports OK
+isolation OK
+microphone108 OK
+bus107 OK
+interrupt109 OK
+
+--- finalUnit
+
+> ivory@1.0.9 test
+> node --test
+
+✔ 不确定、无目标、跳过和中断不产生能力、复习或薄弱点 (4.38365ms)
+✔ 多次独立、跨日达标后才提升，按最近八次的真实覆盖和时序复习 (1.483787ms)
+✔ 节奏、和弦、双手专项分流，未完成不扩大练习范围 (2.386053ms)
+✔ 四种评估长度与八首曲目的起点、手别、声部、小节相符 (1.173237ms)
+✔ 音区补偿单调有界，钢琴与聆听按各自标定输出 (0.54742ms)
+✔ 不同输入的证据不能合并成跨日掌握，也不能替另一种输入消除弱项 (0.645345ms)
+✔ 音组与不确定事件 (1.544988ms)
+✔ 漏弹、额外输入和回到乐句开头 (0.523715ms)
+✔ 静音不触发 (75.837152ms)
+✔ 三份乐谱的排版、音符 ID、延音与教学时间轴 (1929.894924ms)
+✔ 展开反复、弱起、装饰音、分手课程及乐谱 ID (2202.977601ms)
+✔ V1.0.2 基线逐事件一致，三种输入逐音核对 (14.567197ms)
+✔ 88 键音名、频率、采样根音、MusicXML 与黑白键往返一致 (2.308903ms)
+✔ C4 拒绝错音、错八度、非起音、未确认和静音 (1.859974ms)
+✔ 逐音确认且固定节拍格内也不能累计远隔的音 (0.3313ms)
+✔ 连续静音无候选与起音，48 kHz 与 44.1 kHz (282.419358ms)
+✔ 系统语音应用主音量与讲解音量，静音和满量程 (0.387273ms)
+✔ 48 课逐段核对声部、全曲末端、专项练习和起音集合 (3155.922345ms)
+✔ 跟弹不等于掌握，旧版记录不按课号误认，单次循环不重复计分 (21.339923ms)
+✔ 按真实事件回到最薄弱的小节，休止按谱面时值归一 (1.08968ms)
+✔ 相位预测压低持续音，保留同频的新起音，无独立证据不补音 (2.70846ms)
+✔ 分开统计部分和弦、八度错误与未确认音组 (4.320707ms)
+✔ 复习按曲目、手别及小节累计，局部片段不能清除整小节错误 (1.072318ms)
+✔ 每日时长按本地午夜切分，表现只记在开始日 (1.176993ms)
+✔ 独立 MIDI 对照，错八度、待确认和共鸣都不能顶替新的起音 (0.521202ms)
+✔ 快速分解音型遇到一次旧音不回跳，连续新证据可在近处重新定位 (1.02655ms)
+✔ 23 节原创基础课与 13 个实验室练习的谱面、实际起音和拆分 (1229.882818ms)
+✔ 新增三部作品与 31 课覆盖全部段落 (1507.118079ms)
+✔ 复杂和弦不以弱证据、额外音、错误八度或遗漏音替代完整击弦 (0.911717ms)
+✔ 重合声部只触发一个琴键，保留较长时值及声部 (3.388377ms)
+✔ PCM streaming at 44100 Hz (2768.877297ms)
+✔ PCM streaming at 48000 Hz (1943.893044ms)
+✔ baseline reproduction on recorded benchmark data (4.410823ms)
+✔ 录音回放按触点关音，踏板只延长声响，不改 MIDI 松键时刻 (12.073602ms)
+✔ 五首作品 52 课逐段和分手均有真实起音，末课覆盖全谱，助教分级入口有效 (12.605797ms)
+✔ Warm-up and exactly two seconds of samples at 32000 (74.675398ms)
+✔ Warm-up and exactly two seconds of samples at 44100 (48.28397ms)
+✔ Warm-up and exactly two seconds of samples at 48000 (34.73321ms)
+✔ Warm-up and exactly two seconds of samples at 96000 (63.253791ms)
+✔ Continuous noise is a quality warning and a missing signal an error (73.11323ms)
+✔ Duplicate packets and discontinuous frames cannot complete a survey (3.173539ms)
+✔ Correct, wrong key, octave, silence, uncertain and partial chords (0.982753ms)
+✔ A tone already present at calibrated startup or after a gap needs a new onset (130.584506ms)
+✔ 低置信度、错八度、缺音、前一音、未弹奏均不放行 (4.031458ms)
+✔ 音频环形缓存、丢块与重复块、重置 (36.20171ms)
+✔ 独立跟弹窗口、同音重定位限制、漏音、停顿、渐快与减速 (4.341135ms)
+✔ 琶音方向及逐键扫描的范围与恢复 (0.845659ms)
+✔ 代表音和精密扫描分区一致，跳过或重复时间戳不可通过 (3.802149ms)
+ℹ tests 48
+ℹ suites 0
+ℹ pass 48
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8999.131026
+
+--- envbefore
+1180 820 868.65625 true 1
+1024 700 856.296875 true 1
+820 1180 1003.75 true 1
+390 750 834.796875 true 1
+844 390 837.09375 true 1
+
+--- p-environment109
+1180 820 490.4375 true 1
+1024 700 459.96875 true 1
+820 1180 521.15625 true 1
+390 750 444.8125 true 1
+844 390 319.1875 true 1
+输入音量
+-49.9 dBFS
+环境底噪
+-50.9 dBFS
+采样率
+44100 Hz
+有效时长
+2.00 秒
+输入稳定性
+平稳 · 5.2 dB
+自动增益
+关闭
+音频设备
+Fake Default Audio Input
+低频 / 中低频
+-52.0 dBFS / -57.5 dBFS
+中高频 / 高频
+-65.1 dBFS / -73.2 dBFS
+precision calibration entered
+
+--- p-interrupt109
+stalled audio init timed out
+mute and hidden interrupted, retry available
+device change and quick calibration passed
+
+--- int2
+stalled audio init timed out
+mute and hidden interrupted, retry available
+device change and quick calibration passed
+
+--- int3
+stalled audio init timed out
+mute and hidden interrupted, retry available
+device change and quick calibration passed
+
+--- int4
+stalled audio init timed out
+mute and hidden interrupted, retry available
+device change and quick calibration passed
+
+--- p-permission
+Permission denied, no active device or calibration
+
+--- p-microphone108
+选择你的钢琴
+等待麦克风授权
+正在初始化声音输入
+麦克风已连接
+正在检测周围声音
+正在分析底噪
+环境检测完成 低、中、高音区与双音、三和弦，共五组。
+低音区 · C3 独立起音 0 / 2 0 / 5 组通过Fake Default Audio Input 正在校准 · 输入音量过低
+低音区 · C3 独立起音 0 / 2 0 / 5 组通过Fake Default Audio Input 正在校准 · 正常监听
+低音区 · C3 独立起音 1 / 2 0 / 5 组通过Fake Default Audio Input 正在校准 · 正常监听 已听到，请松键后再弹一次。
+中音区 · 中央 C 独立起音 0 / 2 1 / 5 组通过Fake Default Audio Input 正在校准 · 正常监听
+中音区 · 中央 C 独立起音 1 / 2 1 / 5 组通过Fake Default Audio Input 正在校准 · 正常监听 已听到，请松键后再弹一次。
+高音区 · C5 独立起音 0 / 2 2 / 5 组通过Fake Default Audio Input 正在校准 · 正常监听
+高音区 · C5 独立起音 1 / 2 2 / 5 组通过Fake Default Audio Input 正在校准 · 正常监听 已听到，请松键后再弹一次。
+高音区 · C5 独立起音 1 / 2 2 / 5 组通过Fake Default Audio Input 正在校准 · 正常监听 暂未确认，请再弹一次。
+双音 独立起音 0 / 2 3 / 5 组通过Fake Default Audio Input 正在校准 · 正常监听
+双音 独立起音 0 / 2 3 / 5 组通过Fake Default Audio Input 正在校准 · 正常监听 已听到 C4
+双音 独立起音 1 / 2 3 / 5 组通过Fake Default Audio Input 正在校准 · 正常监听 已听到，请松键后再弹一次。
+双音 独立起音 1 / 2 3 / 5 组通过Fake Default Audio Input 正在校准 · 正常监听 已听到 C4
+大三和弦 独立起音 0 / 2 4 / 5 组通过Fake Default Audio Input 正在校准 · 正常监听
+大三和弦 独立起音 0 / 2 4 / 5 组通过Fake Default Audio Input 正在校准 · 正常监听 已听到 G4 · E4
+大三和弦 独立起音 1 / 2 4 / 5 组通过Fake Default Audio Input 正在校准 · 正常监听 已听到，请松键后再弹一次。
+大三和弦 独立起音 1 / 2 4 / 5 组通过Fake Default Audio Input 正在校准 · 正常监听 已听到 G4 · E4
+完整校准完成 5 / 5 组通过Fake Default Audio Input
+microphone calibration passed
+recording replay passed
+选择你的钢琴
+等待麦克风授权
+denied permission passed
+
+--- p-isolation
+demo isolation, resumed capture, resize passed
+
+--- p-keys108
+A0–C8 labels, hit testing, event IDs, 88 nonempty sample starts and semitone playback rates passed
+{ peak: 0.8069161176681519, sources: 10, spread: 0.02031746031745918 }
+Ten simultaneous touch events passed
+three touches, hold, pedal, typing and slide passed
+820 1180 [
+  [ 'header', 0, 62, 820 ],
+  [ '.sheet', 62, 756.25, 820 ],
+  [ '.status', 756.25, 801.25, 820 ],
+  [ '.manual', 845.25, 1063.25, 790.5 ],
+  [ 'footer', 1073.25, 1180, 820 ]
+]
+390 844 [
+  [ 'header', 0, 62, 390 ],
+  [ '.sheet', 62, 479.203125, 390 ],
+  [ '.status', 479.203125, 516.203125, 390 ],
+  [ '.manual', 560.203125, 729, 375.96875 ],
+  [ 'footer', 739, 844, 390 ]
+]
+320 620 [
+  [ 'header', 0, 62, 320 ],
+  [ '.sheet', 62, 266, 320 ],
+  [ '.status', 266, 337, 320 ],
+  [ '.manual', 381, 505, 308.5 ],
+  [ 'footer', 515, 620, 320 ]
+]
+844 390 [
+  [ 'header', 0, 48, 844 ],
+  [ '.sheet', 48, 137.3125, 844 ],
+  [ '.status', 137.3125, 174.3125, 844 ],
+  [ '.manual', 205.3125, 295, 813.625 ],
+  [ 'footer', 299, 390, 844 ]
+]
+1180 820 [
+  [ 'header', 0, 62, 1180 ],
+  [ '.sheet', 62, 490.25, 1180 ],
+  [ '.status', 490.25, 535.25, 1180 ],
+  [ '.manual', 579.25, 743.25, 1137.53125 ],
+  [ 'footer', 753.25, 820, 1180 ]
+]
+partial chord and input switching at third target, rotation and bounds passed
+
+--- p-upgrade108
+V108 practice restored on V109 with unchanged IDB record and saved position
+
+--- p-room108
+record, pause, playback and MIDI with pedal OK
+audio beat times [
+  10.412294784580498,
+  11.201768468791023,
+  11.991242153001549,
+  12.780715837212075,
+  13.5701895214226
+]
+PDF read, position and bookmark OK
+MIDI selected track MIDI 事件匹配 · 自动转换音名
+MIDI 自动转换为音名与时间轴。分手按音轨或中央 C 估算，未恢复原谱指法。
+G♯4
+file mic C4, waveform, MediaRecorder and replay OK
+
+--- p-imports
+score.xml score
+全曲练习 · 第 1 / 12 小节
+实体钢琴
+Piano
+8
+同时弹奏 C4、C3
+专注乐谱
+听一听
+开始跟弹
+自己弹
+63 BPM
+双手
+左手
+右手
+更多
+score.mxl score
+全曲练习 · 第 1 / 12 小节
+实体钢琴
+Piano
+8
+同时弹奏 C4、C3
+专注乐谱
+听一听
+开始跟弹
+自己弹
+63 BPM
+双手
+左手
+右手
+更多
+score.mid score
+全曲练习 · 第 1 / 1 小节
+实体钢琴
+MIDI 事件匹配 · 自动转换音名
+MIDI 自动转换为音名与时间轴。分手按音轨或中央 C 估算，未恢复原谱指法。
+C4
+接着弹 C4
+专注乐谱
+听一听
+开始跟弹
+自己弹
+90 BPM
+双手
+左手
+右手
+更多
+
+--- p-bus107
+1 / .5 / 0 [ 0.46201133728027344, 0.1812433898448944, 0 ]
+节拍器 0.06403513252735138
+交互音效 0.01601429283618927
+钢琴和弦 0.6752731800079346
+音乐播放 0.3745521008968353
+1180 { x: 0, y: 686, width: 1180, height: 66 } { x: 415.734375, y: 276.140625, width: 348.53125, height: 244 }
+820 { x: 0, y: 686, width: 820, height: 66 } { x: 222.296875, y: 276.078125, width: 375.40625, height: 244 }
+390 { x: 0, y: 698, width: 390, height: 60 } { x: 19.5, y: 288.078125, width: 351, height: 244 }
+340 { x: 0, y: 698, width: 340, height: 60 } { x: 17, y: 288.078125, width: 306, height: 244 }
+
+--- p-concert108
+9 audio, keys, score & pause OK
+section practice OK
+10 audio, keys, score & pause OK
+section practice OK
+11 audio, keys, score & pause OK
+section practice OK
+12 audio, keys, score & pause OK
+section practice OK
+13 audio, keys, score & pause OK
+section practice OK
+1 audio, keys, score & pause OK
+2 audio, keys, score & pause OK
+3 audio, keys, score & pause OK
+4 audio, keys, score & pause OK
+5 audio, keys, score & pause OK
+6 audio, keys, score & pause OK
+7 audio, keys, score & pause OK
+8 audio, keys, score & pause OK
+
+--- p-smoke108
+thirteen covers, updates and 131 lessons passed
+courses, chord animation, targets passed
+
+--- fxout2
+{
+  tap: 0.06434396654367447,
+  primary: 0.06323641538619995,
+  back: 0.031609129160642624,
+  page: 0.049354858696460724,
+  heart: 0.08689585328102112,
+  unheart: 0.04511035233736038,
+  open: 0.030855726450681686,
+  close: 0.03283035755157471,
+  start: 0.09370051324367523,
+  stop: 0.09074109047651291,
+  save: 0.06192474067211151,
+  calibrate: 0.12385585904121399,
+  done: 0.08458918333053589,
+  fail: 0.03209628164768219,
+  strong: 0.11715357005596161,
+  weak: 0.06767090409994125,
+  '音乐会': 0.38113680481910706,
+  '温暖': 0.3857269883155823,
+  '柔和': 0.39959999918937683
+}

@@ -18,14 +18,14 @@ try {
     label = (t) => p.getByLabel(t, { exact: true }).first().click()
   const shot = async (n) => {
     await p.waitForTimeout(360)
-    await p.screenshot({ path: 'validation/v108/' + n + '.jpg', quality: 84 })
+    await p.screenshot({ path: 'validation/v109/' + n + '.jpg', quality: 84 })
   }
   await p.goto(url)
   await label('设置')
   await click('查看更新记录')
   const about = p.locator('.about105')
-  assert.match(await about.innerText(), /1.0.8 · 自由琴房/)
-  assert.equal(await about.locator('li').count(), 9)
+  assert.match(await about.innerText(), /1.0.9 · 象牙之美/)
+  assert.equal(await about.locator('li').count(), 10)
   await about.scrollIntoViewIfNeeded()
   await shot('about')
   if (!url.startsWith('https')) {

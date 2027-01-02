@@ -58,7 +58,7 @@ try {
   await page.getByText('继续', { exact: true }).click()
   await page.getByText('启用麦克风').click()
   if (process.env.SEQUENCE) {
-    await page.getByText('开始校准').click({ timeout: 8500 })
+    await page.getByText('继续音高校准').click({ timeout: 8500 })
     await page.getByText('开始练习').click({ timeout: 20000 })
     const config = await page.evaluate(() =>
       JSON.parse(

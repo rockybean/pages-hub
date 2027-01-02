@@ -535,7 +535,7 @@ export function Concert({ music: m, go, volume, setVolume, mini = false }) {
             {m.mode}
           </button>
           <Heart music={m} id={w.id} />
-          <Icon i="voice" />
+          <Icon i="volume" />
           <input
             aria-label="播放音量"
             type="range"

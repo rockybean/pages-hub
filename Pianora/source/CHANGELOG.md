@@ -1,5 +1,12 @@
 # 更新日志
 
+## 1.0.9 · 象牙之美
+
+- 修复环境检测操作区超出首屏和电平消息计时反复归零。按实际采样率收集两秒数据，完成状态与噪声质量分开，断流和超时可以重试。
+- 识音 3.4 引入分频噪声基线、起音历史保护及八度共响复核。未确认的麦克风和弦可重试。双音 F1 仍略低于目标，强干扰可能误报。
+- 重绘 13 张无字典藏封面，统一图标、琴键材质与反馈，调整卡片和播放器。重新设计 14 类交互声音，保留独立音量与监听保护。
+- [识音、数字音量与截图](https://rockybean.github.io/pages-hub/Pianora/report.html) · [复测方法](validation/METHOD109.md)。真实钢琴和 iPad 仍待验证。
+
 ## 1.0.8 · 自由琴房
 
 [进入自由琴房](https://rockybean.github.io/pages-hub/Pianora/) · [识音、响度与截图](https://rockybean.github.io/pages-hub/Pianora/report.html) · [谱源与许可](https://github.com/rockybean/pages-hub/blob/v1.0.8/Pianora/source/THIRD_PARTY.md)

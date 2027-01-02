@@ -23,7 +23,6 @@ import {
   connect,
   disconnect,
   name,
-  setNoise,
   blockPlayback,
   tune,
   currentPhase,
@@ -48,6 +47,8 @@ import './tutor.css'
 import AudioPanel from './AudioPanel'
 import './ivory.css'
 import './room.css'
+import './collection.css'
+import { Environment } from './Environment'
 import { useMusic, Concert, time } from './Music'
 import { Home, Detail, Library, lessonOptions, passed } from './Library'
 import { Courses, technique } from './Teaching'
@@ -140,9 +141,19 @@ function Decoration() {
     </svg>
   )
 }
-function Setup({ cfg, save, status, error, link, fail, cancel, virtual }) {
+function Setup({
+  cfg,
+  save,
+  status,
+  error,
+  link,
+  fail,
+  cancel,
+  virtual,
+  spot,
+}) {
   const [step, go] = state(0),
-    [type, choose] = state(cfg.type),
+    [type, choose] = state(spot?.midi ? 3 : cfg.type),
     [device, pick] = state(cfg.device || ''),
     [level, meter] = state(null),
     [noise, baseline] = state(null),
@@ -160,8 +171,45 @@ function Setup({ cfg, save, status, error, link, fail, cancel, virtual }) {
     say(text)
     if (++fails.current >= 3) assist(true)
   }
-  const samples = ref([]),
-    results = ref([]),
+  const [survey, measure] = state({ state: 'idle' }),
+    attempt = ref(0),
+    wasLive = ref(false)
+  const room = step === 1 && type !== 3
+  const interrupted = (reason) => {
+    baseline(null)
+    timing(0)
+    measure({ state: 'error', reason })
+    wait(false)
+  }
+  useBus('survey', (data) => {
+    if (!room) return
+    measure(data)
+    if (data.state === 'complete') {
+      baseline(data.noise)
+      timing(1)
+    } else if (data.state === 'error') {
+      disconnect()
+      interrupted(data.reason)
+    } else
+      timing(
+        Math.min(0.985, (data.n || 0) / (2 * (data.rate || status?.rate || 1))),
+      )
+  })
+  const recording =
+    room && ['init', 'connected', 'collect', 'analysis'].includes(survey.state)
+  effect(() => {
+    if (!recording) return
+    const timer = setTimeout(() => {
+      ++attempt.current
+      disconnect()
+      interrupted('8 秒内未收到连续音频。请检查麦克风或切换输入设备。')
+    }, 8000)
+    return () => clearTimeout(timer)
+  }, [recording])
+  effect(() => {
+    if (room) window.scrollTo(0, 0)
+  }, [room])
+  const results = ref([]),
     group = ref([]),
     pedal = ref(false),
     last = ref(0)
@@ -212,18 +260,32 @@ function Setup({ cfg, save, status, error, link, fail, cancel, virtual }) {
     say('')
   }
   async function start(id = device) {
+    const token = ++attempt.current
+    wasLive.current = false
+    measure({ state: 'permission' })
     wait(true)
     baseline(null)
-    samples.current = []
+
     timing(0)
     say('')
     meter(null)
     pick(id)
-    await link({ type, device: id, a: cfg.a, light })
+    const ok = await link({ type, device: id, a: cfg.a, light, measure: !midi })
+    if (token !== attempt.current) return
+    if (!ok && !midi) interrupted('设备连接中断，请检查麦克风后重试。')
     wait(false)
   }
+  const [devices, setDevices] = state([])
   useBus('status', (v) => {
+    if (v?.rate) {
+      wasLive.current = true
+      setDevices(v.list)
+      measure((prev) => (prev.state === 'init' ? { state: 'connected' } : prev))
+    }
     if (!v) {
+      if (wasLive.current && step > 0 && !midi)
+        interrupted('音频输入中断，请检查麦克风后重新检测。')
+      wasLive.current = false
       last.current = 0
       group.current = []
       go(Math.min(step, 1))
@@ -249,25 +311,6 @@ function Setup({ cfg, save, status, error, link, fail, cancel, virtual }) {
           ? '琴声较轻，请靠近钢琴或稍微提高弹奏力度。'
           : '暂未确认，请再弹一次。',
       )
-    if (step !== 1 || noise != null) return
-    if (d.reset || d.t - samples.current.at(-1)?.t > 0.18) samples.current = []
-    samples.current.push({ t: d.t, v: d.rms })
-    const elapsed = d.t - samples.current[0].t
-    timing(Math.min(1, elapsed / 2))
-    if (elapsed >= 2 && samples.current.length >= 12) {
-      const n = samples.current.map((x) => x.v).sort((a, b) => a - b)[
-        Math.floor(0.75 * samples.current.length)
-      ]
-      if (n === 0 || n > 0.025) {
-        timing(0)
-        say('未收到有效安静输入，请检查麦克风位置或降低环境噪声。')
-        samples.current = []
-        return
-      }
-      baseline(n)
-      setNoise(n)
-      say('')
-    }
   })
   useBus('input', (e) => {
     if (e.pedal != null) {
@@ -461,7 +504,8 @@ function Setup({ cfg, save, status, error, link, fail, cancel, virtual }) {
       precision: deep,
       calibratedAt: Date.now(),
       thresholds: [0.55, 0.55, 0.65],
-      engine: '3.3',
+      engine: '3.4',
+      room: midi ? null : { ...survey, device: status.device },
     }
     const next = {
       ...cfg,
@@ -476,17 +520,19 @@ function Setup({ cfg, save, status, error, link, fail, cancel, virtual }) {
     save(next)
   }
   return (
-    <main className="setup">
+    <main className={room ? 'setup listeningRoom' : 'setup'}>
       <div className="steps">
-        {['选择钢琴', '输入检测', '音高校准'].map((x, i) => (
-          <React.Fragment key={x}>
-            {i > 0 && <em />}
-            <span className={step >= i ? 'current' : ''}>
-              <b>{step > i ? <Icon i="check" size={15} /> : i + 1}</b>
-              {x}
-            </span>
-          </React.Fragment>
-        ))}
+        {['选择钢琴', midi ? '输入检测' : '环境检测', '音高校准'].map(
+          (x, i) => (
+            <React.Fragment key={x}>
+              {i > 0 && <em />}
+              <span className={step >= i ? 'current' : ''}>
+                <b>{step > i ? <Icon i="check" size={15} /> : i + 1}</b>
+                {x}
+              </span>
+            </React.Fragment>
+          ),
+        )}
       </div>
       {step === 0 ? (
         <section className="intro">
@@ -547,92 +593,77 @@ function Setup({ cfg, save, status, error, link, fail, cancel, virtual }) {
           </div>
         </section>
       ) : (
-        <section className="intro">
-          <h1>
-            {step === 1
-              ? midi
-                ? '连接 MIDI 设备'
-                : !status
-                  ? '连接你的钢琴'
-                  : noise == null
-                    ? '正在聆听周围的声音'
-                    : '环境检测结果'
-              : plan[idx]?.[0] ||
-                (complete ? '完整校准完成' : '部分音区尚未验证')}
-          </h1>
-          <p>
-            {step === 1
-              ? midi
-                ? '连接数码钢琴并打开电源，授权读取音符和踏板数据。'
-                : '麦克风用于识别琴音。授权后请安静两秒，测量环境底噪。'
-              : idx === plan.length
-                ? complete
-                  ? '本次校准已取得全部有效样本。'
-                  : '保存后可使用基础识别，跳过的项目仍需验证。'
-                : brief}
-          </p>
+        <section className={room ? 'intro ambient' : 'intro'}>
+          {room ? (
+            <Environment
+              {...{
+                status,
+                survey,
+                error,
+                level,
+                signal,
+                devices,
+                busy,
+                start,
+                device,
+                begin,
+              }}
+            />
+          ) : (
+            <>
+              <h1>
+                {step === 1
+                  ? midi
+                    ? '连接 MIDI 设备'
+                    : ''
+                  : plan[idx]?.[0] ||
+                    (complete ? '完整校准完成' : '部分音区尚未验证')}
+              </h1>
+              <p>
+                {step === 1
+                  ? midi
+                    ? '连接数码钢琴并打开电源，授权读取音符和踏板数据。'
+                    : '麦克风用于识别琴音。授权后请安静两秒，测量环境底噪。'
+                  : idx === plan.length
+                    ? complete
+                      ? '本次校准已取得全部有效样本。'
+                      : '保存后可使用基础识别，跳过的项目仍需验证。'
+                    : brief}
+              </p>
+            </>
+          )}
           <div className="panel detect">
             {step === 1 ? (
-              <>
-                {!midi && (
-                  <div
-                    className="soundRing"
-                    style={{
-                      '--pulse': 1 + Math.min(0.42, (level?.rms || 0) * 7),
-                    }}
-                  >
-                    <Icon i="mic" size={50} />
-                  </div>
-                )}
-                {!status ? (
-                  <button
-                    className="primary"
-                    disabled={busy}
-                    onClick={() => start()}
-                  >
-                    <Icon i={midi ? 'midi' : 'mic'} />
-                    {busy ? '等待授权…' : midi ? '连接 MIDI' : '启用麦克风'}
-                  </button>
-                ) : (
-                  <>
-                    <select
-                      aria-label="输入设备"
-                      value={status.device}
-                      onChange={(e) => start(e.target.value)}
+              midi && (
+                <>
+                  {!status ? (
+                    <button
+                      className="primary"
+                      disabled={busy}
+                      onClick={() => start()}
                     >
-                      {status.list.map(([id, l]) => (
-                        <option key={id} value={id}>
-                          {l || id}
-                        </option>
-                      ))}
-                    </select>
-                    {midi ? (
+                      <Icon i="midi" />
+                      {busy ? '等待授权…' : '连接 MIDI'}
+                    </button>
+                  ) : (
+                    <>
+                      <select
+                        aria-label="输入设备"
+                        value={status.device}
+                        onChange={(e) => start(e.target.value)}
+                      >
+                        {status.list.map(([id, l]) => (
+                          <option key={id} value={id}>
+                            {l || id}
+                          </option>
+                        ))}
+                      </select>
                       <p>已连接 · {status.label}</p>
-                    ) : (
-                      <>
-                        <progress
-                          max="1"
-                          value={signal}
-                          aria-label="底噪采集进度"
-                        />
-                        <meter
-                          min="0"
-                          max="1"
-                          value={Math.min(1, (level?.rms || 0) * 12)}
-                        />
-                        <p>
-                          <span>
-                            输入 {db(level?.rms)}　环境{' '}
-                            {noise != null ? db(noise) : '测量中'}　
-                            {status.rate} Hz
-                          </span>
-                        </p>
-                      </>
-                    )}
-                  </>
-                )}
-                {error && <p className="error">{error}</p>}
-              </>
+                    </>
+                  )}
+                  {error && <p className="error">{error}</p>}
+                </>
+              )
             ) : (
               <>
                 {idx < plan.length && (
@@ -681,8 +712,16 @@ function Setup({ cfg, save, status, error, link, fail, cancel, virtual }) {
                 )}
               </>
             )}
-            {step === 1 && (
+            {step === 1 && (midi || ready) && (
               <>
+                {ready && !deep && spot?.zone != null && !midi && (
+                  <button
+                    className="outlined"
+                    onClick={() => begin(false, spot.zone)}
+                  >
+                    只重测{makePlan(false)[spot.zone][0]}
+                  </button>
+                )}
                 <div className="cal-tabs">
                   {['快速校准', '精密校准'].map((l, i) => (
                     <button
@@ -803,9 +842,6 @@ function Setup({ cfg, save, status, error, link, fail, cancel, virtual }) {
                 {msg}
               </p>
             )}
-            {step === 1 && status && !midi && (
-              <button onClick={() => start(status.device)}>重新检测</button>
-            )}
             {step === 2 && idx < plan.length && (
               <Voice cfg={cfg} text={brief} />
             )}
@@ -838,6 +874,10 @@ function Setup({ cfg, save, status, error, link, fail, cancel, virtual }) {
             <button
               onClick={() => {
                 disconnect()
+                ++attempt.current
+                wait(false)
+                measure({ state: 'idle' })
+                fail('')
                 go(0)
                 say('')
                 group.current = []
@@ -846,7 +886,26 @@ function Setup({ cfg, save, status, error, link, fail, cancel, virtual }) {
             >
               重新选择
             </button>
-            {step === 1 ? (
+            {room ? (
+              <>
+                <button
+                  onClick={() => {
+                    disconnect()
+                    virtual()
+                  }}
+                >
+                  使用屏幕钢琴
+                </button>
+                <button
+                  onClick={() => {
+                    disconnect()
+                    cancel()
+                  }}
+                >
+                  稍后校准
+                </button>
+              </>
+            ) : step === 1 ? (
               <button
                 className="primary"
                 disabled={!ready}
@@ -1197,6 +1256,15 @@ function App() {
       window.removeEventListener('focus', check)
     }
   }, [])
+  const calibrationReturn = ref(null)
+  function leaveCalibration() {
+    const current = calibrationReturn.current
+    calibrationReturn.current = null
+    if (current) {
+      enter({ ...current.session, ...current.position })
+      go('练习')
+    } else go('琴房')
+  }
   const libraryY = ref(0)
   React.useLayoutEffect(() => {
     if (view === '曲目图书馆')
@@ -1441,13 +1509,13 @@ function App() {
     <div
       className={(cfg.motion ? '' : 'still ') + (mini ? 'withMini' : '')}
       onClickCapture={(e) => {
-        const b = e.target.closest('button')
+        const b = e.target.closest('button,summary')
         if (
           !cfg.ui ||
           !b ||
           b.disabled ||
           status?.rate ||
-          (music.playing && b.getAttribute('aria-label') !== '收藏') ||
+          (music.playing && !b.classList.contains('heart')) ||
           music.loading ||
           b.closest('.klavier') ||
           b.closest('.voice') ||
@@ -1458,6 +1526,11 @@ function App() {
         const what = b.getAttribute('aria-label') || b.textContent
         gesture(
           b.dataset.fx ||
+            (b.tagName === 'SUMMARY'
+              ? b.parentElement.open
+                ? 'close'
+                : 'open'
+              : null) ||
             (what === '关闭'
               ? 'close'
               : /设置|更多|菜单/.test(what)
@@ -1468,9 +1541,11 @@ function App() {
                     ? 'back'
                     : what.includes('页')
                       ? 'page'
-                      : what === '收藏'
-                        ? 'heart'
-                        : 'tap'),
+                      : what === '取消收藏'
+                        ? 'unheart'
+                        : what === '收藏'
+                          ? 'heart'
+                          : 'tap'),
           cfg.uiVol,
         )
       }}
@@ -1502,7 +1577,15 @@ function App() {
           key={serial}
           {...{
             ...session,
-            recalibrate: () => go('设备配置'),
+            recalibrate: (m, midi = false) => {
+              calibrationReturn.current = {
+                session,
+                position: last?.id === session.work.id ? last : {},
+                zone: m <= 48 ? 0 : m < 72 ? 1 : 2,
+                midi,
+              }
+              go('设备配置')
+            },
             cfg,
             status,
             link,
@@ -1550,14 +1633,16 @@ function App() {
               <Decoration />
               <Setup
                 {...{ cfg, status, error, link, fail }}
+                spot={calibrationReturn.current}
                 virtual={() => {
                   localStorage.setItem(localKey('screen'), 'true')
-                  open(works[0], lessonOptions(works[0], 2))
+                  if (calibrationReturn.current) leaveCalibration()
+                  else open(works[0], lessonOptions(works[0], 2))
                 }}
-                cancel={() => go('琴房')}
+                cancel={leaveCalibration}
                 save={(v) => {
                   save(v)
-                  go('琴房')
+                  leaveCalibration()
                   if (v.ui) gesture('calibrate', v.uiVol)
                 }}
               />

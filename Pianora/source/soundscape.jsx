@@ -5,23 +5,25 @@ import { context, blockPlayback, monitoring } from './audio'
 // Short, unpitched wood and paper gestures. No samples or network requests.
 // [duration, band centre, Q, gain, air, second contact]. Tempered wood & paper.
 export const gestures = {
-  tap: [0.044, 1130, 2.65, 0.54, 0, 0],
-  primary: [0.068, 860, 3.35, 0.68, 0, 0.015],
-  back: [0.162, 1590, 0.83, 0.18, 1, 0],
-  page: [0.217, 2520, 0.68, 0.22, 1, 0.112],
-  heart: [0.098, 1620, 4.9, 0.7, 0, 0.039],
-  open: [0.112, 1270, 1, 0.21, 1, 0],
-  close: [0.074, 930, 1.4, 0.26, 1, 0],
-  start: [0.105, 1480, 3.8, 0.71, 0, 0.047],
-  stop: [0.088, 970, 3.3, 0.64, 0, 0.03],
-  save: [0.167, 1710, 4.4, 0.66, 0, 0.076],
-  calibrate: [0.145, 1860, 4.7, 0.69, 0, 0.064],
-  done: [0.196, 1420, 4.6, 0.76, 0, 0.095],
-  fail: [0.067, 680, 2.5, 0.3, 0, 0],
+  tap: [0.05, 1320, 2.1, 0.49, 0, 0],
+  primary: [0.082, 935, 3.2, 0.61, 0, 0.023],
+  back: [0.128, 1220, 1.1, 0.23, 1, 0],
+  page: [0.208, 2330, 0.86, 0.23, 1, 0.092],
+  heart: [0.124, 1560, 4.6, 0.69, 0, 0.054],
+  unheart: [0.099, 1115, 3.6, 0.52, 0, 0.048],
+  open: [0.124, 1450, 0.96, 0.23, 1, 0],
+  close: [0.076, 1085, 1.25, 0.28, 1, 0.035],
+  start: [0.115, 1340, 4.5, 0.72, 0, 0.061],
+  stop: [0.086, 825, 3.2, 0.71, 0, 0.041],
+  save: [0.184, 1265, 4.2, 0.63, 0, 0.09],
+  calibrate: [0.152, 1840, 4.9, 0.71, 0, 0.059],
+  done: [0.218, 1390, 5.1, 0.78, 0, 0.106],
+  fail: [0.087, 590, 1.9, 0.32, 0, 0.026],
   strong: [0.08, 2250, 3.6, 0.85, 0, 0],
   weak: [0.072, 1380, 3.6, 0.75, 0, 0],
 }
 let lastContact = -Infinity
+const recent = new Map()
 const cache = new WeakMap()
 export function gesture(kind, volume, when, accent = 1) {
   if (!volume || monitoring() || !Object.hasOwn(gestures, kind)) return
@@ -31,6 +33,8 @@ export function gesture(kind, volume, when, accent = 1) {
       tick = ['strong', 'weak'].includes(kind)
     if (!tick) {
       if (t - lastContact < 0.056 && ['tap', 'primary'].includes(kind)) return
+      if (t - (recent.get(kind) ?? -Infinity) < 0.072) return
+      recent.set(kind, t)
       lastContact = t
     }
     const [duration, centre, q, level, paper, again] = gestures[kind]
@@ -43,18 +47,30 @@ export function gesture(kind, volume, when, accent = 1) {
           ac.sampleRate,
         ),
         x = b.getChannelData(0)
-      let seed = centre + 11
+      // A low, damped body precedes the dry contact. Paper uses a
+      // differentiated friction bed and a second brush at the fold.
+      let seed = centre + 11,
+        body = 0,
+        prior = 0
       for (let i = 0; i < x.length; i++) {
         const s = i / ac.sampleRate,
           p = s / duration
         seed = (seed * 16807) % 2147483647
         const contact = (u) =>
           u < 0 ? 0 : Math.min(1, u * 1400) * Math.exp((-9 * u) / duration)
+        const noise = seed / 1073741824 - 1
+        body += 0.13 * (noise - body)
+        const second = again ? contact(s - again) : 0
         const env = paper
-          ? Math.sin(Math.PI * p) ** 2 *
-            (0.65 + 0.21 * Math.sin(p * 39) + 0.13 * Math.cos(p * 87))
-          : contact(s) + (again ? 0.54 * contact(s - again) : 0)
-        x[i] = (seed / 1073741824 - 1) * env * Math.min(1, (1 - p) * 16)
+          ? Math.sin(Math.PI * p) ** 1.65 *
+              (0.61 +
+                0.24 * Math.sin(p * 31 + 6 * body) +
+                0.1 * Math.cos(p * 73)) +
+            0.23 * second
+          : contact(s) + 0.58 * second
+        const sample = paper ? 0.54 * noise - 0.2 * prior + 0.74 * body : noise
+        x[i] = sample * env * Math.min(1, (1 - p) * 16)
+        prior = noise
       }
       bank.set(kind, b)
     }
@@ -82,6 +98,16 @@ export function gesture(kind, volume, when, accent = 1) {
       .connect(f)
       .connect(g)
       .connect(channel(ac, tick ? 'tick' : 'ui'))
+    if (!tick) {
+      const body = ac.createBiquadFilter(),
+        gain = ac.createGain()
+      body.type = paper ? 'lowpass' : 'bandpass'
+      body.frequency.value = centre * (paper ? 0.72 : 0.43)
+      body.Q.value = paper ? 0.6 : 2.4
+      gain.gain.setValueAtTime(accent * level * (paper ? 0.31 : 0.67), t)
+      gain.gain.linearRampToValueAtTime(0, t + duration)
+      src.connect(body).connect(gain).connect(channel(ac, 'ui'))
+    }
     src.start(t)
   } catch {}
 }
