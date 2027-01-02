@@ -1,0 +1,114 @@
+{
+  "star": {
+    "samples": 1583619,
+    "peak": 0.4327196478843689,
+    "notes": 64,
+    "lufs": -23.4,
+    "truePeak": -7.3,
+    "lra": 3.1
+  },
+  "ode": {
+    "samples": 1927309,
+    "peak": 0.5351627469062805,
+    "notes": 94,
+    "lufs": -20.9,
+    "truePeak": -5.4,
+    "lra": 5.8
+  },
+  "bach": {
+    "samples": 6267316,
+    "peak": 0.6635928153991699,
+    "notes": 549,
+    "lufs": -20.4,
+    "truePeak": -3.6,
+    "lra": 6
+  },
+  "elise": {
+    "samples": 7007226,
+    "peak": 0.8487293124198914,
+    "notes": 1041,
+    "lufs": -20.6,
+    "truePeak": -1.4,
+    "lra": 6.2
+  },
+  "minuet": {
+    "samples": 5200449,
+    "peak": 0.5545156598091125,
+    "notes": 408,
+    "lufs": -22.7,
+    "truePeak": -5.1,
+    "lra": 3
+  },
+  "farmer": {
+    "samples": 2211351,
+    "peak": 0.6958920955657959,
+    "notes": 352,
+    "lufs": -18.1,
+    "truePeak": -3.1,
+    "lra": 2.9
+  },
+  "arabesque": {
+    "samples": 2419545,
+    "peak": 0.6948872208595276,
+    "notes": 480,
+    "lufs": -18.1,
+    "truePeak": -3.2,
+    "lra": 2.2
+  },
+  "moonlight": {
+    "samples": 14167811,
+    "peak": 0.4983810484409332,
+    "notes": 1144,
+    "lufs": -24.9,
+    "truePeak": -6,
+    "lra": 4.3
+  },
+  "k1": {
+    "samples": 114660,
+    "peak": 0.23330962657928467,
+    "notes": 1,
+    "lufs": -26.5,
+    "truePeak": -12.6,
+    "lra": 0
+  },
+  "k2": {
+    "samples": 114660,
+    "peak": 0.3324710428714752,
+    "notes": 2,
+    "lufs": -25.3,
+    "truePeak": -9.6,
+    "lra": 0
+  },
+  "k3": {
+    "samples": 114660,
+    "peak": 0.35421833395957947,
+    "notes": 3,
+    "lufs": -23.9,
+    "truePeak": -9,
+    "lra": 0
+  },
+  "k4": {
+    "samples": 114660,
+    "peak": 0.47338712215423584,
+    "notes": 4,
+    "lufs": -23.1,
+    "truePeak": -6.5,
+    "lra": 0
+  },
+  "k6": {
+    "samples": 114660,
+    "peak": 0.6030707359313965,
+    "notes": 6,
+    "lufs": -20.8,
+    "truePeak": -4.4,
+    "lra": 0
+  },
+  "k10": {
+    "samples": 114660,
+    "peak": 0.8193982243537903,
+    "notes": 10,
+    "lufs": -18.3,
+    "truePeak": -1.7,
+    "lra": 0
+  }
+}

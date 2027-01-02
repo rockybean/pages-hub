@@ -746,7 +746,11 @@ function Player({
     }
     const g = seq[i]
     if (!g) return
-    const result = classify(g, events)
+    const result = classify(
+      g,
+      events,
+      groupWindow(seq, i, work.id, tempo, cfg.tolerance, s.period),
+    )
     const parts = breakdown(g, events)
     s.observations.push(
       observation(g, parts, result, i, s.laps, events[0]?.delta),
@@ -777,6 +781,13 @@ function Player({
       e.bar = g.bar
       e.target = g.keys
       e.verdict = result
+      e.feedbackState = test
+        ? '隐藏'
+        : !confirmed(e)
+          ? '待确认'
+          : g.keys.includes(e.m)
+            ? '已确认'
+            : '错音'
       e.dispatched = performance.timeOrigin + performance.now()
     }
     if (result === '待确认') s.stats.pending++
@@ -836,7 +847,7 @@ function Player({
       if (!test) {
         if (++s.uncertain >= 3) assist(true)
         paint('waiting')
-        say('暂未确认，请再弹一次。')
+        say('这个音还未确认，请再试一次。')
       }
     } else {
       s.wrong++
@@ -890,7 +901,7 @@ function Player({
     ) {
       if (++session.current.uncertain >= 3) assist(true)
       paint('')
-      say('暂未确认，请再弹一次。')
+      say('这个音还未确认，请再试一次。')
     }
   })
   useBus('preview', (ns) => {
@@ -912,6 +923,11 @@ function Player({
       else if (!test) color([event.m], 'uncertain')
     }
     if (!s || !s.at || blocked) return
+    if (event.id && !event.off) {
+      s.consumed ??= new Set()
+      if (s.consumed.has(event.id)) return
+      s.consumed.add(event.id)
+    }
     if (event.source === 'mic' && event.t < s.listening) return
     const e = { ...event, bar: seq[cursor.current]?.bar, received: Date.now() }
     s.events.push(e)
@@ -1167,7 +1183,6 @@ function Player({
                 plain ? { ...n, vel: 0.68 } : n,
                 s.at(index),
                 Math.max(n.d, (n.hold ?? n.q) - n.q) * s.period,
-                cfg.volume,
               )
             index++
           }
@@ -1484,6 +1499,42 @@ function Player({
           >
             重新练习本段
           </button>
+          {!fixed && session.current && !session.current.demo && (
+            <button
+              onClick={() => {
+                const s = session.current,
+                  i = cursor.current
+                clearTimeout(s.chord)
+                s.pending = []
+                s.trail = []
+                s.wrong++
+                s.errors.push({
+                  bar: target.bar,
+                  reason: '跳过',
+                  text: labels(target),
+                })
+                s.observations.push(
+                  observation(target, breakdown(target, []), '跳过', i, s.laps),
+                )
+                assist(false)
+                advance(s, i)
+              }}
+            >
+              跳过此组
+            </button>
+          )}
+          <details>
+            <summary>查看实际检测结果</summary>
+            {session.current?.events
+              .filter((e) => e.m && !e.off)
+              .slice(-6)
+              .map((e) => (
+                <p key={e.id}>
+                  {name(e.m)} · {e.feedbackState || '等待判定'} · {e.verdict} ·{' '}
+                  {Math.round(100 * e.confidence)}%
+                </p>
+              ))}
+          </details>
         </div>
       )}
       {help && !test && (

@@ -64,7 +64,11 @@ export function About({ studio }) {
         当前版本　V{version} · {name}
       </p>
       <small>
+        建设阶段　{buildInfo.phase}
+        <br />
         构建编号　{build.slice(0, 12)}
+        <br />
+        Git 提交　<span style={{ overflowWrap: 'anywhere' }}>{build}</span>
         <br />
         构建时间　{fmt(builtAt)}
         <br />

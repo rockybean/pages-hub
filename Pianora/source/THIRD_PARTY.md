@@ -38,3 +38,7 @@
 * 贝多芬 Op.27 No.2 第一乐章，Berners 1908，A. Winterberger 校订。[Stewart Holmes © 2007，Mutopia 276](https://github.com/MutopiaProject/MutopiaProject/blob/0aa3694357e5ff0b18b5de7ba5e8d1506d1f6731/ftp/BeethovenLv/O27/moonlight/moonlight-lys/moonlight1-a4.ly)。moonlight 教学谱及派生数据依 [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/) 共享。分离持续音型、旋律和低音。
 
 琴序转换为 MusicXML，重排谱表、符尾、休止、连结及声部，重新设计速度、力度与教学段落。未逐项重刻旧版的所有表情、连奏、指法与踏板标记。原转录者和出版者未为本项目背书。无商业演奏录音。另有琴序原创基础训练和 SVG 插画。多音复核树采用上述 Salamander 第 8 力度层和 Iowa mf 单键提取特征训练，不含录音。
+
+## V1.0.6 识音与输出
+
+沿用上版八首谱本、Salamander 多力度 MP3 和既有训练样本许可。无新增第三方音频、乐谱、运行时包或外部模型。temporal.json 由本项目基于上述两套单音的开发层拟合。Basic Pitch TS、Magenta O&F 和第三方 Kong ONNX 仅在隔离环境比较，未分发权重。见 [复测说明](validation/METHOD106.md)。

@@ -73,7 +73,7 @@ function action(g, h) {
     '。'
   )
 }
-export function Demonstrate({ seq, cfg, meter = 4, kind }) {
+export function Demonstrate({ seq, cfg, meter = 4, kind, study }) {
   const [step, tick] = useState(0),
     [on, play] = useState(
       cfg.motion && !matchMedia('(prefers-reduced-motion: reduce)').matches,
@@ -81,27 +81,46 @@ export function Demonstrate({ seq, cfg, meter = 4, kind }) {
   const i = step % seq.length,
     g = seq[i],
     h = seq[i + 1]
+  const legato = study === 'study-10',
+    detached = study === 'study-11'
+  const left = study === 'study-6',
+    five = left || study === 'study-5'
+  const pedal = study === 'study-20'
+  const finger = [0, 2, 4, 5, 7].indexOf(g.keys[0] % 12)
   const [up, lift] = useState(false)
   useEffect(() => {
     lift(false)
     if (!on) return
     const span = Math.min(1700, Math.max(480, 900 * ((h?.q ?? g.q + 1) - g.q)))
-    const a = setTimeout(() => lift(true), span * 0.7),
+    const a = setTimeout(
+        () => lift(true),
+        span * (detached ? 0.32 : pedal ? 0.18 : 0.7),
+      ),
       b = setTimeout(() => tick((x) => x + 1), span)
     return () => {
       clearTimeout(a)
       clearTimeout(b)
     }
-  }, [on, step, g, h])
-  const sounding = seq
-    .slice(0, i + 1)
-    .flatMap((k) =>
-      k.notes
-        .filter(
-          (n) => n.q + n.d > g.q + (up ? (h ? h.q - g.q : Infinity) : 0.001),
-        )
-        .map((n) => n.m),
-    )
+  }, [on, step, g, h, detached, pedal])
+  const sounding =
+    detached && up
+      ? []
+      : seq
+          .slice(0, i + 1)
+          .flatMap((k) =>
+            k.notes
+              .filter(
+                (n) =>
+                  n.q + n.d >
+                  g.q +
+                    (up && !legato && !pedal
+                      ? h
+                        ? h.q - g.q
+                        : Infinity
+                      : 0.001),
+              )
+              .map((n) => n.m),
+          )
   return (
     <div className="movement">
       <Keys
@@ -114,9 +133,42 @@ export function Demonstrate({ seq, cfg, meter = 4, kind }) {
           seq.flatMap((x) => x.notes.map((n) => [n.m, n.hand])),
         )}
       />
+      {five && cfg.fingers && (
+        <FingerGuide active={left ? 5 - finger : 1 + finger} left={left} />
+      )}
+      {pedal && (
+        <div className="pedalCue">
+          <svg width="88" height="35" viewBox="0 0 88 35" aria-hidden="true">
+            <path d="M5 31h78" stroke="#b29a70" />
+            <path
+              style={{
+                transformOrigin: '9px 26px',
+                transition: 'transform .14s',
+                transform: up ? 'rotate(12deg)' : 'none',
+              }}
+              d="M8 23L68 6q14-4 11 5L10 29z"
+              fill="#b29a70"
+              stroke="#766348"
+            />
+          </svg>
+          {up ? '踩住，让和弦延续' : '换和弦，先松开'}
+        </div>
+      )}
+      {(legato || detached) && (
+        <p>
+          {legato
+            ? '下一指落下时，上一指再离开。'
+            : up
+              ? '手指离键，留出空隙。'
+              : '轻触后迅速放开。'}
+        </p>
+      )}
       <div className="motion">
         {seq.map((x, j) => (
-          <div key={j} className={j === i && !up ? 'hit' : ''}>
+          <div
+            key={j}
+            className={j === i && (!up || legato || pedal) ? 'hit' : ''}
+          >
             {x.notes.map((n) => (
               <b key={n.id} className={n.hand}>
                 {name(n.m)}
@@ -276,6 +328,7 @@ export default function Journey({
             cfg={cfg}
             meter={meter}
             kind={kind}
+            study={work.id}
           />
           {kind === '三连音' && (
             <button
@@ -293,7 +346,7 @@ export default function Journey({
               </button>
             </>
           )}
-          {cfg.fingers && (
+          {cfg.fingers && !['study-5', 'study-6'].includes(work.id) && (
             <>
               <FingerGuide />
               <small>按手型调整，感觉紧绷就停下。指法未经钢琴教师终审。</small>

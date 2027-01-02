@@ -1,3 +1,4 @@
+import { black } from './pitch.js'
 import { buildInfo } from './About'
 import Reference from './Reference'
 import React, { useState, useEffect, useRef } from 'react'
@@ -8,7 +9,7 @@ import { confirmed } from './match'
 const ms = (x) => (Number.isFinite(x) ? x.toFixed(1) + ' ms' : '—')
 const db = (x) => (x > 0 ? (20 * Math.log10(x)).toFixed(1) + ' dBFS' : '—')
 const keys = Array.from({ length: 88 }, (_, i) => i + 21)
-const black = (m) => [1, 3, 6, 8, 10].includes(m % 12)
+
 const natural = keys.filter((m) => !black(m))
 export const Keyboard = React.memo(
   function Keyboard({ active, pending }) {
@@ -80,8 +81,17 @@ export default function Diagnostics({ cfg, status, link, error }) {
     measure(null)
     cc(null)
   })
+  const lastMeter = useRef(-1)
   useBus('meter', (d) => {
-    set(d)
+    if (
+      d.events.length ||
+      d.settled ||
+      d.reset ||
+      Math.abs(d.t - lastMeter.current) > 0.065
+    ) {
+      lastMeter.current = d.t
+      set(d)
+    }
     if (d.latency != null) measure(d.latency)
     if (d.settled) preview([])
   })
@@ -160,6 +170,27 @@ export default function Diagnostics({ cfg, status, link, error }) {
         琴序 V{buildInfo.version} · {buildInfo.build.slice(0, 12)} ·{' '}
         {cfg.light ? '轻量识音' : '多音复核'}
       </small>
+      {recent[0]?.audit && (
+        <details>
+          <summary>最近一次击弦的声学证据</summary>
+          {Object.entries({
+            初判: recent[0].audit.raw,
+            复核: recent[0].audit.temporal,
+            过滤后: recent[0].audit.filtered,
+          }).map(
+            ([label, rows]) =>
+              rows && (
+                <p key={label}>
+                  {label}　
+                  {rows
+                    .map(([m, v]) => name(m) + ' ' + Math.round(v * 100) + '%')
+                    .join(' / ') || '无'}
+                </p>
+              ),
+          )}
+          <small>显示音高置信度。无参考 MIDI 时无法确定真实按键。</small>
+        </details>
+      )}
       <h3>起音记录</h3>
       <div className="diagrow">
         <span>音频秒</span>

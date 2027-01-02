@@ -98,7 +98,7 @@ export function useMusic(cfg, go) {
     stop()
     cancelVoice()
     disconnect()
-    const s = (session.current = {})
+    const s = (session.current = { position: pos })
     const w = get(id)
     patch({ id, pos, ids: ids || latest.current.ids, loading: true, error: '' })
     try {
@@ -112,6 +112,7 @@ export function useMusic(cfg, go) {
           len = second(w, n.q + n.d) - t
         return {
           ...n,
+          work: w.id,
           t,
           vel:
             n.vel *
@@ -146,9 +147,19 @@ export function useMusic(cfg, go) {
         loading: false,
         recent: [id, ...latest.current.recent.filter((x) => x !== id)],
       })
+      pos = s.position
       let i = 0,
         at = a.currentTime + 0.085 - pos,
         visual = -1
+      // Seeking reuses the score, samples and scheduler. Reschedule any
+      // ringing notes from their sample offsets, with a new audio origin.
+      s.seek = (value) => {
+        silence()
+        i = 0
+        pos = value
+        visual = pos - 0.033
+        at = a.currentTime + 0.05 - pos
+      }
       s.timer = setInterval(() => {
         if (session.current !== s) return
         if (a.state !== 'running') {
@@ -199,7 +210,14 @@ export function useMusic(cfg, go) {
       fav: p.fav.includes(id) ? p.fav.filter((x) => x !== id) : [id, ...p.fav],
     })
   const toggle = () => (p.playing || p.loading ? stop() : play(p.id, p.pos))
-  const stepTo = (pos) => (p.playing ? play(p.id, pos) : patch({ pos }))
+  const stepTo = (pos) => {
+    const s = session.current
+    if (s) {
+      s.position = pos
+      s.seek?.(pos)
+    }
+    patch({ pos })
+  }
   return {
     ...p,
     patch,
@@ -290,17 +308,54 @@ export function Concert({ music: m, go, volume, setVolume, mini = false }) {
           <strong>{title}</strong>
           <small>{time(m.pos)}</small>
         </button>
-        {play}
-        {next}
-        <button
-          aria-label="收起播放器"
-          onClick={() => {
-            m.stop()
-            m.patch({ id: null, pos: 0 })
-          }}
-        >
-          <Icon i="close" />
-        </button>
+        <div className="miniTransport">
+          <button aria-label="上一首" onClick={() => m.step(-1)}>
+            <Icon i="prev" />
+          </button>
+          {play}
+          {next}
+        </div>
+        <div className="miniOptions">
+          <button
+            title={m.mode}
+            aria-label={'播放方式 · ' + m.mode}
+            className={m.mode === '单曲循环' ? 'on' : ''}
+            onClick={() =>
+              m.patch({ mode: m.mode === '单曲循环' ? '顺序播放' : '单曲循环' })
+            }
+          >
+            <Icon i="loop" />
+          </button>
+          <input
+            aria-label="播放音量"
+            type="range"
+            min="0"
+            max="1"
+            step=".01"
+            value={volume}
+            onChange={(e) => setVolume(+e.target.value)}
+          />
+          <button
+            aria-label="收起播放器"
+            onClick={() => {
+              m.stop()
+              m.patch({ id: null, pos: 0 })
+            }}
+          >
+            <Icon i="close" />
+          </button>
+        </div>
+        <input
+          className="miniSeek"
+          type="range"
+          aria-label="播放进度"
+          min={0}
+          max={duration(w)}
+          value={m.pos}
+          step={0.05}
+          onChange={(e) => m.stepTo(+e.target.value)}
+          style={{ '--played': (100 * m.pos) / duration(w) + '%' }}
+        />
       </div>
     )
   const end = duration(w),

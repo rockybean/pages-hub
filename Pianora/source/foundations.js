@@ -1,3 +1,4 @@
+import { octave } from './pitch.js'
 // Original short technical exercises. Each entry is one pulse, including
 // stacked notes. The same MusicXML drives engraving, audio and assessment.
 export const paths = ['初阶', '基础进阶', '专业进阶', '和弦与多音练习']
@@ -202,7 +203,7 @@ function scoreXml(rows, meter, i) {
           '</step>' +
           ([1, 3, 6, 8, 10].includes(k) ? '<alter>1</alter>' : '') +
           '<octave>' +
-          (Math.floor(m / 12) - 1) +
+          octave(m) +
           '</octave></pitch>'
         : '<rest/>') +
       '<duration>' +

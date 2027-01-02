@@ -25,7 +25,8 @@ export function breakdown(g, events) {
     pending,
   }
 }
-export function classify(g, events) {
+export function classify(g, events, windowMs = Infinity) {
+  events = events.filter((e) => !e.off && e.m != null)
   const { keys, missing, extra, pending } = breakdown(g, events)
   if (extra.length) {
     if (extra.some((m) => missing.some((k) => Math.abs(m - k) % 12 === 0)))
@@ -34,6 +35,11 @@ export function classify(g, events) {
   }
   if (pending.length) return '待确认'
   if (missing.length) return keys.length ? '和弦缺音' : '遗漏音符'
+  if (keys.length > 1 && Number.isFinite(windowMs)) {
+    const times = events.filter(confirmed).map((e) => e.t)
+    if ((Math.max(...times) - Math.min(...times)) * 1000 > windowMs + 1e-5)
+      return '和弦起音分散'
+  }
   if (g.roll && keys.some((m, i) => i && (m - keys[i - 1]) * g.roll < 0))
     return '琶音顺序'
   return '正确'

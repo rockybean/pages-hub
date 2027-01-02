@@ -17,13 +17,13 @@ export function PhraseReturn({ report: r, cfg }) {
       done = true
       clearInterval(timer)
       stops.forEach((f) => f())
-      blockPlayback(false)
+      blockPlayback(false, 'return')
     }
     function cancel() {
       play(false)
     }
     document.addEventListener('visibilitychange', cancel)
-    blockPlayback(true)
+    blockPlayback(true, 'return')
     async function listen() {
       await loadPiano(r.reference)
       if (done) return
@@ -42,7 +42,7 @@ export function PhraseReturn({ report: r, cfg }) {
         const now = ac.currentTime - origin
         while (i < ns.length && ns[i].start <= now + 0.12) {
           const n = ns[i++]
-          stops.push(sound(n, origin + n.start, n.d * unit, cfg.volume))
+          stops.push(sound(n, origin + n.start, n.d * unit))
         }
         const keys = ns
           .filter((n) => n.start <= now && n.end > now)

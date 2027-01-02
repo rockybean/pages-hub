@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react'
+import { channel, speechLevel, duck } from './mixer.js'
 import { Icon } from './art'
-import { context, blockPlayback } from './audio'
+import { context, blockPlayback, monitoring } from './audio'
 // Short, unpitched wood and paper gestures. No samples or network requests.
 export function gesture(kind, volume, when) {
-  if (!volume) return
+  if (!volume || monitoring()) return
   try {
     const a = context(),
       paper = ['back', 'page'].includes(kind),
@@ -41,8 +42,10 @@ export function gesture(kind, volume, when) {
         weak: 1380,
       }[kind] || 1640
     f.Q.value = paper ? 0.9 : 3.6
-    g.gain.value = volume * (paper ? 0.22 : 0.78)
-    s.connect(f).connect(g).connect(a.destination)
+    g.gain.value = paper ? 0.26 : 0.91
+    s.connect(f)
+      .connect(g)
+      .connect(channel(a, ['strong', 'weak'].includes(kind) ? 'tick' : 'ui'))
     s.start(t)
     if (kind === 'done') gesture('heart', volume * 0.65, t + 0.103)
   } catch {}
@@ -52,7 +55,8 @@ export function cancelVoice() {
   if (speaking) {
     speaking = false
     window.speechSynthesis?.cancel()
-    blockPlayback(false)
+    duck(false)
+    blockPlayback(false, 'voice')
   }
 }
 export function Voice({ cfg, text, short = false }) {
@@ -86,20 +90,22 @@ export function Voice({ cfg, text, short = false }) {
     cancelVoice()
     const u = new SpeechSynthesisUtterance(text)
     u.lang = 'zh-CN'
-    u.volume = cfg.voiceVol
+    u.volume = speechLevel(cfg)
     u.rate = 0.92
     if (voices.length)
       u.voice =
         voices.find((v) => /natural|tingting|xiaoxiao|美嘉/i.test(v.name)) ||
         voices[0]
-    speaking = true
-    blockPlayback(true)
+    speaking = u
+    duck(true)
+    blockPlayback(true, 'voice')
     set('朗读中')
     error('')
     u.onend = u.onerror = (e) => {
-      if (!speaking) return
+      if (speaking !== u) return
       speaking = false
-      blockPlayback(false)
+      duck(false)
+      blockPlayback(false, 'voice')
       set('')
       if (e.error) error('语音不可用，请检查系统中文语音包')
     }
