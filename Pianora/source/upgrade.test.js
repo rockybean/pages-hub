@@ -87,10 +87,10 @@ test('琶音方向及逐键扫描的范围与恢复', () => {
   assert.equal(classify(g, [play(64), play(60)]), '正确')
   assert.ok(chordWindow(g, 'star', 90) > 300)
   assert.equal(makePlan(false, 0).length, 5)
-  const scan = makePlan(true, 2).slice(13)
+  const scan = makePlan(true, 2).slice(15)
   assert.equal(scan[0][1], 72)
   assert.equal(new Set(scan.map((x) => x[1])).size, 88)
-  assert.equal(makePlan(true, 0, { 21: true }).length, 100)
+  assert.equal(makePlan(true, 0, { 21: true }).length, 102)
   const report = calibration(
     [{ m: 60, cents: 12, confidence: 0.92, strength: 0.2, rms: 0.02 }],
     0.0002,

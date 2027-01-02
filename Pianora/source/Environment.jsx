@@ -1,6 +1,21 @@
 import React from 'react'
 import { Icon } from './art'
 const db = (n) => (n > 0 ? (20 * Math.log10(n)).toFixed(1) + ' dBFS' : '—')
+export function Wave({ level }) {
+  const a = level?.wave
+  return (
+    <svg className="signal110" aria-label="麦克风输入波形" viewBox="0 0 192 24">
+      <polyline
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        points={a
+          ?.map((x, i) => [i * 4 + 2, 12 - 11 * Math.tanh(x * 28)].join(','))
+          .join(' ')}
+      />
+    </svg>
+  )
+}
 export function Environment({
   status,
   survey,
@@ -60,6 +75,7 @@ export function Environment({
           </b>
         )}
       </div>
+      {live && <Wave level={level} />}
       <h1 role="status">{title}</h1>
       <p>
         {failed

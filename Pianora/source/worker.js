@@ -1,4 +1,6 @@
 import { RoomNoise } from './engine/roomNoise.js'
+import { EventStream, trace } from './engine/eventStream.js'
+const stream = new EventStream()
 let survey
 import { Detector } from './dsp'
 import { Monitor } from './engine/monitor'
@@ -44,6 +46,7 @@ onmessage = function handle({ data: d }) {
   if (d.reset) {
     until = d.until || 0
     latestClock = 0
+    stream.reset()
     detector.reset()
     monitor.end = null
     survey?.reset()
@@ -59,6 +62,7 @@ onmessage = function handle({ data: d }) {
   const continuity = monitor.check(d.t, d.block.length)
   if (continuity === 'duplicate') return
   if (continuity === 'gap') {
+    stream.reset()
     detector.reset()
     reset = true
     survey?.reset()
@@ -70,6 +74,7 @@ onmessage = function handle({ data: d }) {
       if (report.state === 'analysis') {
         const profile = survey.analyze()
         survey = null
+        stream.reset()
         detector.reset()
         if (profile.state === 'complete') {
           detector.noise = profile.noise
@@ -85,6 +90,9 @@ onmessage = function handle({ data: d }) {
   if (result) {
     postMessage({
       ...result,
+      events: stream.deliver(result, detector.a),
+      wave: trace(d.block),
+      span: [detector.ring.start, detector.ring.end],
       reset,
       perf: { ...monitor.read(), late },
       a: detector.a,

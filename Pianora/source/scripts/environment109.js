@@ -37,7 +37,7 @@ try {
     await p.waitForTimeout(280)
     if (width === 1180 || width === 390)
       await p.screenshot({
-        path: 'validation/v109/' + phase + '-noise' + width + '.jpg',
+        path: 'validation/v110/' + phase + '-noise' + width + '.jpg',
       })
     const rect = await btn.boundingBox()
     console.log(

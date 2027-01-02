@@ -93,6 +93,9 @@ const trims = {
   melody: 6.3,
   candour: 4,
   rain: 6,
+  leaf: 3.8,
+  dream: 5.8,
+  sonata: 3,
   turca: 3,
   moonlight: 7.4,
 }

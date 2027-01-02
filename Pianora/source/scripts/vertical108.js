@@ -57,6 +57,9 @@ try {
     'candour',
     'rain',
     'turca',
+    'leaf',
+    'dream',
+    'sonata',
   ].entries()) {
     if (i === 0) await p.getByText('开始练琴').click()
     await p.getByText('打开', { exact: true }).nth(i).click()

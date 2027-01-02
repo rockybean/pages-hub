@@ -56,7 +56,7 @@ try {
   await label('返回')
   await click('演奏档案')
   const rows = await read()
-  assert.equal(rows[0].version, '1.0.8')
+  assert.equal(rows[0].version, '1.0.9')
   const last = await p.evaluate(() => localStorage.getItem('pianora:last'))
   port = 8991
   await p.reload()
@@ -72,10 +72,10 @@ try {
   await p.locator('.sheet svg').first().waitFor()
   await label('返回')
   await label('设置')
-  assert.match(await p.locator('article').innerText(), /1.0.9 · 象牙之美/)
+  assert.match(await p.locator('article').innerText(), /1.1.0 · 琴序新纪元/)
   assert.deepEqual(errors, [])
   console.log(
-    'V108 practice restored on V109 with unchanged IDB record and saved position',
+    'V109 practice restored on V110 with unchanged IDB record and saved position',
   )
 } finally {
   await b.close()

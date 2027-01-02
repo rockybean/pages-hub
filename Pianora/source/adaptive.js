@@ -38,6 +38,9 @@ export const strategies = {
   melody: [1, 7, '哼唱上声部，左手每两音对齐一次旋律。'],
   candour: [1, 6, '把右手四音连成小弧线，左手轻轻托住和弦。'],
   rain: [2, 7, '先把相邻和弦各弹一次，找出变化音再恢复重复。'],
+  leaf: [1, 6, '把三次下行拆开，先连稳换手位的两个音。'],
+  dream: [3, 8, '先唱最高声部，听清内声交接后再加低音。'],
+  sonata: [4, 13, '慢练跑动中的换指位置，组末带上下一拍。'],
   turca: [2, 12, '把短音分为四音一组，先降速再接下一拍的落点。'],
   moonlight: [2, 5, '保持内声三连音均匀。单听低音，再叠加旋律。'],
 }
@@ -433,6 +436,33 @@ export function songTask(w, history, level) {
     if (w.id === 'rain' && last.errors.some((e) => e.reason === '和弦缺音'))
       i = 3
     if (w.id === 'candour' && last.hand !== '右手') i = 3
+    if (w.id === 'sonata') {
+      // Both repeats point back to the same technical study.
+      const position = last.errors.find((e) => e.bar)?.bar || last.from
+      const bar =
+        position >= 102
+          ? position - 45
+          : position >= 29 && position <= 56
+            ? position - 28
+            : position
+      i =
+        bar >= 87
+          ? 13
+          : bar >= 74
+            ? 12
+            : bar >= 70
+              ? 11
+              : bar >= 57
+                ? 10
+                : bar >= 13
+                  ? 9
+                  : bar >= 5
+                    ? 4
+                    : 2
+    }
+    if (w.id === 'dream' && last.errors.some((e) => e.reason === '和弦缺音'))
+      i = 6
+    if (w.id === 'leaf' && last.stats?.pauses) i = 4
     if (w.id === 'turca' && last.from >= 66 && last.from <= 81) i = 9
   }
   if (
@@ -451,11 +481,12 @@ export function songTask(w, history, level) {
       ? '考核'
       : (w.id === 'minuet' && i === 0) || (w.id === 'minor' && i === 2)
         ? '固定速度'
-        : hard && ['bach', 'ode', 'rain', 'melody'].includes(w.id)
+        : hard &&
+            ['bach', 'ode', 'rain', 'melody', 'dream', 'sonata'].includes(w.id)
           ? '自适应'
           : '等待跟弹'
   const opts = drillOptions(w, i, mode)
-  if (['arabesque', 'turca'].includes(w.id)) {
+  if (['arabesque', 'turca', 'sonata'].includes(w.id)) {
     const prev = rows.find((r) => r.chapter === i)
     const speed = prev ? (100 * prev.tempo) / w.tempo : 50
     const step = [50, 65, 80, 90, 100]

@@ -45,6 +45,7 @@ export class Tracker {
         attack.t - prev.t < 0.102 &&
         !attack.gap &&
         !attack.transient &&
+        !attack.strike &&
         attack.strength < 0.68
       )
         continue

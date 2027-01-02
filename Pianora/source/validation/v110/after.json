@@ -1,0 +1,26 @@
+{
+  "leaf": {
+    "samples": 2683905,
+    "peak": 0.6563770174980164,
+    "notes": 414,
+    "lufs": -17.9,
+    "truePeak": -3.7,
+    "lra": 2.5
+  },
+  "dream": {
+    "samples": 5976974,
+    "peak": 0.8070166110992432,
+    "notes": 456,
+    "lufs": -18.3,
+    "truePeak": -1.9,
+    "lra": 3.8
+  },
+  "sonata": {
+    "samples": 13067889,
+    "peak": 0.6442663669586182,
+    "notes": 2576,
+    "lufs": -18.4,
+    "truePeak": -3.8,
+    "lra": 3
+  }
+}

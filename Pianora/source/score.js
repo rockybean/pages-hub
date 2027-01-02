@@ -210,7 +210,7 @@ export async function score(work, width, settings) {
   // Locate individual lines of the Bach accompaniment from the encoded
   // voice numbers, respecting backup and ties. Avoid inferring by pitch.
   const layers = new Map()
-  if (['bach', 'moonlight'].includes(work.id)) {
+  if (['bach', 'moonlight', 'dream'].includes(work.id)) {
     const doc = new DOMParser().parseFromString(edition, 'application/xml')
     let div = 1
     Array.from(doc.querySelectorAll('part > measure')).forEach((bar, i) => {
@@ -243,9 +243,11 @@ export async function score(work, width, settings) {
         const key = Math.round((measures[i].q + prev / div) * 24) + ':' + m
         const v = Number(el.querySelector('voice')?.textContent)
         const part =
-          work.id === 'moonlight'
-            ? { 1: 1, 2: 2, 3: 3, 4: 2, 5: 1, 6: 3 }[v]
-            : v
+          work.id === 'dream'
+            ? ({ 1: 1, 2: 2, 3: 3, 4: 2, 5: 2, 6: 2 }[v] ?? v)
+            : work.id === 'moonlight'
+              ? { 1: 1, 2: 2, 3: 3, 4: 2, 5: 1, 6: 3 }[v]
+              : v
         layers.set(key, [...new Set([...(layers.get(key) || []), part])])
       }
     })
@@ -277,7 +279,7 @@ export async function score(work, width, settings) {
             const phrase = work.id === 'bach' ? 8 : 4
             const unit = ['arabesque', 'turca'].includes(work.id)
               ? 2
-              : ['minuet', 'minor'].includes(work.id)
+              : ['minuet', 'minor', 'leaf'].includes(work.id)
                 ? 3
                 : work.id.startsWith('elise')
                   ? 1.5
@@ -287,44 +289,59 @@ export async function score(work, width, settings) {
             const left = hand === '左手',
               rapid = (bar >= 19 && bar <= 26) || (bar >= 35 && bar <= 42)
             const weight =
-              work.id === 'rain'
-                ? (left ? 0.36 : 0.63) * (bar >= 16 && bar < 20 ? 1.18 : 1)
-                : work.id === 'turca'
+              work.id === 'dream'
+                ? (layer === 1 ? 0.68 : layer === 3 ? 0.45 : 0.33) *
+                  (bar >= 18 && bar <= 25 ? 1.09 : 1)
+                : work.id === 'leaf'
                   ? left
-                    ? 0.5
-                    : bar >= 50 && bar <= 65
-                      ? 0.8
-                      : 0.72
-                  : work.id === 'melody'
+                    ? 0.43
+                    : 0.69
+                  : work.id === 'sonata'
                     ? left
-                      ? 0.43
+                      ? bar % 73 === 13
+                        ? 0.71
+                        : 0.48
                       : 0.72
-                    : work.id === 'minor'
-                      ? left
-                        ? 0.56
-                        : 0.75
-                      : work.id === 'candour'
-                        ? (left ? 0.46 : 0.71) *
-                          (bar >= 17 && bar <= 24
-                            ? 1 + 0.09 * Math.sin(((bar - 17) * Math.PI) / 7)
-                            : 1)
-                        : work.id === 'moonlight'
-                          ? layer === 1
-                            ? 0.64
-                            : layer === 2
-                              ? 0.34
-                              : 0.48
-                          : work.id === 'farmer'
+                    : work.id === 'rain'
+                      ? (left ? 0.36 : 0.63) *
+                        (bar >= 16 && bar < 20 ? 1.18 : 1)
+                      : work.id === 'turca'
+                        ? left
+                          ? 0.5
+                          : bar >= 50 && bar <= 65
+                            ? 0.8
+                            : 0.72
+                        : work.id === 'melody'
+                          ? left
+                            ? 0.43
+                            : 0.72
+                          : work.id === 'minor'
                             ? left
-                              ? 0.79
-                              : 0.52
-                            : ['arabesque', 'turca'].includes(work.id)
-                              ? rapid === left
-                                ? 0.77
-                                : 0.51
-                              : left
-                                ? 0.49
-                                : 0.74
+                              ? 0.56
+                              : 0.75
+                            : work.id === 'candour'
+                              ? (left ? 0.46 : 0.71) *
+                                (bar >= 17 && bar <= 24
+                                  ? 1 +
+                                    0.09 * Math.sin(((bar - 17) * Math.PI) / 7)
+                                  : 1)
+                              : work.id === 'moonlight'
+                                ? layer === 1
+                                  ? 0.64
+                                  : layer === 2
+                                    ? 0.34
+                                    : 0.48
+                                : work.id === 'farmer'
+                                  ? left
+                                    ? 0.79
+                                    : 0.52
+                                  : ['arabesque', 'turca'].includes(work.id)
+                                    ? rapid === left
+                                      ? 0.77
+                                      : 0.51
+                                    : left
+                                      ? 0.49
+                                      : 0.74
             const vel =
               work.xml || work.midi
                 ? work.id === 'study-19'
@@ -391,6 +408,9 @@ export async function score(work, width, settings) {
       'melody',
       'rain',
       'turca',
+      'leaf',
+      'dream',
+      'sonata',
       'minor',
       'candour',
     ].includes(work.id)

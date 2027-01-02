@@ -36,10 +36,7 @@ import {
   groupWindow,
   estimatePeriod,
 } from './match'
-const inPart = (n, hand) =>
-  hand === '双手' ||
-  n.hand === hand ||
-  (n.layers?.includes({ 旋律声部: 1, 内声部: 2, 低声部: 3 }[hand]) ?? false)
+import { inPart } from './parts.js'
 const modes = ['等待跟弹', '自适应', '固定速度', '考核']
 const labels = (g) => g?.keys.map(name).join(' + ')
 export default function Studio({
@@ -354,21 +351,32 @@ function Player({
   )
   const tip = !finger
     ? null
-    : work.id === 'farmer' && finger.q <= 0.5
-      ? { 48: 5, 53: 2 }[finger.m]
-      : work.id === 'arabesque' && [3, 4].includes(finger.bar)
-        ? { 69: 1, 71: 2, 72: 3, 74: 4, 76: 5 }[finger.m]
-        : work.id === 'star' && finger.bar <= 2
-          ? [1, null, 2, null, 3, 1, null, 4, null, 5][finger.m - 60]
-          : work.id === 'ode' && finger.bar <= 8
-            ? [1, null, 2, null, 3, 4, null, 5][finger.m - 60]
-            : work.id === 'bach' && finger.bar === 1
-              ? { 67: 1, 72: 3, 76: 5 }[finger.m]
-              : work.id.startsWith('elise') && finger.bar < 3
-                ? { 76: 5, 75: 4 }[finger.m]
-                : work.id === 'minuet' && finger.bar === 1
-                  ? { 74: 5, 67: 1, 69: 2, 71: 3, 72: 4 }[finger.m]
-                  : null
+    : work.id === 'dream' &&
+        [2, 10].includes(finger.bar) &&
+        finger.m === 65 &&
+        finger.q % 4 === 1
+      ? 5
+      : work.id === 'sonata' && [1, 29].includes(finger.bar)
+        ? { 72: 1, 76: 3, 79: 5 }[finger.m]
+        : work.id === 'leaf' &&
+            [1, 9].includes(finger.bar) &&
+            finger.q % 3 === 0
+          ? 4
+          : work.id === 'farmer' && finger.q <= 0.5
+            ? { 48: 5, 53: 2 }[finger.m]
+            : work.id === 'arabesque' && [3, 4].includes(finger.bar)
+              ? { 69: 1, 71: 2, 72: 3, 74: 4, 76: 5 }[finger.m]
+              : work.id === 'star' && finger.bar <= 2
+                ? [1, null, 2, null, 3, 1, null, 4, null, 5][finger.m - 60]
+                : work.id === 'ode' && finger.bar <= 8
+                  ? [1, null, 2, null, 3, 4, null, 5][finger.m - 60]
+                  : work.id === 'bach' && finger.bar === 1
+                    ? { 67: 1, 72: 3, 76: 5 }[finger.m]
+                    : work.id.startsWith('elise') && finger.bar < 3
+                      ? { 76: 5, 75: 4 }[finger.m]
+                      : work.id === 'minuet' && finger.bar === 1
+                        ? { 74: 5, 67: 1, 69: 2, 71: 3, 72: 4 }[finger.m]
+                        : null
   const pages = memo(
     () =>
       data.pages
@@ -775,6 +783,14 @@ function Player({
     ) {
       const j = follow(seq, i, keys, s, work.id, events[0].t)
       for (; i < j; i++) {
+        // A gap in the microphone stream is not proof that a player skipped a key.
+        if (events[0].source === 'mic') {
+          s.observations.push(
+            observation(seq[i], breakdown(seq[i], []), '待确认', i, s.laps),
+          )
+          s.stats.pending++
+          continue
+        }
         s.observations.push(
           observation(seq[i], breakdown(seq[i], []), '遗漏音符', i, s.laps),
         )
@@ -907,7 +923,7 @@ function Player({
         say(
           g.keys.length > 1 && stage < 2
             ? summary + ' · 请一起重弹'
-            : '尚未确认，请再弹一次。',
+            : '暂未确认琴音，请再弹一次。',
         )
       }
     } else {
@@ -1013,13 +1029,13 @@ function Player({
       ;(s.bins[slot] ??= []).push(e)
       return
     }
-    const windowMs = groupWindow(
-      seq,
-      cursor.current,
-      work.id,
-      tempo,
-      cfg.tolerance,
-      s.period,
+    const windowMs = Math.min(
+      seq[cursor.current]?.keys.length === 1
+        ? e.source === 'mic'
+          ? 48
+          : 32
+        : Infinity,
+      groupWindow(seq, cursor.current, work.id, tempo, cfg.tolerance, s.period),
     )
     // A late spectral review may resolve a tentative candidate within the group.
     if (confirmed(e))
@@ -1097,7 +1113,8 @@ function Player({
         work.meter ||
         (['arabesque', 'turca'].includes(work.id)
           ? 2
-          : ['minuet', 'minor'].includes(work.id) || work.id.startsWith('elise')
+          : ['minuet', 'minor', 'leaf'].includes(work.id) ||
+              work.id.startsWith('elise')
             ? 3
             : 4),
       unit = work.id.startsWith('elise') ? 0.5 : 1
@@ -1214,9 +1231,11 @@ function Player({
                   : exercise
                     ? '试着找到这个音'
                     : '对照乐谱弹奏'
-              : !cfg.calibrated
-                ? '基础识别 · 建议先校准'
-                : '正在聆听',
+              : status?.changed
+                ? '设备或采样率变化，请重新校准'
+                : !cfg.calibrated
+                  ? '基础识别 · 建议先校准'
+                  : '正在聆听',
       )
       s.timer = setInterval(() => {
         const now = ac.currentTime
@@ -1678,7 +1697,7 @@ function Player({
             {work.meter ||
               (['arabesque', 'turca'].includes(work.id)
                 ? 2
-                : ['minuet', 'minor'].includes(work.id) ||
+                : ['minuet', 'minor', 'leaf'].includes(work.id) ||
                     work.id.startsWith('elise')
                   ? 3
                   : 4)}
@@ -1868,11 +1887,11 @@ function Player({
                   {l}
                 </button>
               ))}
-              {['bach', 'moonlight'].includes(work.id) && (
+              {['bach', 'moonlight', 'dream'].includes(work.id) && (
                 <>
                   <h3>分声部练习</h3>
                   <p>单独聆听或跟弹谱中标记的声部。</p>
-                  {(work.id === 'moonlight'
+                  {(['moonlight', 'dream'].includes(work.id)
                     ? ['旋律声部', '内声部', '低声部']
                     : ['内声部', '低声部']
                   ).map((hand) => (
@@ -1927,7 +1946,13 @@ function Player({
                 onChange={(e) => configure({ mode: e.target.value })}
               >
                 {modes.map((m) => (
-                  <option key={m}>{m}</option>
+                  <option key={m} value={m}>
+                    {{
+                      自适应: '自由速度跟弹',
+                      固定速度: '节拍跟弹',
+                      考核: '独立演奏',
+                    }[m] || m}
+                  </option>
                 ))}
               </select>
 

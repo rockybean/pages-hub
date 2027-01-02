@@ -7,13 +7,23 @@ const b = await chromium.launch({
   args: ['--no-sandbox'],
 })
 const url = process.env.URL || 'http://127.0.0.1:8972/'
-const out = 'validation/v109/'
+const out = 'validation/v110/'
 const reports = {}
 try {
   for (const who of (process.env.WHO || 'beginner chord rhythm').split(' ')) {
     const p = await b.newPage({
       viewport: { width: 1180, height: 820 },
       hasTouch: true,
+    })
+    // Anchor CDP input to the real Web Audio pre-roll, not the time the
+    // Playwright click returns. A loaded host can delay the latter by a beat.
+    await p.addInitScript(() => {
+      const start = AudioBufferSourceNode.prototype.start
+      AudioBufferSourceNode.prototype.start = function (...args) {
+        if (Math.abs(this.buffer?.duration - 0.08) < 0.0001)
+          window.prebeat ??= { audio: this.context, t: args[0] }
+        return start.apply(this, args)
+      }
     })
     const errors = []
     p.on('pageerror', (e) => {
@@ -110,10 +120,13 @@ try {
         } else {
           const bpm = parseInt(await p.getByText(/BPM/).first().innerText())
           console.log('bpm', bpm)
-          const base = Date.now() + (4 * 60000) / bpm - 320 + 355
+          await p.waitForFunction(() => !!window.prebeat)
+          const base =
+            (await p.evaluate(() => window.prebeat.t)) + 240 / bpm + 0.26
           for (const [i, ns] of foundations[4].rows.entries()) {
-            await p.waitForTimeout(
-              Math.max(0, base + (i * 60000) / bpm - Date.now()),
+            await p.waitForFunction(
+              (t) => window.prebeat.audio.currentTime >= t,
+              base + (i * 60) / bpm,
             )
             await play(ns)
           }

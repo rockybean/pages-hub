@@ -8,7 +8,7 @@ app=json.loads((root/'version.json').read_bytes())
 assert app['version']==json.loads(Path('package.json').read_text())['version']
 assert app['build']==sp.check_output(['git','rev-parse','HEAD'],text=True).strip()
 assert any(app['build'] in p.read_text() for p in (root/'assets').glob('index-*.js'))
-titles='star ode bach elise minuet farmer arabesque moonlight minor melody candour rain turca'.split()
+titles='star ode bach elise minuet farmer arabesque moonlight minor melody candour rain turca leaf dream sonata'.split()
 for key in titles:
  cover=xml.parse(root/'covers'/(key+'.svg')).getroot()
  assert cover.get('width')=='240' and cover.get('height')=='320'

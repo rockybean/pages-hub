@@ -18,7 +18,7 @@ try {
     const dims = await p.evaluate(() => [document.body.scrollWidth, innerWidth])
     assert.ok(dims[0] <= dims[1] + 1, n + dims)
     await p.screenshot({
-      path: 'validation/v109/' + phase + '-' + n + '.jpg',
+      path: 'validation/v110/' + phase + '-' + n + '.jpg',
       quality: 89,
     })
     console.log(n)
