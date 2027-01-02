@@ -1,6 +1,6 @@
-# 实体钢琴练习专项 · physical-1
+# 琴序 V1.0.4 · 实体钢琴练习专项（本地开发版）
 
-沿用 V1.0.3 的谱本、采样、模型、课程和旧存储。基线是 c5b4d61。没有加入新的第三方模型、音乐或依赖。[授权说明](../THIRD_PARTY.md) · [上版教学与模型调研](TEACHING.md) · [本次逐项结果与截图](https://rockybean.github.io/pages-hub/Pianora/report.html?build=physical-1)。
+沿用 V1.0.3 的谱本、采样、模型、课程和旧存储。基线是 c5b4d61。没有加入新的第三方模型、音乐或依赖。[授权说明](../THIRD_PARTY.md) · [上版教学与模型调研](TEACHING.md) · [本次逐项结果与截图](../public/report.html)。
 
 ## 识音与跟谱的证据边界
 

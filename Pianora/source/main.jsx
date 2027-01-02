@@ -916,7 +916,7 @@ function Preferences({ cfg, update, restart, history, diagnose, lab }) {
         钢琴识别诊断
       </button>
       <button onClick={lab}>音符识别测试</button>
-      <p>V1.0.3　指尖琴境 · 七阶段课程 · 实机验证中</p>
+      <p>V1.0.4　实体钢琴练习 · 七阶段课程 · 实机验证中</p>
       {cfg.lastSpotCheck && (
         <details>
           <summary>上次单项检测</summary>
@@ -1137,7 +1137,7 @@ function App() {
           .then((x) => x.json())
           .then((x) =>
             suggest(
-              x.version !== '1.0.3' || (x.build && x.build !== 'physical-1'),
+              x.version !== '1.0.4' || (x.build && x.build !== 'physical-1'),
             ),
           )
           .catch(() => {})

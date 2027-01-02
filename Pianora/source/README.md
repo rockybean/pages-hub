@@ -1,6 +1,6 @@
 # 琴序 Pianora
 
-**V1.0.3 指尖琴境 · 预发布验证版**　[进入琴房](https://rockybean.github.io/pages-hub/Pianora/) · [新旧测试与截图](https://rockybean.github.io/pages-hub/Pianora/report.html) · [许可](THIRD_PARTY.md) · [更新记录](CHANGELOG.md)
+**V1.0.4 实体钢琴练习 · 本地开发版**　[新旧测试与截图](public/report.html) · [许可](THIRD_PARTY.md) · [更新记录](CHANGELOG.md)
 
 沿用 pages-hub 的 Pianora 目录和发布历史。保留乐谱、旧报告和浏览器存储。现有 5 首作品、48 个曲目章节、10 类技巧任务，另附《致爱丽丝》9 小节入门编配。其余 25 首为教学规划。
 
@@ -14,7 +14,7 @@
 
 - 在设置里打开“钢琴识别诊断”，用麦克风连接数码钢琴的扬声器，再展开“用 MIDI 核对麦克风”。浏览器需要支持 Web MIDI。参考数据在结束时才与麦克风事件配对，关闭页面后清除，不保存录音。
 - 练习中断时保留小节内的音组。演奏报告的“逐音核对”显示缺少、多余和待确认的音。演奏档案中点日期查看七日练习表现，点击反复出错的声部和小节即可半速循环。达标后可以衔接前后小节，恢复速度或回到原课程。
-- **验证范围**　固定样本集中单音 F1 96.47%，双音 92.97%，三音 91.90%。三音整组完全正确 109/160。浏览器文件输入的整曲跟谱仍有明显波动，不能据此宣称实琴达标。详见[本轮方法和限制](validation/PHYSICAL.md)与[在线报告](https://rockybean.github.io/pages-hub/Pianora/report.html?build=physical-1)。
+- **验证范围**　固定样本集中单音 F1 96.47%，双音 92.97%，三音 91.90%。三音整组完全正确 109/160。浏览器文件输入的整曲跟谱仍有明显波动，不能据此宣称实琴达标。详见[本轮方法和限制](validation/PHYSICAL.md)与[本地报告](public/report.html)。
 
 ## 七阶段学习 · teaching-1
 
@@ -39,7 +39,7 @@
 Node.js 22.12 以上，在本目录执行 `npm ci`、`npm run dev`。生产构建运行 `npm run build`，将 dist 内容发布到同源 HTTPS 目录，地址以斜线结尾。页面通过相对地址在 Pages 子路径运行。切勿把 node_modules 或本机录音复制到发布目录。
 
 - `npm test` 检查原始识别、环形缓存、跟谱、分区、跳过和重复时间戳等。测试脚本需要 FFmpeg、Chromium 和 Playwright。浏览器回归及重现步骤见 [V1.0.3 验证记录](validation/V103.md)。
-- [逐条数据](validation/v103) 与 [v1.0.2 基线](validation/v102) 使用同一 1,099 例开发集。候选依赖和权重仅在独立的临时测试环境使用。用 `python scripts/reportTeaching.py` 从专项数据生成 public/report.html，上一版保留在 [历史报告](https://rockybean.github.io/pages-hub/Pianora/report-103-initial.html)。
+- [逐条数据](validation/v103) 与 [v1.0.2 基线](validation/v102) 使用同一 1,099 例开发集。候选依赖和权重仅在独立的临时测试环境使用。用 `python scripts/reportPhysical.py` 从专项数据生成 public/report.html，上一版保留在 [历史报告](https://rockybean.github.io/pages-hub/Pianora/report-103-initial.html)。
 - **适用边界**　实机钢琴、iPad Air 11、真实踏板和长时间稳定性仍待验证。自适应只在局部重定位，连续漏音或大幅跳段可能失位。麦克风无法判定实际按键持有时间或踏板深度。固定节拍模式按内置曲目预备三拍或四拍，未支持全部弱起和变拍。MusicXML 要求分部式，复杂反复、交叉谱表或多乐器的分手和踏板须另行核对。导入 MIDI 只按轨道或中央 C 推断分手，每四拍一组。PDF 仅供阅读。指法为教学建议，尚无教师终审。
 ## 资料与版本
 
