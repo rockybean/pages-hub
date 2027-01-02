@@ -5,20 +5,22 @@ import { context, blockPlayback, monitoring } from './audio'
 // Short, unpitched wood and paper gestures. No samples or network requests.
 // [duration, band centre, Q, gain, air, second contact]. Tempered wood & paper.
 export const gestures = {
-  tap: [0.05, 1320, 2.1, 0.49, 0, 0],
-  primary: [0.082, 935, 3.2, 0.61, 0, 0.023],
-  back: [0.128, 1220, 1.1, 0.23, 1, 0],
-  page: [0.208, 2330, 0.86, 0.23, 1, 0.092],
-  heart: [0.124, 1560, 4.6, 0.69, 0, 0.054],
+  expand: [0.182, 1140, 1.17, 0.3, 1, 0.067],
+  queue: [0.14, 1710, 1.22, 0.32, 1, 0.045],
+  tap: [0.044, 1140, 2.33, 0.44, 0, 0],
+  primary: [0.076, 866, 2.84, 0.61, 0, 0.023],
+  back: [0.138, 1060, 1.1, 0.23, 1, 0],
+  page: [0.192, 2040, 0.92, 0.23, 1, 0.092],
+  heart: [0.139, 1420, 3.97, 0.69, 0, 0.054],
   unheart: [0.099, 1115, 3.6, 0.52, 0, 0.048],
   open: [0.124, 1450, 0.96, 0.23, 1, 0],
   close: [0.076, 1085, 1.25, 0.28, 1, 0.035],
   start: [0.115, 1340, 4.5, 0.72, 0, 0.061],
   stop: [0.086, 825, 3.2, 0.71, 0, 0.041],
   save: [0.184, 1265, 4.2, 0.63, 0, 0.09],
-  calibrate: [0.152, 1840, 4.9, 0.71, 0, 0.059],
-  done: [0.218, 1390, 5.1, 0.78, 0, 0.106],
-  fail: [0.087, 590, 1.9, 0.32, 0, 0.026],
+  calibrate: [0.166, 1660, 4.9, 0.71, 0, 0.059],
+  done: [0.24, 1270, 5.1, 0.78, 0, 0.106],
+  fail: [0.096, 550, 1.9, 0.32, 0, 0.026],
   strong: [0.08, 2250, 3.6, 0.85, 0, 0],
   weak: [0.072, 1380, 3.6, 0.75, 0, 0],
 }
@@ -81,6 +83,8 @@ export function gesture(kind, volume, when, accent = 1) {
     f.type = 'bandpass'
     f.frequency.setValueAtTime(centre, t)
     const rise = [
+      'expand',
+      'queue',
       'open',
       'save',
       'calibrate',

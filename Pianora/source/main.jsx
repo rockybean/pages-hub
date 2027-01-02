@@ -50,7 +50,8 @@ import './room.css'
 import './collection.css'
 import { quickRun } from './calibration'
 import { Wave, Environment } from './Environment'
-import { useMusic, Concert, time } from './Music'
+import { useMusic, Concert, time, MusicSettings } from './Music'
+import './concert.css'
 import { Home, Detail, Library, lessonOptions, passed } from './Library'
 import { Courses, technique } from './Teaching'
 import { configureAudio } from './audio'
@@ -523,7 +524,7 @@ function Setup({
       precision: deep,
       calibratedAt: Date.now(),
       thresholds: [0.55, 0.55, 0.65],
-      engine: '4.0',
+      engine: '4.1',
       room: midi ? null : { ...survey, device: status.device },
     }
     const next = {
@@ -621,6 +622,7 @@ function Setup({
                 error,
                 level,
                 signal,
+                manual: deep || spot?.zone != null,
                 devices,
                 busy,
                 start,
@@ -1009,6 +1011,7 @@ export function Modal({ title, close, children }) {
   )
 }
 function Preferences({
+  music,
   manage,
   stop,
   studio,
@@ -1080,6 +1083,7 @@ function Preferences({
       ].map(([k, label, min, max, step]) => (
         <React.Fragment key={k}>
           {k === 'speed' && <AudioPanel {...{ cfg, update, studio, stop }} />}
+          {k === 'speed' && <MusicSettings m={music} />}
           {k === 'a' && <h3>钢琴设备</h3>}
           {k === 'speed' && <h3>学习与练习速度</h3>}
           <label>
@@ -1261,7 +1265,7 @@ function App() {
     [report, inspect] = state(null),
     [url, play] = state('')
   const file = ref(),
-    music = useMusic(cfg, go)
+    music = useMusic(cfg, go, view)
   effect(() => {
     configureAudio(cfg)
   }, [stored])
@@ -1378,7 +1382,7 @@ function App() {
   async function link(config = cfg) {
     fail('')
     try {
-      if (music.playing) {
+      if (music.playing || music.loading) {
         music.stop()
         await new Promise((r) => setTimeout(r, 380))
       }
@@ -1543,7 +1547,7 @@ function App() {
           !b ||
           b.disabled ||
           status?.rate ||
-          (music.playing && !b.classList.contains('heart')) ||
+          (music.playing && !b.classList.contains('heart') && !b.dataset.fx) ||
           music.loading ||
           b.closest('.klavier') ||
           b.closest('.voice') ||
@@ -1575,6 +1579,8 @@ function App() {
                           ? 'heart'
                           : 'tap'),
           cfg.uiVol,
+          undefined,
+          music.playing ? 0.23 : 1,
         )
       }}
     >
@@ -1679,6 +1685,7 @@ function App() {
             <>
               {view === '聆听' ? (
                 <Concert
+                  cfg={cfg}
                   music={music}
                   go={go}
                   volume={cfg.musicVol}
@@ -1825,6 +1832,7 @@ function App() {
               )}
               {mini && (
                 <Concert
+                  cfg={cfg}
                   mini
                   music={music}
                   go={go}
@@ -1859,6 +1867,7 @@ function App() {
         <Modal title={modal} close={close}>
           {modal === '设置' ? (
             <Preferences
+              music={music}
               manage={(t) => {
                 go('自由练习')
                 roomPage(t)

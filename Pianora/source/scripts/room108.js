@@ -67,7 +67,7 @@ const text = (t) => p.getByText(t, { exact: true }).first(),
     await wait(300)
     const w = await p.evaluate(() => document.body.scrollWidth - innerWidth)
     assert.ok(w <= 1, n + ' overflow ' + w)
-    await p.screenshot({ path: 'validation/v110/' + n + '.jpg', quality: 88 })
+    await p.screenshot({ path: 'validation/v111/' + n + '.jpg', quality: 88 })
   }
 const key = p.locator('[data-note="60"]')
 async function enter(url, prefix) {
@@ -86,7 +86,7 @@ async function enter(url, prefix) {
   await p.mouse.up()
 }
 try {
-  await enter(old, 'before')
+  if (process.env.BEFORE) await enter(old, 'before')
   await enter(base, 'after')
   await click('开始录音')
   await key.click({ position: { x: 6, y: 158 } })
@@ -208,9 +208,11 @@ try {
   await p.locator('.recital button').first().click()
   await click('演奏录音')
   await click('打开录音')
-  await p.locator('audio').evaluate((a) => a.play())
+  await p.locator('audio[controls]').evaluate((a) => a.play())
   await wait(500)
-  assert.ok(await p.locator('audio').evaluate((a) => a.currentTime > 0.1))
+  assert.ok(
+    await p.locator('audio[controls]').evaluate((a) => a.currentTime > 0.1),
+  )
   console.log('file mic C4, waveform, MediaRecorder and replay OK')
   await click('自由琴房')
   for (const [width, height] of [

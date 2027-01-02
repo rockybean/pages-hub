@@ -27,10 +27,22 @@ export function Environment({
   start,
   device,
   begin,
+  manual,
 }) {
   const { state, n, rate, spread, noise, quality, bands } = survey
   const done = state === 'complete' && status,
     failed = error || state === 'error'
+  const [inspecting, inspect] = React.useState(false)
+  const proceed = React.useRef()
+  proceed.current = begin
+  React.useEffect(() => {
+    if (!done || failed || inspecting || manual) return
+    const timer = setTimeout(() => {
+      if (!document.hidden && !document.querySelector('.detect details[open]'))
+        proceed.current(true)
+    }, 3200)
+    return () => clearTimeout(timer)
+  }, [!!done, !!failed, inspecting, manual])
   const title = failed
     ? '检查麦克风'
     : done
@@ -110,7 +122,7 @@ export function Environment({
         )}
         {done && (
           <>
-            <button className="primary" onClick={() => begin()}>
+            <button className="primary" onClick={() => begin(true)}>
               继续音高校准 <Icon i="arrow" />
             </button>
             <button onClick={() => start(status.device)}>重新检测</button>
@@ -118,7 +130,10 @@ export function Environment({
         )}
       </div>
       {(status || devices.length > 0) && (
-        <details className="roomInfo">
+        <details
+          className="roomInfo"
+          onToggle={(e) => inspect(e.currentTarget.open)}
+        >
           <summary>详细检测信息</summary>
           <dl className="roomData">
             {Object.entries({

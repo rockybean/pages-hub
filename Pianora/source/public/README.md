@@ -45,3 +45,11 @@ Expanded MusicXML teaching editions. Details in source/THIRD_PARTY.md.
 在临时目录放入上述三份 ly 源文件，运行 scripts/editions110/prepare.py（LilyPond 2.24），再从源码目录运行 python scripts/editions110/convert.py 临时目录 和 node scripts/editions110/verify.js。以 LilyPond 输出与 Verovio 对 MusicXML 的回读逐谱表、逐音高比较每次触发。完全相同的同谱表同音起点合并。每四分音符 24 格。三曲均无额外或遗漏起音，《天真烂漫》时差为零。《梦幻曲》12 个起点相差最多 3 格，K.545 有 52 个起点相差最多 9 格，涉及倚音、后置装饰与主音分配。比较两种渲染路径不能证明源文件无误。
 
 教学版没有复刻每条连奏弧、踏板、装饰、表情与指法。颤音按主音和明确写出的装饰音匹配，不强制颤音次数。踏板、音色和换指只作教学建议。未经过钢琴教师逐课审定。
+
+## V1.1.1 整曲聆听文件
+
+concert 目录的 16 个 MP3 由琴序按现有教学谱、展开反复和音符时间轴重新演奏、混音、编码。沿用上列各曲的谱源、署名及许可。使用 Alexander Holm 的 [Salamander Grand Piano V3](https://archive.org/details/SalamanderGrandPianoV3)，[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)，经移调、力度分层、包络及混音处理。无外部演奏录音。
+
+- farmer.mp3、melody.mp3 的转录者为 Philippe Hézaine，sonata.mp3 的转录者为 Alejandro Sierra。这三份派生音频按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 分享。
+- moonlight.mp3 采用 Stewart Holmes 转录，派生音频按 [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/) 分享。
+- 系统图为琴序曲库各 SVG 的等比 PNG 导出。识音比较不分发外部模型或测试录音。

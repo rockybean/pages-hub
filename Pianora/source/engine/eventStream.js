@@ -33,7 +33,7 @@ export class EventStream {
         frequency: Number.isFinite(e.cents)
           ? hz(e.m, a) * 2 ** (e.cents / 1200)
           : null,
-        engine: 'Pianora 4.0',
+        engine: 'Pianora 4.1',
         quality: { rms: frame.rms, noise: frame.noise },
       })
     }

@@ -1,0 +1,130 @@
+{
+  "star": {
+    "samples": 1583619,
+    "peak": 0.8013401031494141,
+    "notes": 64,
+    "lufs": -16.7,
+    "truePeak": -2.2,
+    "lra": 3.1
+  },
+  "ode": {
+    "samples": 1927309,
+    "peak": 0.7905024886131287,
+    "notes": 94,
+    "lufs": -16.5,
+    "truePeak": -2.3,
+    "lra": 5.8
+  },
+  "bach": {
+    "samples": 6267316,
+    "peak": 0.8068115711212158,
+    "notes": 549,
+    "lufs": -16.5,
+    "truePeak": -2.1,
+    "lra": 5.9
+  },
+  "elise": {
+    "samples": 7007226,
+    "peak": 0.8074741363525391,
+    "notes": 1041,
+    "lufs": -16.3,
+    "truePeak": -2,
+    "lra": 5.9
+  },
+  "minuet": {
+    "samples": 5200449,
+    "peak": 0.806847870349884,
+    "notes": 408,
+    "lufs": -16.5,
+    "truePeak": -2.1,
+    "lra": 3.1
+  },
+  "farmer": {
+    "samples": 2211351,
+    "peak": 0.7829027771949768,
+    "notes": 352,
+    "lufs": -16.3,
+    "truePeak": -2.4,
+    "lra": 2.8
+  },
+  "arabesque": {
+    "samples": 2419545,
+    "peak": 0.7806049585342407,
+    "notes": 480,
+    "lufs": -16.1,
+    "truePeak": -2.4,
+    "lra": 2
+  },
+  "moonlight": {
+    "samples": 14167811,
+    "peak": 0.8069145679473877,
+    "notes": 1144,
+    "lufs": -17.7,
+    "truePeak": -2.1,
+    "lra": 4.3
+  },
+  "minor": {
+    "samples": 5764929,
+    "peak": 0.7875092029571533,
+    "notes": 398,
+    "lufs": -18.1,
+    "truePeak": -2.3,
+    "lra": 4.2
+  },
+  "melody": {
+    "samples": 3341464,
+    "peak": 0.7547587156295776,
+    "notes": 303,
+    "lufs": -17.8,
+    "truePeak": -2.7,
+    "lra": 3.2
+  },
+  "candour": {
+    "samples": 3686433,
+    "peak": 0.8070379495620728,
+    "notes": 408,
+    "lufs": -18,
+    "truePeak": -2.1,
+    "lra": 3.5
+  },
+  "rain": {
+    "samples": 5224195,
+    "peak": 0.8068231344223022,
+    "notes": 600,
+    "lufs": -17.5,
+    "truePeak": -2.1,
+    "lra": 4.6
+  },
+  "turca": {
+    "samples": 11209221,
+    "peak": 0.782647967338562,
+    "notes": 2810,
+    "lufs": -17.2,
+    "truePeak": -2.4,
+    "lra": 3.2
+  },
+  "leaf": {
+    "samples": 2683905,
+    "peak": 0.6563770771026611,
+    "notes": 414,
+    "lufs": -18.2,
+    "truePeak": -3.9,
+    "lra": 2.5
+  },
+  "dream": {
+    "samples": 5976974,
+    "peak": 0.8070166707038879,
+    "notes": 456,
+    "lufs": -18.5,
+    "truePeak": -2.1,
+    "lra": 3.8
+  },
+  "sonata": {
+    "samples": 13067889,
+    "peak": 0.6442663669586182,
+    "notes": 2576,
+    "lufs": -18.6,
+    "truePeak": -4.1,
+    "lra": 3
+  }
+}

@@ -130,7 +130,7 @@ export default function AudioPanel({ cfg, update, studio, stop }) {
             <p>
               单键音源增益 ×{voiceGain({ vel: 0.68 }, false).toFixed(2)}
               <br />
-              钢琴 / 聆听 / 节拍 / 音效 / 主输出
+              钢琴 / 乐段试听 / 节拍 / 音效 / 主输出
               <br />
               {stats.gains.join(' / ')}
             </p>
@@ -139,7 +139,7 @@ export default function AudioPanel({ cfg, update, studio, stop }) {
           <p>播放声音后可查看数据。</p>
         )}
         <small>
-          麦克风退出后如声音仍小，请检查系统媒体音量及蓝牙输出。分析主输出的单声道合并信号，设备音量和系统中文语音不在测量范围。
+          麦克风退出后如声音仍小，请检查系统媒体音量及蓝牙输出。此处测量演奏与试听输出，不包含原生整曲播放、系统语音和设备音量。
           <a href="./report.html" target="_blank" rel="noreferrer">
             全曲响度与真峰值
           </a>
