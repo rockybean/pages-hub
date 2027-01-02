@@ -1,0 +1,7 @@
+<svg viewBox="0 0 300 400" width="300" height="400" xmlns="http://www.w3.org/2000/svg">
+<defs><filter id="grain"><feTurbulence baseFrequency=".56" numOctaves="3" stitchTiles="stitch"/></filter></defs>
+<rect width="300" height="400" fill="#203f37"/><g fill="none" stroke="#b6aa80" stroke-width="1.6">
+<rect x="12" y="12" width="276" height="376"/><path d="M40 20H260Q260 40 280 40V360Q260 360 260 380H40Q40 360 20 360V40Q40 40 40 20Z"/>
+<g transform="translate(-68 34.0)"><path d="M118 184.0V112 Q118 78 150 56Q182 78 182 112V184.0ZM150 56V184.0 M118 116H182M118 162H182 M118 112Q150 120 182 112 M118 112Q118 76 150 104Q182 76 182 112"/><circle cx="150" cy="83" r="9"/></g><g transform="translate(0 0.0)"><path d="M118 218.0V112 Q118 78 150 56Q182 78 182 112V218.0ZM150 56V218.0 M118 116H182M118 162H182 M118 112Q150 120 182 112 M118 112Q118 76 150 104Q182 76 182 112"/><circle cx="150" cy="83" r="9"/></g><g transform="translate(68 34.0)"><path d="M118 184.0V112 Q118 78 150 56Q182 78 182 112V184.0ZM150 56V184.0 M118 116H182M118 162H182 M118 112Q150 120 182 112 M118 112Q118 76 150 104Q182 76 182 112"/><circle cx="150" cy="83" r="9"/></g><path d="M40 223H260M65 231H235M92 238H208"/>
+<path d="M59 265H140l10 -5 10 5H241M94 352H206"/></g>
+<g text-anchor="middle" fill="#f3e6c7" font-family="Georgia,Songti SC,serif"><text x="150" y="305" font-size="28">G 小调小步舞曲</text><text x="150" y="333" font-size="16" letter-spacing="1">BWV Anh. 115</text></g><rect width="300" height="400" filter="url(#grain)" opacity=".06"/></svg>

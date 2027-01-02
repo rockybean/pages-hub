@@ -21,3 +21,14 @@ Expanded MusicXML teaching editions. Details in source/THIRD_PARTY.md.
 * 贝多芬 Op.27 No.2 第一乐章，Berners 1908，A. Winterberger 校订。[Stewart Holmes © 2007，Mutopia 276](https://github.com/MutopiaProject/MutopiaProject/blob/0aa3694357e5ff0b18b5de7ba5e8d1506d1f6731/ftp/BeethovenLv/O27/moonlight/moonlight-lys/moonlight1-a4.ly)。moonlight 教学谱及派生数据依 [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/) 共享。分离持续音型、旋律和低音。
 
 琴序转换为 MusicXML，重排谱表、符尾、休止、连结及声部，重新设计速度、力度与教学段落。未逐项重刻旧版的所有表情、连奏、指法与踏板标记。原转录者和出版者未为本项目背书。无商业演奏录音。另有琴序原创基础训练和 SVG 插画。多音复核树采用上述 Salamander 第 8 力度层和 Iowa mf 单键提取特征训练，不含录音。
+
+## V1.0.8 新增谱源与使用范围
+
+以下均为琴序重新排版的演奏学习版。教学小节按展开后的演奏顺序编号，弱起单列。保留音符与实际演奏顺序，重制谱面布局、连结、符尾、部分表情、速度和力度。未逐项复刻原版指法、分句弧线与装饰音演奏法。记号型装饰音不额外生成评分目标。指法建议未经钢琴教师终审。
+
+- G 小调小步舞曲 BWV Anh.115，通常归于佩措尔德。Bach-Gesellschaft XLIII/2，1894。[Allen Garvin，Mutopia 76](https://github.com/MutopiaProject/MutopiaProject/blob/0aa3694357e5ff0b18b5de7ba5e8d1506d1f6731/ftp/BachJS/BWVAnh115/anna-magdalena-05/anna-magdalena-05.ly)，[CC0](https://creativecommons.org/publicdomain/zero/1.0/)。64 小节，A、B 两段分别反复。
+- 舒曼《旋律》Op.68 No.1。[Philippe Hézaine © 2007，Mutopia 647](https://github.com/MutopiaProject/MutopiaProject/blob/0aa3694357e5ff0b18b5de7ba5e8d1506d1f6731/ftp/SchumannR/O68/schumann-op68-01-melodie/schumann-op68-01-melodie.ly)，谱源注明 Peters，未标具体印次。旧版参照 [Peters，1887，版号 7000](https://imslp.org/wiki/Album_f%C3%BCr_die_Jugend,_Op.68_(Schumann,_Robert))。转录许可字段为 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)，旧页脚保留 [BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/)。琴序的 24 小节改排谱及其衍生数据按 CC BY-SA 4.0 共享。
+- 布格缪勒《坦率》La Candeur，Op.100 No.1。Collection Litolff，19 世纪。[Bas Wassink，Mutopia 202](https://github.com/MutopiaProject/MutopiaProject/blob/0aa3694357e5ff0b18b5de7ba5e8d1506d1f6731/ftp/BurgmullerJFF/O100/25EF-01/25EF-01.ly)，CC0。38 小节，包含两种结尾和尾声。
+- 肖邦《E 小调前奏曲》Op.28 No.4。Peters，1879。[Magnus Lewis-Smith，Mutopia 468](https://github.com/MutopiaProject/MutopiaProject/blob/0aa3694357e5ff0b18b5de7ba5e8d1506d1f6731/ftp/ChopinFF/O28/Chop-28-4/Chop-28-4.ly)，CC0。26 小节含弱起。
+- 莫扎特《土耳其进行曲》K.331 第三乐章。对照 [Breitkopf & Härtel，Alte Mozart-Ausgabe，系列 XX，1878，四页影印](https://github.com/craigsapp/mozart-piano-sonatas/blob/0f1f49d914494f8461709b2a2642153bb240c6da/reference-edition/sonata11-3.pdf) 查看段落、反复与尾声。采用 [Rune Zedeler 与 Chris Sawer，Mutopia 108](https://github.com/MutopiaProject/MutopiaProject/blob/0aa3694357e5ff0b18b5de7ba5e8d1506d1f6731/ftp/MozartWA/KV331/KV331_3_RondoAllaTurca/KV331_3_RondoAllaTurca-lys/KV331_3_RondoAllaTurca.ly) 的 [音符文件](https://github.com/MutopiaProject/MutopiaProject/blob/0aa3694357e5ff0b18b5de7ba5e8d1506d1f6731/ftp/MozartWA/KV331/KV331_3_RondoAllaTurca/KV331_3_RondoAllaTurca-lys/KV331_3_RondoAllaTurcaNotes.ly)，CC0。转录头仅写 IMSLP，不能断言与影印本逐字相同。按谱面顺序展开至 224 小节。未使用另行授权的现代电子校订数据。
+- PDF 阅读采用 [Mozilla PDF.js](https://github.com/mozilla/pdf.js) 原版 npm 发行文件，Apache 2.0。随站附 pdfjs-LICENSE.txt。交互声音与节拍器敲击均由琴序代码生成，琴音统一依照 Salamander 许可。温暖与柔和是三角琴的滤波音色。
