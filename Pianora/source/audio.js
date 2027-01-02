@@ -1,7 +1,8 @@
 export const name = (m) =>
   ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'][m % 12] +
   (Math.floor(m / 12) - 1)
-let watchdog,
+let waiting,
+  watchdog,
   ctx,
   stream,
   worker,
@@ -72,6 +73,8 @@ export function tune(a) {
   worker?.postMessage({ tune: a })
 }
 export function disconnect(reason = '未连接') {
+  waiting?.(false)
+  waiting = null
   setPhase(reason)
   emit('clear')
   muteUntil = 0
@@ -102,14 +105,20 @@ export async function connect(conf) {
       throw Error(
         '当前浏览器不支持 Web MIDI。请使用支持 MIDI 的浏览器，或返回选择扬声器模式。',
       )
-    midi = await navigator.requestMIDIAccess()
-    if (id !== epoch) return
+    const access = await navigator.requestMIDIAccess()
+    if (id !== epoch) return false
+    midi = access
     const list = [...midi.inputs.values()].filter(
       (p) => p.state === 'connected',
     )
     port = conf.device ? list.find((p) => p.id === conf.device) : list[0]
     if (!port) throw Error('未找到 MIDI 输入。请检查连接并重试，或改用麦克风。')
-    await port.open()
+    const selected = port
+    await selected.open()
+    if (id !== epoch || selected !== port) {
+      if (port !== selected) selected.close?.()
+      return false
+    }
     midi.onstatechange = () => {
       if (port?.state === 'disconnected') disconnect('设备连接中断')
     }
@@ -164,6 +173,7 @@ export async function connect(conf) {
       )
     const ac = context()
     await ac.resume()
+    if (id !== epoch) return false
     const s = await navigator.mediaDevices.getUserMedia({
       audio: {
         autoGainControl: false,
@@ -174,7 +184,7 @@ export async function connect(conf) {
     })
     if (id !== epoch) {
       s.getTracks().forEach((t) => t.stop())
-      return
+      return false
     }
     stream = s
     const track = s.getAudioTracks()[0],
@@ -189,7 +199,10 @@ export async function connect(conf) {
     const list = (await navigator.mediaDevices.enumerateDevices())
       .filter((d) => d.kind === 'audioinput')
       .map((d) => [d.deviceId, d.label])
-    if (id !== epoch) return
+    if (id !== epoch) return false
+    const firstBlock = new Promise((resolve) => {
+      waiting = resolve
+    })
     setPhase('识别引擎加载中')
     worker = new Worker(new URL('./worker.js', import.meta.url), {
       type: 'module',
@@ -266,6 +279,8 @@ export async function connect(conf) {
       if (phase !== text) setPhase(text)
       if (!ready) {
         ready = true
+        waiting?.(true)
+        waiting = null
         emit('status', {
           engine:
             'Piano Recognition Engine 3.0' + (conf.light ? ' · 轻量模式' : ''),
@@ -292,7 +307,9 @@ export async function connect(conf) {
             (ac.currentTime - e.t) * 1000,
         })
     }
+    return firstBlock
   }
+  return true
 }
 export function recorder() {
   return stream && window.MediaRecorder ? new MediaRecorder(stream) : null

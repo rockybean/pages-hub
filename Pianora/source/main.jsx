@@ -1,3 +1,4 @@
+import { Notebook, NoteAnalysis } from './PracticeBook'
 import RecognitionLab from './RecognitionLab'
 import { edition, restore } from './learning'
 import { Review } from './Journey'
@@ -919,7 +920,7 @@ function Preferences({ cfg, update, restart, history, diagnose, lab }) {
       {cfg.lastSpotCheck && (
         <details>
           <summary>上次单项检测</summary>
-          <p>{new Date(cfg.lastSpotCheck.measured).toLocaleString()}</p>
+          <p>{new Date(cfg.lastSpotCheck.measured).toLocaleString('zh-CN')}</p>
           {cfg.lastSpotCheck.checks.map((c) => (
             <p key={c.label}>
               {c.label} · {c.state}　{c.count} 次
@@ -1136,7 +1137,7 @@ function App() {
           .then((x) => x.json())
           .then((x) =>
             suggest(
-              x.version !== '1.0.3' || (x.build && x.build !== 'teaching-1'),
+              x.version !== '1.0.3' || (x.build && x.build !== 'physical-1'),
             ),
           )
           .catch(() => {})
@@ -1219,8 +1220,7 @@ function App() {
         music.stop()
         await new Promise((r) => setTimeout(r, 380))
       }
-      await connect(config)
-      return true
+      return await connect(config)
     } catch (e) {
       disconnect()
       fail(
@@ -1456,7 +1456,7 @@ function App() {
                 <main key={view} className="home">
                   {error && <p className="error">{error}</p>}
                   {view === '琴房' ? (
-                    <Home {...props} />
+                    <Home {...props} importButton={importButton} />
                   ) : view === '曲目图书馆' ? (
                     <Library {...props} />
                   ) : view === '曲目详情' ? (
@@ -1564,6 +1564,12 @@ function App() {
                             }{' '}
                             首
                           </h3>
+                          <Notebook
+                            history={history}
+                            all={all}
+                            open={open}
+                            review={cfg.review}
+                          />
                           {history.find((r) => r.pass) && (
                             <p>
                               最近完成　{history.find((r) => r.pass).title} ·{' '}
@@ -1598,7 +1604,7 @@ function App() {
                             >
                               <div>
                                 <small>
-                                  {new Date(r.date).toLocaleString()} ·{' '}
+                                  {new Date(r.date).toLocaleString('zh-CN')} ·{' '}
                                   {r.source}
                                 </small>
                                 <h3>
@@ -1792,6 +1798,7 @@ function App() {
               {report.pass && report.live && picked && report.chapter >= 0 && (
                 <PhraseReturn work={picked} cfg={cfg} report={report} />
               )}
+              <NoteAnalysis report={report} />
               {report.events && <Analysis report={report} />}
               {report.pass && report.stage < 4 && (
                 <p>

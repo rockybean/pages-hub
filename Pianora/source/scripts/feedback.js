@@ -117,7 +117,10 @@ try {
     ...stats,
     cases: data.map((r) => r.id),
   }
-  fs.writeFileSync('validation/teaching/browser.json', JSON.stringify(result))
+  fs.writeFileSync(
+    (process.env.RESULTS || 'validation/teaching') + '/browser.json',
+    JSON.stringify(result),
+  )
   console.log(stats.latest, stats.fps, stats.traces.length)
 } finally {
   await b.close()

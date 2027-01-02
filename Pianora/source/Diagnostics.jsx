@@ -1,3 +1,4 @@
+import Reference from './Reference'
 import React, { useState, useEffect, useRef } from 'react'
 import { useBus } from './main'
 import { Icon } from './art'
@@ -153,6 +154,7 @@ export default function Diagnostics({ cfg, status, link, error }) {
           </div>
         ))}
       </dl>
+      {status?.rate && !midi ? <Reference /> : null}
       <h3>起音记录</h3>
       <div className="diagrow">
         <span>音频秒</span>
