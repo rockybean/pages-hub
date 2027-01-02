@@ -15,6 +15,36 @@ const cues = {
   三拍: '数三下为一组，第一下稍有分量，后两下轻。',
 }
 const joins = {
+  minor: [[31, 34]],
+  melody: [
+    [4, 5],
+    [6, 8],
+  ],
+  candour: [
+    [1, 3],
+    [4, 6],
+    [6, 8],
+    [31, 34],
+    [35, 38],
+  ],
+  rain: [
+    [17, 19],
+    [20, 23],
+    [23, 26],
+  ],
+  turca: [
+    [1, 3],
+    [5, 9],
+    [9, 11],
+    [16, 19],
+    [32, 35],
+    [47, 49],
+    [127, 131],
+    [131, 134],
+    [194, 198],
+    [205, 209],
+    [220, 224],
+  ],
   farmer: [
     [5, 6],
     [9, 10],
@@ -81,7 +111,7 @@ export function Demonstrate({ seq, cfg, meter = 4, kind, study }) {
   const i = step % seq.length,
     g = seq[i],
     h = seq[i + 1]
-  const legato = study === 'study-10',
+  const legato = study === 'study-10' || kind === '连奏',
     detached = study === 'study-11'
   const left = study === 'study-6',
     five = left || study === 'study-5'
@@ -133,6 +163,9 @@ export function Demonstrate({ seq, cfg, meter = 4, kind, study }) {
           seq.flatMap((x) => x.notes.map((n) => [n.m, n.hand])),
         )}
       />
+      {study === 'turca' && cfg.fingers && g.bar === 1 && (
+        <FingerGuide active={[4, 3, 2, 1][i]} />
+      )}
       {five && cfg.fingers && (
         <FingerGuide active={left ? 5 - finger : 1 + finger} left={left} />
       )}
@@ -163,6 +196,28 @@ export function Demonstrate({ seq, cfg, meter = 4, kind, study }) {
               : '轻触后迅速放开。'}
         </p>
       )}
+      <div className="stroke108" aria-label="落键与抬手">
+        {g.notes.map((n) => (
+          <div
+            key={n.id}
+            className={n.hand + (sounding.includes(n.m) ? ' contact' : '')}
+          >
+            <i />
+            {name(n.m)}
+          </div>
+        ))}
+        <small>
+          {!sounding.length
+            ? '松开，准备下一组'
+            : g.keys.length > 1
+              ? '一起落键'
+              : h?.keys.includes(g.keys[0])
+                ? '松开后再弹一次'
+                : legato
+                  ? '交接时再抬指'
+                  : '轻轻落键'}
+        </small>
+      </div>
       <div className="motion">
         {seq.map((x, j) => (
           <div
@@ -225,9 +280,9 @@ export default function Journey({
   const notes = [...new Set(part.flatMap((g) => g.keys))].sort((a, b) => a - b)
   const meter =
     work.meter ||
-    (work.id === 'arabesque'
+    (['arabesque', 'turca'].includes(work.id)
       ? 2
-      : work.id === 'minuet' || work.id.startsWith('elise')
+      : ['minuet', 'minor'].includes(work.id) || work.id.startsWith('elise')
         ? 3
         : 4)
   const drill = !task && simple.includes(kind) ? { type: 'drill', kind } : null
@@ -450,11 +505,13 @@ export default function Journey({
               </button>
             ))}
           {kind === '扩展' &&
-            joins[work.id].map(([a, b]) => (
-              <button key={a} onClick={() => jump(a, b)}>
-                衔接 {a}–{b} 小节
-              </button>
-            ))}
+            (joins[work.id] || [])
+              .filter(([a, b]) => a >= from && b <= to)
+              .map(([a, b]) => (
+                <button key={a} onClick={() => jump(a, b)}>
+                  衔接 {a}–{b} 小节
+                </button>
+              ))}
           <button onClick={() => choose(null, 0)}>连弹本课</button>
         </>
       )}

@@ -11,6 +11,8 @@ const codes = 'awsedftgyhujkolp;'
 const clock = () => performance.now() / 1000
 export default function Keys({
   play = false,
+  velocity = 0.68,
+  tone,
   guide = false,
   requestPlay,
   volume = 0.65,
@@ -48,7 +50,8 @@ export default function Keys({
   const min = Math.floor(Math.min(...all.map(x)) - 0.4),
     max = Math.ceil(Math.max(...all.map(x)) + 0.4)
   const count =
-    size === '88 键'
+    { 两组: 15, 三组: 22, 四组: 29 }[size] ||
+    (size === '88 键'
       ? 52
       : size === '自选'
         ? Math.max(
@@ -62,7 +65,7 @@ export default function Keys({
             ),
             7,
             52,
-          )
+          ))
   const auto = useRef(null)
   const anchor = range.length ? range : focus
   if (
@@ -111,7 +114,7 @@ export default function Keys({
     ac.addEventListener('statechange', check)
     load(true)
     loadPiano(
-      list.map((m) => ({ m, vel: 0.68 })),
+      list.map((m) => ({ m, vel: velocity })),
       null,
       false,
     )
@@ -128,7 +131,7 @@ export default function Keys({
       ac.removeEventListener('statechange', check)
       live = false
     }
-  }, [start, end, play, paused])
+  }, [start, end, play, paused, velocity])
   const update = () => redraw((i) => i + 1)
   function up(id, reset = false) {
     const v = voices.current.get(id)
@@ -150,9 +153,10 @@ export default function Keys({
       id: globalThis.crypto?.randomUUID?.() || 'touch-' + id + '-' + clock(),
       confidence: 1,
       onsetConfidence: 1,
-      strength: 0.68,
+      strength: velocity,
+      tone,
     }
-    const stop = strike(m, warn)
+    const stop = strike(m, warn, velocity, tone)
     voices.current.set(id, { event, stop })
     emit('input', event)
     update()
@@ -206,7 +210,7 @@ export default function Keys({
       window.removeEventListener('keydown', press)
       window.removeEventListener('keyup', release)
     }
-  }, [typing, play, paused, volume, start, end])
+  }, [typing, play, paused, volume, start, end, velocity, tone])
   const move = (e) => {
     if (!hold.current) return
     const b = e.currentTarget.getBoundingClientRect()

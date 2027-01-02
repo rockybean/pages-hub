@@ -1,0 +1,154 @@
+{
+  "star": {
+    "samples": 1583619,
+    "peak": 0.8013401031494141,
+    "notes": 64,
+    "lufs": -16.4,
+    "truePeak": -1.9,
+    "lra": 3.1
+  },
+  "ode": {
+    "samples": 1927309,
+    "peak": 0.7905025482177734,
+    "notes": 94,
+    "lufs": -16.2,
+    "truePeak": -2,
+    "lra": 5.8
+  },
+  "bach": {
+    "samples": 6267316,
+    "peak": 0.8068115711212158,
+    "notes": 549,
+    "lufs": -16.2,
+    "truePeak": -1.9,
+    "lra": 5.9
+  },
+  "elise": {
+    "samples": 7007226,
+    "peak": 0.8074741363525391,
+    "notes": 1041,
+    "lufs": -16.1,
+    "truePeak": -1.9,
+    "lra": 5.9
+  },
+  "minuet": {
+    "samples": 5200449,
+    "peak": 0.806847870349884,
+    "notes": 408,
+    "lufs": -16.3,
+    "truePeak": -1.9,
+    "lra": 3.1
+  },
+  "farmer": {
+    "samples": 2211351,
+    "peak": 0.7829028367996216,
+    "notes": 352,
+    "lufs": -16,
+    "truePeak": -2.1,
+    "lra": 2.8
+  },
+  "arabesque": {
+    "samples": 2419545,
+    "peak": 0.7806049585342407,
+    "notes": 480,
+    "lufs": -15.8,
+    "truePeak": -2.2,
+    "lra": 2
+  },
+  "moonlight": {
+    "samples": 14167811,
+    "peak": 0.8069145679473877,
+    "notes": 1144,
+    "lufs": -17.5,
+    "truePeak": -1.9,
+    "lra": 4.2
+  },
+  "minor": {
+    "samples": 5764929,
+    "peak": 0.7875092029571533,
+    "notes": 398,
+    "lufs": -17.8,
+    "truePeak": -2.1,
+    "lra": 4.2
+  },
+  "melody": {
+    "samples": 3341464,
+    "peak": 0.7547587752342224,
+    "notes": 303,
+    "lufs": -17.5,
+    "truePeak": -2.4,
+    "lra": 3.2
+  },
+  "candour": {
+    "samples": 3686433,
+    "peak": 0.8070379495620728,
+    "notes": 408,
+    "lufs": -17.7,
+    "truePeak": -1.9,
+    "lra": 3.5
+  },
+  "rain": {
+    "samples": 5224195,
+    "peak": 0.8068231344223022,
+    "notes": 600,
+    "lufs": -17.2,
+    "truePeak": -1.9,
+    "lra": 4.6
+  },
+  "turca": {
+    "samples": 11209221,
+    "peak": 0.782647967338562,
+    "notes": 2810,
+    "lufs": -16.9,
+    "truePeak": -2.1,
+    "lra": 3.3
+  },
+  "k1": {
+    "samples": 114660,
+    "peak": 0.6889273524284363,
+    "notes": 1,
+    "lufs": -16.8,
+    "truePeak": -3.2,
+    "lra": 0
+  },
+  "k2": {
+    "samples": 114660,
+    "peak": 0.8067255020141602,
+    "notes": 2,
+    "lufs": -15.7,
+    "truePeak": -1.9,
+    "lra": 0
+  },
+  "k3": {
+    "samples": 114660,
+    "peak": 0.8067891597747803,
+    "notes": 3,
+    "lufs": -14.3,
+    "truePeak": -1.9,
+    "lra": 0
+  },
+  "k4": {
+    "samples": 114660,
+    "peak": 0.8072183132171631,
+    "notes": 4,
+    "lufs": -13.7,
+    "truePeak": -1.9,
+    "lra": 0
+  },
+  "k6": {
+    "samples": 114660,
+    "peak": 0.8074145317077637,
+    "notes": 6,
+    "lufs": -11.6,
+    "truePeak": -1.9,
+    "lra": 0
+  },
+  "k10": {
+    "samples": 114660,
+    "peak": 0.8077524900436401,
+    "notes": 10,
+    "lufs": -9.4,
+    "truePeak": -1.9,
+    "lra": 0
+  }
+}

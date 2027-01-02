@@ -1,3 +1,4 @@
+import { resolveIntervals } from './engine/octaves.js'
 import { compete } from './engine/competition.js'
 import { features } from './engine/projection.js'
 import { temporalVote, compact } from './engine/temporal.js'
@@ -288,6 +289,14 @@ export class Detector {
         }
       }
       notes = compete(notes, audit, onsetFrame, current, this.a)
+      notes = resolveIntervals(
+        notes,
+        fitRows,
+        current,
+        onsetFrame,
+        this.a,
+        audit,
+      )
       audit.filtered = compact(notes)
       events.push(
         ...this.tracker.accept(notes, attack, t, threshold, this.recent),

@@ -1,0 +1,40 @@
+A0–C8 labels, hit testing, event IDs, 88 nonempty sample starts and semitone playback rates passed
+{ peak: 0.8068211078643799, sources: 10, spread: 0.06965986394557788 }
+Ten simultaneous touch events passed
+three touches, hold, pedal, typing and slide passed
+820 1180 [
+  [ 'header', 0, 62, 820 ],
+  [ '.sheet', 62, 756.25, 820 ],
+  [ '.status', 756.25, 801.25, 820 ],
+  [ '.manual', 845.25, 1063.25, 790.5 ],
+  [ 'footer', 1073.25, 1180, 820 ]
+]
+390 844 [
+  [ 'header', 0, 62, 390 ],
+  [ '.sheet', 62, 479.203125, 390 ],
+  [ '.status', 479.203125, 516.203125, 390 ],
+  [ '.manual', 560.203125, 729, 375.96875 ],
+  [ 'footer', 739, 844, 390 ]
+]
+320 620 [
+  [ 'header', 0, 62, 320 ],
+  [ '.sheet', 62, 266, 320 ],
+  [ '.status', 266, 337, 320 ],
+  [ '.manual', 381, 505, 308.5 ],
+  [ 'footer', 515, 620, 320 ]
+]
+844 390 [
+  [ 'header', 0, 48, 844 ],
+  [ '.sheet', 48, 137.3125, 844 ],
+  [ '.status', 137.3125, 174.3125, 844 ],
+  [ '.manual', 205.3125, 295, 813.625 ],
+  [ 'footer', 299, 390, 844 ]
+]
+1180 820 [
+  [ 'header', 0, 62, 1180 ],
+  [ '.sheet', 62, 490.25, 1180 ],
+  [ '.status', 490.25, 535.25, 1180 ],
+  [ '.manual', 579.25, 743.25, 1137.53125 ],
+  [ 'footer', 753.25, 820, 1180 ]
+]
+partial chord and input switching at third target, rotation and bounds passed

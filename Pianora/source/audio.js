@@ -311,7 +311,7 @@ export async function connect(conf) {
         waiting = null
         emit('status', {
           engine:
-            'Piano Recognition Engine 3.2' + (conf.light ? ' · 轻量模式' : ''),
+            'Piano Recognition Engine 3.3' + (conf.light ? ' · 轻量模式' : ''),
           label: track.label || '麦克风',
           list,
           settings,
@@ -403,7 +403,12 @@ export function sound(n, when, duration, trim = 1, channel, offset = 0) {
   const vel = n.vel ?? 0.65
   src.buffer = buffers.get(key(n))
   src.playbackRate.value = 2 ** ((n.m - nearest(n.m)) / 12)
-  filter.frequency.value = 2500 + vel * 10500
+  filter.frequency.value =
+    n.tone === '柔和'
+      ? Math.max(2100, 1650 + vel * 1800, 5000 * 2 ** ((n.m - 108) / 12))
+      : n.tone === '温暖'
+        ? 4200 + vel * 1600
+        : 2500 + vel * 10500
   gain.gain.value = trim * voiceGain(n, channel === 'music')
   gain.gain.setTargetAtTime(0, when + duration, 0.085)
   src
@@ -449,8 +454,8 @@ export function click(time, volume, accent) {
   src.start(time)
 }
 export const toggleLight = (light) => worker?.postMessage({ light })
-export function strike(m, fail) {
-  const n = { m, vel: 0.68 }
+export function strike(m, fail, vel = 0.68, tone) {
+  const n = { m, vel, tone }
   const ac = context()
   let stop,
     lift = false,

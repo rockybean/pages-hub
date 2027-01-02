@@ -34,6 +34,11 @@ export const strategies = {
   minuet: [0, 7, '按强、弱、弱数三拍，两手对准第一拍。'],
   farmer: [1, 7, '先唱左手的旋律，右手和弦轻一些，别盖住低声部。'],
   arabesque: [1, 6, '每四音为一组，预备下一指。清楚连弹后再提速。'],
+  minor: [2, 8, '三拍一组，保持第一拍清楚。单练换段前后的低音。'],
+  melody: [1, 7, '哼唱上声部，左手每两音对齐一次旋律。'],
+  candour: [1, 6, '把右手四音连成小弧线，左手轻轻托住和弦。'],
+  rain: [2, 7, '先把相邻和弦各弹一次，找出变化音再恢复重复。'],
+  turca: [2, 12, '把短音分为四音一组，先降速再接下一拍的落点。'],
   moonlight: [2, 5, '保持内声三连音均匀。单听低音，再叠加旋律。'],
 }
 export function placement(level) {
@@ -423,6 +428,20 @@ export function songTask(w, history, level) {
     rows.some((r) => r.stats.timed && r.stats.within < r.stats.timed * 0.8)
   )
     i = 0
+  const last = rows[0]
+  if (last?.errors.length) {
+    if (w.id === 'rain' && last.errors.some((e) => e.reason === '和弦缺音'))
+      i = 3
+    if (w.id === 'candour' && last.hand !== '右手') i = 3
+    if (w.id === 'turca' && last.from >= 66 && last.from <= 81) i = 9
+  }
+  if (
+    w.id === 'minor' &&
+    last?.stats.timed &&
+    last.stats.within < last.stats.timed * 0.8
+  )
+    i = 2
+  if (w.id === 'melody' && last?.stats.pauses) i = 3
   if (w.id === 'ode' && rows.some((r) => r.stats.pauses)) i = 4
   while (done(i) && i < w.lessons.length - 1) i++
   if (w.id === 'arabesque' && rows[0]?.chapter === 6 && rows[0].tempo < w.tempo)
@@ -430,13 +449,13 @@ export function songTask(w, history, level) {
   const mode =
     i === w.lessons.length - 1
       ? '考核'
-      : w.id === 'minuet' && i === 0
+      : (w.id === 'minuet' && i === 0) || (w.id === 'minor' && i === 2)
         ? '固定速度'
-        : hard && ['bach', 'ode'].includes(w.id)
+        : hard && ['bach', 'ode', 'rain', 'melody'].includes(w.id)
           ? '自适应'
           : '等待跟弹'
   const opts = drillOptions(w, i, mode)
-  if (w.id === 'arabesque') {
+  if (['arabesque', 'turca'].includes(w.id)) {
     const prev = rows.find((r) => r.chapter === i)
     const speed = prev ? (100 * prev.tempo) / w.tempo : 50
     const step = [50, 65, 80, 90, 100]

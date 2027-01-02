@@ -3,51 +3,86 @@ import { channel, speechLevel, duck } from './mixer.js'
 import { Icon } from './art'
 import { context, blockPlayback, monitoring } from './audio'
 // Short, unpitched wood and paper gestures. No samples or network requests.
+// [duration, band centre, Q, gain, air, second contact]. Tempered wood & paper.
+export const gestures = {
+  tap: [0.044, 1130, 2.65, 0.54, 0, 0],
+  primary: [0.068, 860, 3.35, 0.68, 0, 0.015],
+  back: [0.162, 1590, 0.83, 0.18, 1, 0],
+  page: [0.217, 2520, 0.68, 0.22, 1, 0.112],
+  heart: [0.098, 1620, 4.9, 0.7, 0, 0.039],
+  open: [0.112, 1270, 1, 0.21, 1, 0],
+  close: [0.074, 930, 1.4, 0.26, 1, 0],
+  start: [0.105, 1480, 3.8, 0.71, 0, 0.047],
+  stop: [0.088, 970, 3.3, 0.64, 0, 0.03],
+  save: [0.167, 1710, 4.4, 0.66, 0, 0.076],
+  calibrate: [0.145, 1860, 4.7, 0.69, 0, 0.064],
+  done: [0.196, 1420, 4.6, 0.76, 0, 0.095],
+  fail: [0.067, 680, 2.5, 0.3, 0, 0],
+  strong: [0.08, 2250, 3.6, 0.85, 0, 0],
+  weak: [0.072, 1380, 3.6, 0.75, 0, 0],
+}
+let lastContact = -Infinity
+const cache = new WeakMap()
 export function gesture(kind, volume, when, accent = 1) {
-  if (!volume || monitoring()) return
+  if (!volume || monitoring() || !Object.hasOwn(gestures, kind)) return
   try {
-    const a = context(),
-      paper = ['back', 'page'].includes(kind),
-      t = when ?? a.currentTime,
-      duration = paper ? 0.19 : kind === 'tap' ? 0.037 : 0.125
-    const b = a.createBuffer(
-        1,
-        Math.round(a.sampleRate * duration),
-        a.sampleRate,
-      ),
-      x = b.getChannelData(0)
-    let seed = 71
-    for (let i = 0; i < x.length; i++) {
-      seed = (seed * 16807) % 2147483647
-      const p = i / x.length
-      x[i] =
-        (seed / 1073741824 - 1) *
-        (paper
-          ? Math.sin(p * Math.PI) ** 2 * (0.7 + 0.3 * Math.sin(p * 36))
-          : Math.exp(-p * 8))
+    const ac = context(),
+      t = when ?? ac.currentTime,
+      tick = ['strong', 'weak'].includes(kind)
+    if (!tick) {
+      if (t - lastContact < 0.056 && ['tap', 'primary'].includes(kind)) return
+      lastContact = t
     }
-    const f = a.createBiquadFilter(),
-      s = a.createBufferSource(),
-      g = a.createGain()
-    s.buffer = b
+    const [duration, centre, q, level, paper, again] = gestures[kind]
+    if (!cache.has(ac)) cache.set(ac, new Map())
+    const bank = cache.get(ac)
+    if (!bank.has(kind)) {
+      const b = ac.createBuffer(
+          1,
+          Math.ceil(ac.sampleRate * duration),
+          ac.sampleRate,
+        ),
+        x = b.getChannelData(0)
+      let seed = centre + 11
+      for (let i = 0; i < x.length; i++) {
+        const s = i / ac.sampleRate,
+          p = s / duration
+        seed = (seed * 16807) % 2147483647
+        const contact = (u) =>
+          u < 0 ? 0 : Math.min(1, u * 1400) * Math.exp((-9 * u) / duration)
+        const env = paper
+          ? Math.sin(Math.PI * p) ** 2 *
+            (0.65 + 0.21 * Math.sin(p * 39) + 0.13 * Math.cos(p * 87))
+          : contact(s) + (again ? 0.54 * contact(s - again) : 0)
+        x[i] = (seed / 1073741824 - 1) * env * Math.min(1, (1 - p) * 16)
+      }
+      bank.set(kind, b)
+    }
+    const src = ac.createBufferSource(),
+      f = ac.createBiquadFilter(),
+      g = ac.createGain()
+    src.buffer = bank.get(kind)
     f.type = 'bandpass'
-    f.frequency.value =
-      {
-        tap: 1240,
-        back: 2200,
-        page: 3060,
-        heart: 1780,
-        done: 1960,
-        strong: 2250,
-        weak: 1380,
-      }[kind] || 1640
-    f.Q.value = paper ? 0.9 : 3.6
-    g.gain.value = accent * (paper ? 0.22 : kind === 'tap' ? 0.55 : 0.86)
-    s.connect(f)
+    f.frequency.setValueAtTime(centre, t)
+    const rise = [
+      'open',
+      'save',
+      'calibrate',
+      'start',
+      'done',
+      'heart',
+    ].includes(kind)
+    f.frequency.exponentialRampToValueAtTime(
+      centre * (rise ? 1.43 : 0.72),
+      t + duration,
+    )
+    f.Q.value = q
+    g.gain.value = accent * level
+    src
+      .connect(f)
       .connect(g)
-      .connect(channel(a, ['strong', 'weak'].includes(kind) ? 'tick' : 'ui'))
-    s.start(t)
-    if (kind === 'done') gesture('heart', volume, t + 0.128, 0.55)
+      .connect(channel(ac, tick ? 'tick' : 'ui'))
+    src.start(t)
   } catch {}
 }
 let speaking = false
