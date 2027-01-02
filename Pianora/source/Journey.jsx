@@ -15,6 +15,20 @@ const cues = {
   三拍: '数三下为一组，第一下稍有分量，后两下轻。',
 }
 const joins = {
+  leaf: [
+    [7, 10],
+    [16, 18],
+  ],
+  dream: [
+    [8, 11],
+    [25, 27],
+  ],
+  sonata: [
+    [27, 30],
+    [55, 58],
+    [68, 71],
+    [100, 103],
+  ],
   minor: [[31, 34]],
   melody: [
     [4, 5],
@@ -254,6 +268,47 @@ export function Demonstrate({ seq, cfg, meter = 4, kind, study }) {
     </div>
   )
 }
+// Only compare attacks from the same hand in this exact score slice.
+function ListeningCheck({ part }) {
+  const [answer, set] = useState(null)
+  const hand = part[0].notes.some((n) => n.hand === '右手') ? '右手' : '左手'
+  const tops = part
+    .slice(0, 12)
+    .map((g) =>
+      Math.max(...g.notes.filter((n) => n.hand === hand).map((n) => n.m)),
+    )
+    .filter(Number.isFinite)
+  if (tops.length < 2) return null
+  const move = Math.sign(tops[1] - tops[0])
+  return (
+    <details className="ear110">
+      <summary>听辨练习 · {hand}声部</summary>
+      <p>听这一段{hand}最先弹出的两组音。每组只听最高音，第二次往哪里走？</p>
+      <div>
+        {['向下', '同音', '向上'].map((x, i) => (
+          <button
+            key={x}
+            aria-pressed={answer === i - 1}
+            onClick={() => set(i - 1)}
+          >
+            {x}
+          </button>
+        ))}
+      </div>
+      <p role="status">
+        {answer == null
+          ? ''
+          : answer === move
+            ? '听对了。' +
+              name(tops[0]) +
+              ' 到 ' +
+              name(tops[1]) +
+              '，试着哼出这两个音。'
+            : '再听一次，先哼住第一个音，再和第二个比较。'}
+      </p>
+    </details>
+  )
+}
 export default function Journey({
   work,
   lesson,
@@ -282,7 +337,8 @@ export default function Journey({
     work.meter ||
     (['arabesque', 'turca'].includes(work.id)
       ? 2
-      : ['minuet', 'minor'].includes(work.id) || work.id.startsWith('elise')
+      : ['minuet', 'minor', 'leaf'].includes(work.id) ||
+          work.id.startsWith('elise')
         ? 3
         : 4)
   const drill = !task && simple.includes(kind) ? { type: 'drill', kind } : null
@@ -329,6 +385,10 @@ export default function Journey({
               ? '比较两次回答，找出完全相同的两小节。'
               : '听完再看琴键，找出第一组音。'}
           </p>
+          <ListeningCheck
+            key={part[0].q + ':' + part.length + title}
+            part={part}
+          />
           <div className="motion">
             {short.map((x, i) => (
               <div key={i}>

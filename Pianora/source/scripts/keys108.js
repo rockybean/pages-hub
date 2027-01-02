@@ -73,7 +73,7 @@ try {
   const shot = async (t) => {
     await p.waitForTimeout(360)
     await p.screenshot({
-      path: 'validation/v109/' + t + '.jpg',
+      path: 'validation/v110/' + t + '.jpg',
       quality: 88,
     })
   }

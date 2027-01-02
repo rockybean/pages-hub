@@ -45,6 +45,14 @@ export function classify(g, events, windowMs = Infinity) {
   return '正确'
 }
 export const profiles = {
+  minor: { window: 118, back: 14, ahead: 4, elasticity: 0.32 },
+  melody: { window: 122, back: 14, ahead: 4, elasticity: 0.32 },
+  rain: { window: 146, back: 14, ahead: 4, elasticity: 0.32 },
+  candour: { window: 116, back: 14, ahead: 4, elasticity: 0.32 },
+  turca: { window: 82, back: 14, ahead: 4, elasticity: 0.32 },
+  leaf: { window: 91, back: 14, ahead: 4, elasticity: 0.32 },
+  dream: { window: 145, back: 14, ahead: 4, elasticity: 0.32 },
+  sonata: { window: 82, back: 14, ahead: 4, elasticity: 0.32 },
   farmer: { window: 125, back: 10, ahead: 3, elasticity: 0.29 },
   arabesque: { window: 84, back: 14, ahead: 3, elasticity: 0.35 },
   moonlight: { window: 140, back: 16, ahead: 3, elasticity: 0.43 },
@@ -185,9 +193,32 @@ export function follow(seq, i, keys, session, id, t) {
         if (!same(seq[j - n].keys, keys)) change = true
         n++
       }
+      // One insertion or deletion between exact anchors is permitted
+      // when regaining position. Never add pitches to the current chord.
+      let edit = 0
+      if (n >= 2 && n < trail.length && j >= n) {
+        for (const [skipScore, skipInput] of [
+          [1, 0],
+          [0, 1],
+        ]) {
+          let k = n
+          while (
+            j >= k + skipScore &&
+            k + skipInput < trail.length &&
+            same(seq[j - k - skipScore].keys, trail.at(-k - 1 - skipInput).keys)
+          )
+            k++
+          if (k >= 4 && k > n) {
+            n = k
+            edit = 0.65
+            break
+          }
+        }
+      }
       if (n < 3 || !change) continue
       const score =
         n -
+        edit -
         Math.min(2, Math.abs(seq[j].q - expected) * 0.48) -
         Math.abs(j - i) * 0.075 -
         (j < i && fast ? 0.9 : 0)

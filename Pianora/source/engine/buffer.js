@@ -7,7 +7,10 @@ export class AudioRing {
     this.tail = new Float32Array(Math.ceil(rate * 0.42))
     this.dc = 0
   }
-  append(x) {
+  append(x, end) {
+    this.end = end
+    this.count = Math.min(this.data.length, (this.count || 0) + x.length)
+    this.start = end - this.count / this.rate
     const { data, tail } = this
     tail.copyWithin(0, x.length)
     let energy = 0

@@ -21,6 +21,8 @@ export function makePlan(deep, zone, scanned = {}) {
       ['小三和弦', 60, 63, 67],
       ['踩住延音踏板再弹', 67],
       ['保持踏板，弹新音', 72],
+      ['四音同时落键', 48, 60, 64, 67],
+      ['依次快弹 C4、D4、E4', 60, 62, 64],
     )
     for (let j = 0; j < 3; j++) {
       const [label, a, b] = zones[(j + zone) % 3]
@@ -67,7 +69,7 @@ export function summarize(plan, results, skipped, index) {
     )
     const state = skipped.has(i)
       ? '已跳过'
-      : count >= need
+      : count >= need && (label !== '快速重复两次' || count >= 2)
         ? '通过'
         : i === index
           ? '正在测量'
@@ -76,4 +78,12 @@ export function summarize(plan, results, skipped, index) {
             : '未开始'
     return { label, state, count, need }
   })
+}
+
+// Three ordered attacks, distinct from the simultaneous triad test.
+export function quickRun(batch, event, keys) {
+  const gap = event.t - batch.at(-1)?.t
+  if (event.m === keys[0]) return [event]
+  if (event.m !== keys[batch.length] || gap < 0.055 || gap > 0.32) return []
+  return [...batch, event]
 }

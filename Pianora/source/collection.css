@@ -163,7 +163,8 @@
   --ink: #302b24;
   --green: #365b4c;
   --gold: #b29a70;
-  --brick: #b56b61;
+  --brick: #a85c55;
+  --ivory: #f4efe4;
   --nav: 68px;
   --player: 66px;
   --beat: 210ms;
@@ -399,6 +400,12 @@ article details[open] > summary,
       transparent 89%,
       #907b6315
     ),
+    repeating-linear-gradient(
+      89deg,
+      #927a5510 0,
+      transparent 1px,
+      transparent 4px
+    ),
     linear-gradient(#bbb19f, #f8f3e9 12%, #fffefa 67%, #fffaf0 92%, #f1e7d4 98%);
   border-inline-color: #847965;
   box-shadow:
@@ -611,4 +618,50 @@ article details[open] > summary,
 .still *::before {
   animation: none !important;
   transition: none !important;
+}
+.signal110 {
+  width: min(190px, 60vw);
+  height: 22px;
+  display: block;
+  margin: 4px auto;
+  color: var(--green);
+}
+.ear110 {
+  margin: 12px 0;
+  border-block: 1px solid var(--line);
+  padding: 8px 0;
+}
+.ear110 summary {
+  font-family: var(--song);
+  color: var(--green);
+  cursor: pointer;
+  padding: 12px 0;
+}
+.ear110 > div {
+  display: flex;
+  gap: 8px;
+}
+.ear110 button {
+  flex: 1;
+  min-height: 44px;
+  background: var(--ivory);
+}
+.ear110 button[aria-pressed='true'] {
+  background: var(--green);
+  color: var(--paper);
+}
+.ear110 p:empty {
+  display: none;
+}
+.ear110 p[role='status'] {
+  color: var(--green);
+}
+.manual.live .white:not(.down):not(.target):not(.correct):not(.wrong) {
+  background-blend-mode: multiply, multiply, normal;
+}
+.journey:has(.ear110[open]) .motion {
+  display: none;
+}
+.ear110[open] {
+  margin-bottom: 16px;
 }

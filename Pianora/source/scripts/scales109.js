@@ -5,11 +5,11 @@ const b = await chromium.launch({
   args: ['--no-sandbox'],
 })
 try {
-  const p = await b.newPage({ viewport: { width: 1300, height: 610 } })
+  const p = await b.newPage({ viewport: { width: 1460, height: 535 } })
   await p.goto(process.env.URL || 'http://127.0.0.1:8991/')
   const counts = await p.evaluate(async () => {
     const covers = await Promise.all(
-      'star ode bach elise minuet farmer arabesque moonlight minor melody candour rain turca'
+      'star ode bach elise minuet farmer arabesque moonlight minor melody candour rain turca leaf dream sonata'
         .split(' ')
         .map(async (id) => {
           const img = new Image()
@@ -42,8 +42,8 @@ try {
     document.body.appendChild(sheet)
     return counts
   })
-  assert.deepEqual(counts, [13, 13, 13, 13, 13])
-  await p.screenshot({ path: 'validation/v109/collection.jpg', quality: 94 })
+  assert.deepEqual(counts, [16, 16, 16, 16, 16])
+  await p.screenshot({ path: 'validation/v110/collection.jpg', quality: 94 })
   console.log('Unique SVG renders for five sizes', counts)
 } finally {
   await b.close()

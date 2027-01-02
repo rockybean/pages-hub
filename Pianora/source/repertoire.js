@@ -40,4 +40,5 @@ export const study = {
   ],
 }
 import {newWorks} from './courses108.js'
-export const additions = [elise, minuet,...volumes,...newWorks]
+import { classics } from './courses110.js'
+export const additions = [elise, minuet,...volumes,...newWorks,...classics]

@@ -1,0 +1,27 @@
+选择你的钢琴
+连接你的钢琴
+等待麦克风授权
+正在初始化声音输入
+麦克风已连接
+正在检测周围声音
+环境检测完成 低、中、高音区与双音、三和弦，共五组。
+低音区 · C3 独立起音 0 / 2 0 / 5 组通过Fake Default Audio Input 正在校准 · 输入音量过低
+低音区 · C3 独立起音 0 / 2 0 / 5 组通过Fake Default Audio Input 正在校准 · 正常监听
+低音区 · C3 独立起音 1 / 2 0 / 5 组通过Fake Default Audio Input 正在校准 · 正常监听 已听到，请松键后再弹一次。
+中音区 · 中央 C 独立起音 0 / 2 1 / 5 组通过Fake Default Audio Input 正在校准 · 正常监听
+中音区 · 中央 C 独立起音 1 / 2 1 / 5 组通过Fake Default Audio Input 正在校准 · 正常监听 已听到，请松键后再弹一次。
+高音区 · C5 独立起音 0 / 2 2 / 5 组通过Fake Default Audio Input 正在校准 · 正常监听 暂未确认，请再弹一次。
+高音区 · C5 独立起音 1 / 2 2 / 5 组通过Fake Default Audio Input 正在校准 · 正常监听 已听到，请松键后再弹一次。
+双音 独立起音 0 / 2 3 / 5 组通过Fake Default Audio Input 正在校准 · 正常监听
+双音 独立起音 0 / 2 3 / 5 组通过Fake Default Audio Input 正在校准 · 正常监听 已听到 C4
+双音 独立起音 1 / 2 3 / 5 组通过Fake Default Audio Input 正在校准 · 正常监听 已听到，请松键后再弹一次。
+双音 独立起音 1 / 2 3 / 5 组通过Fake Default Audio Input 正在校准 · 正常监听 已听到 C4
+大三和弦 独立起音 0 / 2 4 / 5 组通过Fake Default Audio Input 正在校准 · 正常监听
+大三和弦 独立起音 1 / 2 4 / 5 组通过Fake Default Audio Input 正在校准 · 正常监听 已听到，请松键后再弹一次。
+大三和弦 独立起音 1 / 2 4 / 5 组通过Fake Default Audio Input 正在校准 · 正常监听 已听到 E4 · G4
+完整校准完成 5 / 5 组通过Fake Default Audio Input
+microphone calibration passed
+recording replay passed
+选择你的钢琴
+检查麦克风
+denied permission passed

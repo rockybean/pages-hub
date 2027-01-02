@@ -338,6 +338,9 @@ export const collection = {
   melody: '旋律',
   candour: '坦率',
   rain: 'E 小调前奏曲',
+  leaf: '天真烂漫',
+  dream: '梦幻曲',
+  sonata: 'C 大调钢琴奏鸣曲 · 第一乐章',
   turca: '土耳其进行曲',
   moonlight: '月光奏鸣曲 · 第一乐章',
 }

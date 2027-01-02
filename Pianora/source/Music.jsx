@@ -19,6 +19,9 @@ const beats = {
   melody: 96,
   candour: 152,
   rain: 101,
+  leaf: 96,
+  dream: 129,
+  sonata: 584,
   turca: 447,
   moonlight: 276,
 }
@@ -27,7 +30,7 @@ function second(w, q) {
     ? 8
     : w.id === 'bach'
       ? 32
-      : ['elise', 'minuet', 'minor'].includes(w.id)
+      : ['elise', 'minuet', 'minor', 'leaf'].includes(w.id)
         ? 12
         : 16
   const breaths = w.id === 'star' ? 0.06 : w.id === 'ode' ? 0.13 : 0.08

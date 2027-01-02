@@ -18,7 +18,7 @@ try {
   await p.getByText('聆听钢琴音乐', { exact: true }).click()
   await p
     .locator('.album')
-    .nth(phase === 'before' ? 12 : 12)
+    .nth(phase === 'before' ? 12 : 15)
     .waitFor()
   for (const [width, height] of [
     [1180, 820],
@@ -68,7 +68,7 @@ try {
       boxes.map((i) => i.h),
     )
     result[width] = boxes
-    const path = 'validation/v109/' + phase + '-' + width + '.jpg'
+    const path = 'validation/v110/' + phase + '-' + width + '.jpg'
     if (width === 1180) {
       await p.evaluate(() => scrollTo(0, 0))
       await p.waitForTimeout(450)
@@ -86,7 +86,7 @@ try {
       .screenshot({ path, quality: 91, animations: 'disabled' })
     await sheet.evaluate((el) => el.remove())
     if (phase === 'after') {
-      assert.equal(boxes.length, 13)
+      assert.equal(boxes.length, 16)
       for (const r of boxes) {
         const { x, y, ...geom } = r
         assert.equal(r.h, boxes[0].h)
@@ -114,7 +114,7 @@ try {
     }
   }
   fs.writeFileSync(
-    'validation/v109/' + phase + '-layout.json',
+    'validation/v110/' + phase + '-layout.json',
     JSON.stringify(result),
   )
 } finally {

@@ -36,6 +36,7 @@ export function emit(type, detail) {
       ids.set(k, id)
     if (ids.size > 512) ids.delete(ids.keys().next().value)
     detail = {
+      name: detail.m == null ? undefined : name(detail.m),
       end: null,
       duration: null,
       ...detail,
@@ -237,14 +238,18 @@ export async function connect(conf) {
       disconnect()
       emit('failure', '音频分析线程启动失败，请刷新重试。')
     }
+    const changed =
+      !!conf.room &&
+      (conf.room.device !== settings.deviceId ||
+        conf.room.rate !== ac.sampleRate)
     worker.postMessage({
       rate: ac.sampleRate,
       a: conf.a,
       light: conf.light,
       gate: [2.6, 3.1, 3.6][conf.type],
-      noise: conf.noise,
+      noise: changed ? undefined : conf.noise,
       measure: conf.measure,
-      room: conf.room?.device === settings.deviceId ? conf.room : null,
+      room: changed ? null : conf.room,
     })
     node = new AudioWorkletNode(ac, 'capture')
     let drops = 0,
@@ -318,11 +323,12 @@ export async function connect(conf) {
         waiting = null
         emit('status', {
           engine:
-            'Piano Recognition Engine 3.4' + (conf.light ? ' · 轻量模式' : ''),
+            'Piano Recognition Engine 4.0' + (conf.light ? ' · 轻量模式' : ''),
           label: track.label || '麦克风',
           list,
           settings,
           rate: ac.sampleRate,
+          changed,
           device: settings.deviceId,
         })
       }

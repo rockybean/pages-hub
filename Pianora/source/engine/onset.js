@@ -5,6 +5,8 @@ export class Onsets {
     this.fast = new Spectrum(2 ** Math.round(Math.log2(rate * 0.023)), rate)
     this.history = []
     this.bands = []
+    this.envelope = []
+    this.sequence = 0
     this.lastAttack = -1
   }
   detect(buf, t, rms, previous, quiet, threshold, allowGap = true) {
@@ -44,17 +46,42 @@ export class Onsets {
       else max = Math.max(max, sum)
     }
     const gap = allowGap && min < max * 0.006
+    // A new rise in high-band energy and a local energy valley are
+    // independent of the long pitch window, including under sustain.
+    const base = Math.min(...this.envelope.slice(-3))
+    const lift = rms / Math.max(threshold, base)
+    this.envelope.push(rms)
+    if (this.envelope.length > 8) this.envelope.shift()
+    // A newly opening bass string rises for several frames. Require
+    // two sides of the valley before treating it as a second hammer.
+    const prior = this.envelope.slice(0, -2)
+    const dip = prior.length >= 3 && base < Math.max(...prior) * 0.78
+    const hit = bright > Math.max(...this.bands.slice(-4, -1)) * 1.9
+    const independent = this.sequence >= 2
+    const strike =
+      independent &&
+      ((lift > 1.36 && rise > 0.17) ||
+        (transient && lift > 1.08) ||
+        (lift > 1.65 && bright > floor * 1.6 && bright > threshold ** 2))
+    const secondary =
+      independent &&
+      t - this.lastAttack > 0.065 &&
+      (dip || hit) &&
+      (strike || rise > 0.57)
     if (
       rms > threshold &&
-      t - this.lastAttack > (gap ? 0.072 : 0.094) &&
-      (gap || quiet || rise > 0.225 || transient)
+      (secondary || t - this.lastAttack > (gap ? 0.072 : 0.094)) &&
+      (gap || quiet || rise > 0.225 || transient || (strike && hit))
     ) {
+      this.sequence = t - this.lastAttack < 0.35 ? this.sequence + 1 : 1
       this.lastAttack = t
       return {
         t,
         strength: clip(Math.max(rise, 1 - previous / rms)),
 
         transient,
+        strike,
+        lift,
         gap,
       }
     }

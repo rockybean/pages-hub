@@ -28,7 +28,7 @@ try {
   await p.goto(process.env.URL || 'http://127.0.0.1:8981/')
   const click = (s) => p.getByText(s, { exact: true }).first().click()
   await click('聆听钢琴音乐')
-  for (const i of [8, 9, 10, 11, 12, 0, 1, 2, 3, 4, 5, 6, 7]) {
+  for (const i of [8, 9, 10, 11, 12, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7]) {
     await p.locator('.albumTitle').nth(i).click()
     await p.evaluate(() => {
       sounds = 0
@@ -49,7 +49,7 @@ try {
       await p.locator('.albumTitle').nth(i).click()
       await p
         .locator('button.entry')
-        .nth([8, 3, 7, 8, 10][i - 8])
+        .nth([8, 3, 7, 8, 10, 4, 7, 1][i - 8])
         .click()
       await click('学习动作')
       await p.locator('.stroke108').waitFor()

@@ -48,7 +48,8 @@ import AudioPanel from './AudioPanel'
 import './ivory.css'
 import './room.css'
 import './collection.css'
-import { Environment } from './Environment'
+import { quickRun } from './calibration'
+import { Wave, Environment } from './Environment'
 import { useMusic, Concert, time } from './Music'
 import { Home, Detail, Library, lessonOptions, passed } from './Library'
 import { Courses, technique } from './Teaching'
@@ -320,7 +321,7 @@ function Setup({
     if (e.off || step !== 2 || idx >= plan.length || e.t < rejectUntil.current)
       return
     const target = plan[idx].slice(1)
-    if (e.t - last.current < (idx >= 13 ? 0.17 : 0.32)) return
+    if (e.t - last.current < (idx >= 15 ? 0.17 : 0.32)) return
     const invalidate = () => {
       clearCheck()
       rejectUntil.current = e.t + 0.14
@@ -340,9 +341,13 @@ function Setup({
       failed('暂未确认，请再弹一次。')
       return
     }
-    if (accepted.current !== idx && e.t - group.current[0]?.t > 0.22)
+    if (
+      idx !== 14 &&
+      accepted.current !== idx &&
+      e.t - group.current[0]?.t > 0.22
+    )
       group.current = []
-    if (group.current.some((v) => v.m === e.m)) return
+    if (idx !== 14 && group.current.some((v) => v.m === e.m)) return
     if (!target.includes(e.m)) {
       failed(
         !midi &&
@@ -373,7 +378,17 @@ function Setup({
       group.current = [first]
       repeat.current = null
     }
-    group.current.push({ ...e, rms: level?.rms })
+    if (deep && idx === 14) {
+      group.current = quickRun(group.current, { ...e, rms: level?.rms }, target)
+      if (group.current.length !== target.length) {
+        say(
+          group.current.length
+            ? '接着弹 ' + name(target[group.current.length])
+            : '按顺序连弹三个音，每个音间隔不超过 320 毫秒。',
+        )
+        return
+      }
+    } else group.current.push({ ...e, rms: level?.rms })
     if (target.some((m) => !group.current.find((v) => v.m === m))) {
       clearTimeout(settle.current)
       settle.current = setTimeout(() => {
@@ -410,7 +425,7 @@ function Setup({
           !target.every((m) => batch.some((n) => n.m === m && confirmed(n)))
         )
           return
-        if (deep && idx >= 13) {
+        if (deep && idx >= 15) {
           const scan = JSON.parse(localStorage.getItem(scanKey) || '{}')
           scan[e.m] = batch[0]
           localStorage.setItem(scanKey, JSON.stringify(scan))
@@ -460,13 +475,17 @@ function Setup({
     refresh((v) => v + 1)
   }
   const brief =
-    [
-      '请在实体钢琴上弹 C3。',
-      '请弹 C4，它在两个黑键的左侧。',
-      '请弹 C5。',
-      '请同时弹 C4、G4。',
-      '请同时弹 C4、E4、G4。',
-    ][idx] || '请按琴键图在你的钢琴上弹奏。'
+    deep && idx === 14
+      ? '请从 C4 开始，依次快速弹 C4、D4、E4。'
+      : deep && idx === 13
+        ? '请同时弹 C3、C4、E4、G4。'
+        : [
+            '请在实体钢琴上弹 C3。',
+            '请弹 C4，它在两个黑键的左侧。',
+            '请弹 C5。',
+            '请同时弹 C4、G4。',
+            '请同时弹 C4、E4、G4。',
+          ][idx] || '请按琴键图在你的钢琴上弹奏。'
   const profile = calibration(notes, noise, midi, cfg.a)
   if (!midi && !results.current[1]?.length) {
     profile.offset = null
@@ -504,7 +523,7 @@ function Setup({
       precision: deep,
       calibratedAt: Date.now(),
       thresholds: [0.55, 0.55, 0.65],
-      engine: '3.4',
+      engine: '4.0',
       room: midi ? null : { ...survey, device: status.device },
     }
     const next = {
@@ -695,7 +714,10 @@ function Setup({
                   </>
                 )}
                 <h2 key={stamp}>
-                  {plan[idx]?.slice(1).map(name).join('　+　') || types[type]}
+                  {plan[idx]
+                    ?.slice(1)
+                    .map(name)
+                    .join(idx === 14 ? ' → ' : '　+　') || types[type]}
                 </h2>
                 <progress
                   aria-label="通过组数"
@@ -735,7 +757,10 @@ function Setup({
                 </div>
                 {deep ? (
                   <>
-                    <p>力度、重复音、踏板与 88 键扫描。扫描进度保存在本机。</p>
+                    <p>
+                      力度、重复音、四音和弦、快速连弹、踏板与 88
+                      键扫描。扫描进度保存在本机。
+                    </p>
                     <label>
                       起始音区
                       <select
@@ -776,7 +801,10 @@ function Setup({
               </>
             )}
             {step === 2 && idx < plan.length && (
-              <small>正在校准 · {phase}</small>
+              <>
+                <small>正在校准 · {phase}</small>
+                {!midi && <Wave level={level} />}
+              </>
             )}
             {step === 2 && idx === plan.length && (
               <>

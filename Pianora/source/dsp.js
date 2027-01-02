@@ -1,3 +1,4 @@
+import { rearticulate } from './engine/strike.js'
 import { recoverOctave } from './engine/unison.js'
 import { cleanPeaks } from './engine/roomNoise.js'
 import { resolveIntervals } from './engine/octaves.js'
@@ -52,7 +53,7 @@ export class Detector {
     )
   }
   feed(block, t) {
-    const rms = this.ring.append(block),
+    const rms = this.ring.append(block, t),
       // A variable room needs more attack evidence. Once an attack is
       // isolated, use the quieter central level for its weaker partials.
       ratio = this.room
@@ -80,6 +81,7 @@ export class Detector {
     if (next) {
       this.review = null
       next.priming = priming
+      if (next.strike) next.before = this.spectrum(0.01, true)
       next.prior = this.quiet || next.gap ? [] : this.spectrum(0.02)
       this.attacks.push(next)
     }
@@ -106,7 +108,7 @@ export class Detector {
     const attack = this.attacks[0],
       age = t - attack?.t,
       ready = age >= 0.105,
-      fast = age >= 0.044 && !attack?.early
+      fast = this.attacks.find((hit) => !hit.early && t - hit.t >= 0.044)
     const review = this.review && t - this.review.t >= 0.162
     if (
       !fast &&
@@ -186,11 +188,11 @@ export class Detector {
       }
     }
     if (fast) {
-      const p = residual(this.spectrum(0, true), attack.prior)
+      const p = residual(this.spectrum(0, true), fast.prior)
       preview = this.model(p, this.a)
         .filter((n) => n.confidence > 0.35)
         .slice(0, 7)
-      attack.early = preview
+      fast.early = preview
       for (const n of preview) this.tracker.candidate(n)
     }
     if (ready) {
@@ -343,6 +345,24 @@ export class Detector {
           this.a,
           audit,
         )
+      if (attack.strike && this.active.size && attack.prior.length) {
+        const fit = decompose(
+          peaks.map((p) => ({ ...p })),
+          this.a,
+          threshold,
+        )
+        notes = rearticulate(
+          notes,
+          attack,
+          peaks,
+          onsetFrame,
+          fit,
+          this.model,
+          this.a,
+          this.active,
+          audit,
+        )
+      }
       if (this.room && peak < trigger * 2.2) {
         // Isolated noisy clicks and room fluctuations lack persistent
         // harmonic support. Keep the candidates visible as uncertain.

@@ -23,7 +23,7 @@ const results = {}
 try {
   for (const id of (
     process.env.ITEMS ||
-    'star ode bach elise minuet farmer arabesque moonlight minor melody candour rain turca k1 k2 k3 k4 k6 k10'
+    'star ode bach elise minuet farmer arabesque moonlight minor melody candour rain turca leaf dream sonata k1 k2 k3 k4 k6 k10'
   ).split(' ')) {
     const p = await b.newPage()
     await p.goto(url + 'mark.svg')
@@ -153,7 +153,7 @@ try {
     results[id] = result
     console.log(id, result.lufs, result.truePeak)
     fs.writeFileSync(
-      'validation/v109/' + mode + '.json',
+      'validation/v110/' + mode + '.json',
       JSON.stringify(results, null, 2),
     )
   }
