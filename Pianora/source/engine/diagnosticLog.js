@@ -1,5 +1,5 @@
 // Tab-local, bounded metadata only. No audio, waveform, hardware IDs or file names.
-export const engineName = 'Pianora 5.0'
+export const engineName = 'Pianora 5.1'
 export class DiagnosticLog {
   constructor() {
     this.reset()
@@ -48,6 +48,7 @@ export class DiagnosticLog {
         attackScore,
         shortScore,
         octaveScore,
+        voiceScore,
       } = e
       const delay = latency + (d.events.find((x) => !x.off).t - t) * 1000
       this.latencies.push(delay)
@@ -65,6 +66,7 @@ export class DiagnosticLog {
         attackScore,
         shortScore,
         octaveScore,
+        voiceScore,
         latency: delay,
         compute: perf.compute,
         backlog: perf.backlog,

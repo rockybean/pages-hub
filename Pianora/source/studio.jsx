@@ -782,6 +782,7 @@ function Player({
       keys.length &&
       events.every(confirmed)
     ) {
+      s.microphone = events[0].source === 'mic'
       const j = follow(seq, i, keys, s, work.id, events[0].t)
       for (; i < j; i++) {
         // A gap in the microphone stream is not proof that a player skipped a key.

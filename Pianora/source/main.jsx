@@ -524,7 +524,7 @@ function Setup({
       precision: deep,
       calibratedAt: Date.now(),
       thresholds: [0.55, 0.55, 0.65],
-      engine: '5.0',
+      engine: '5.1',
       room: midi ? null : { ...survey, device: status.device },
     }
     const next = {
@@ -1031,7 +1031,7 @@ function Preferences({
         钢琴识别诊断
       </button>
       <button onClick={lab}>音符识别测试</button>
-      <p>V{buildInfo.version} · {buildInfo.name}　实体钢琴识别 · 实机验证中</p>
+      <p>V{buildInfo.version} · {buildInfo.name}　识音 5.1 · 实机验证中</p>
       {cfg.lastSpotCheck && (
         <details>
           <summary>上次单项检测</summary>

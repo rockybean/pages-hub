@@ -170,3 +170,47 @@ test('Worker 遇到 650 ms 积压仍处理整段音频，重复块去重，真�
     globalThis.postMessage = save
   }
 })
+
+import { follow } from './match.js'
+test('自由跟弹在一串漏检后恢复，不把部分和弦或错误八度当成正确', () => {
+  const seq = Array.from({ length: 24 }, (_, i) => ({
+    keys: [33 + i, 45 + i],
+    q: i * 0.25,
+    bar: 1 + Math.floor(i / 8),
+  }))
+  for (const bpm of [60, 81, 90, 120, 150, 180]) {
+    const s = { microphone: true, period: 60 / bpm, history: [] }
+    let i = 0
+    for (const [j, g] of seq.entries()) {
+      const t = g.q * s.period + 0.5
+      if (j === 1 || (j > 3 && j < 19)) {
+        assert.equal(follow(seq, i, [g.keys[0]], s, 'turca', t), i)
+        continue
+      }
+      assert.equal(follow(seq, i, g.keys, s, 'turca', t), j)
+      i = j + 1
+      s.history.push({ ...g, t })
+    }
+    assert.equal(i, 24)
+  }
+})
+test('180 BPM 装饰音在下一击之前关闭归组，和弦仍需独立发声', () => {
+  const seq = [
+    { q: 0, keys: [60], bar: 1 },
+    { q: 0.05, keys: [61], bar: 1 },
+    { q: 0.1, keys: [62, 74], bar: 1 },
+  ]
+  assert.ok(groupWindow(seq, 0, 'turca', 180, 145, 60 / 180) < 1000 / 60)
+  assert.equal(
+    follow(
+      seq,
+      0,
+      [61],
+      { history: [], period: 1 / 3, microphone: true },
+      'turca',
+      1,
+    ),
+    0,
+  )
+  assert.equal(practiceVerdict(seq[2], [event(62)], 65, true), '待确认')
+})

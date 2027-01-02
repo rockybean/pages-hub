@@ -1,12 +1,18 @@
 # 琴序 Pianora
 
-**V1.1.2 · 识别重生 · [打开琴序](https://rockybean.github.io/pages-hub/Pianora/)**　[识别对照报告](validation/V112.md) · [许可](THIRD_PARTY.md) · [更新记录](CHANGELOG.md)
+**V1.1.2 · 识别重生 · [打开琴序](https://rockybean.github.io/pages-hub/Pianora/)**　[土耳其进行曲专项报告](validation/TURCA112.md) · [前次报告](validation/V112.md) · [许可](THIRD_PARTY.md) · [更新记录](CHANGELOG.md)
 
 沿用 pages-hub 的 Pianora 目录和发布历史。保留乐谱、旧报告和浏览器存储。现有 16 首作品、168 个曲目章节、23 节系统练习、13 个多音实验和 10 类原有技巧任务，另附《致爱丽丝》9 小节入门编配。其余 16 首为教学规划。
 
+## 单文件 HTML
+
+从 [GitHub Release](https://github.com/rockybean/pages-hub/releases/tag/v1.1.2) 下载 Pianora-1.1.2.html。包含 16 首乐谱、音频、封面、采样、模型和乐谱引擎。用支持导入映射和 DecompressionStream 的现代浏览器打开。本地文件和原站的浏览器存档分开。麦克风权限受浏览器限制，建议优先用原站的 HTTPS 地址。检查发布信息需要网络。
+
+从源码打包可执行 `npm run build` 及 `python scripts/standalone.py Pianora-1.1.2.html`。
+
 ## 识别重生
 
-识音 5.0 在本地 Worker 内并行分析频谱和逐键起音。曲谱仅参与后续判定。低置信度冲突、麦克风漏项单独记录。等待跟弹要求完整集合，自由速度跟弹可按后续可靠音组恢复位置。保留原有本机数据，不需要账号。
+识音 5.1 在本地 Worker 内并行分析频谱和逐键起音。曲谱仅参与后续判定。低置信度冲突、麦克风漏项单独记录。等待跟弹要求完整集合，自由速度跟弹可按后续可靠音组恢复位置。保留原有本机数据，不需要账号。
 
 在「设置 → 钢琴识别诊断 → 高级识别诊断」可查看与导出最近一次连接的识别元数据。练习界面的「更多 → 识别诊断」也能进入。诊断不会保存音频。刷新页面会清除这份临时记录。
 

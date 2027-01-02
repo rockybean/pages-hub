@@ -144,8 +144,125 @@ export function groupWindow(seq, i, id, tempo, tolerance, period) {
   if (!seq[i + 1] || group.roll) return max
   return Math.min(
     max,
-    Math.max(24, (seq[i + 1].q - group.q) * Math.min(1, period) * 640),
+    Math.max(12, (seq[i + 1].q - group.q) * Math.min(1, period) * 640),
   )
+}
+
+// Keep the alignment clock alive across a run of missing or partial chords.
+// Timing can rank *complete* observed groups, never supply missing notes.
+// A single misplaced attack may move the clock only a fraction of a beat.
+function microphonePosition(seq, i, keys, session, t) {
+  const g = seq[i],
+    history = session.history
+  const last = history.at(-1)
+  if (!g) return i
+  let clock = session.clock
+  if (
+    !clock ||
+    t < clock.time ||
+    t - clock.time > 3 ||
+    i < clock.index ||
+    !session.trail?.length
+  ) {
+    clock = session.clock = {
+      time: t,
+      q: g.q,
+      period: session.period,
+      index: i,
+    }
+  }
+  // Timing anchors also accept the partial observation of a polyphonic
+  // group. They never advance the cursor, change a verdict or add a pitch.
+  const anchor = (q) => {
+    const prior = clock.anchor
+    if (!prior || q - prior.q >= 0.72) {
+      if (prior) {
+        const period = (t - prior.t) / (q - prior.q)
+        if (period > clock.period * 0.65 && period < clock.period * 1.45)
+          clock.period += 0.48 * (period - clock.period)
+      }
+      clock.anchor = { t, q }
+    }
+    clock.q +=
+      Math.sign(q - clock.q) * Math.min(0.8, Math.abs(q - clock.q) * 0.78)
+  }
+  const expected = clock.q + (t - clock.time) / clock.period
+  clock.time = t
+  clock.q = expected
+  clock.index = i
+  const timeError = Math.max(0.044 / clock.period, 0.11)
+  const span = Math.max(0.25, expected - g.q)
+  let best = Infinity,
+    at = i
+  // If several chord groups were only partially heard, use their sequence
+  // as weak context to re-lock at the next independently complete group.
+  // This never credits the context notes as correctly played.
+  let partial,
+    overlap = 0
+  for (let j = i; j < seq.length && j <= i + 64; j++) {
+    const target = seq[j]
+    if (target.q > expected + timeError + Math.min(1.2, span * 0.21) && j !== i)
+      break
+    const distance = Math.abs(target.q - expected)
+    if (!same(keys, target.keys)) {
+      if (distance < 0.33) {
+        const shared = keys.filter((m) => target.keys.includes(m)).length
+        const vote =
+          (2 * shared) / (keys.length + target.keys.length) - distance
+        if (vote > overlap && vote > 0.26) {
+          overlap = vote
+          partial = target.q
+        }
+      }
+      continue
+    }
+    if (j !== i && distance > Math.max(timeError, 0.34 * span)) continue
+    if (
+      j !== i &&
+      expected - g.q < 0.12 &&
+      keys.some((m) => g.keys.some((n) => Math.abs(m - n) === 12))
+    )
+      continue
+    // Only leave an incomplete octave/chord when a later attack has
+    // arrived at a distinct position in the stream.
+    if (j !== i && !last && session.trail.length < 2) continue
+    if (
+      j !== i &&
+      keys.every((m) => g.keys.includes(m)) &&
+      (!last || expected - g.q < 0.16 || session.trail.length < 2)
+    )
+      continue
+    let hits = 0
+    if (span > 1.1 && session.trail.length > 1) {
+      let end = j
+      for (let k = session.trail.length - 2; k >= 0; k--) {
+        const past = session.trail[k]
+        const ahead = (t - past.t) / clock.period
+        if (ahead > 3.5) break
+        for (let l = end - 1; l >= Math.max(0, i - 1); l--) {
+          const err = target.q - seq[l].q - ahead
+          if (err > 0.16 + ahead * 0.23) break
+          if (Math.abs(err) > 0.16 + ahead * 0.23) continue
+          const shared = past.keys.filter((m) => seq[l].keys.includes(m)).length
+          if (!shared) continue
+          hits += (2 * shared) / (seq[l].keys.length + past.keys.length)
+          end = l
+          break
+        }
+      }
+    }
+    const cost = distance + 0.004 * (j - i) - Math.min(4, hits) * 0.42
+    if (cost < best) {
+      best = cost
+      at = j
+    }
+  }
+  if (Number.isFinite(best)) {
+    anchor(seq[at].q)
+    return at
+  }
+  if (partial !== undefined) anchor(partial)
+  return i
 }
 
 // Compare a short run of actual (including previously unmatched) inputs
@@ -162,6 +279,10 @@ export function follow(seq, i, keys, session, id, t) {
   if (trail.length > 8) trail.shift()
   const g = seq[i]
   if (!g || !keys.length) return i
+  if (session.microphone) {
+    if (gap > 3 || gap < 0 || trail.length === 1) session.clock = null
+    return microphonePosition(seq, i, keys, session, t)
+  }
   const fallback = align(seq, i, keys, history, period, id)
   if (
     !same(g.keys, keys) &&

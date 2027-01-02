@@ -9,7 +9,7 @@ rng=np.random.default_rng(1512)
 bank={}
 folder=Path(sys.argv[1])
 for row in json.loads((folder/'cases.json').read_text()):
- if row['kind']!='single':continue
+ if row['kind']!='single' or row['rate']!=44100:continue
  x=np.fromfile(folder/(row['id']+'.raw'),'<f4')
  # Retain attack and natural decay, trim preceding room audio.
  a=x[6615-800:].copy()
@@ -26,7 +26,7 @@ def synth():
  chord=rng.choice(8)
  offsets=[[0],[0],[0,12],[0,12],[0,7],[0,4,7],[0,3,7,12],[-12,0,4,7,12,19]][chord]
  same=rng.random()<.47
- space=rng.uniform(.078,.218)
+ space=rng.uniform(.072,.224)
  time=rng.uniform(.118,.155)
  sustain=rng.random()<.42
  spread=rng.choice([0,0,0,0,.005,.017,.036])
@@ -47,6 +47,27 @@ def synth():
    y[t-800:t-800+dur]+=note[:dur]*(env*amp)
    seq.append((m,t/512))
   time+=space
+ # A second, independently timed voice with random rolled chords and
+ # short leading notes. No repertoire, score positions or target keys.
+ if rng.random()<.54:
+  key=rng.integers(39,87)
+  beat=rng.uniform(.078,.224)
+  u=rng.uniform(.096,.16) if rng.random()<.55 else seq[0][1]*512/R
+  while u<.575:
+   key=int(np.clip(key+rng.choice([-5,-3,-2,-1,0,1,2,4,7]),32,92))
+   intervals=rng.choice(5)
+   roll=rng.choice([0,0,0,.016,.025,.037])
+   for i,j in enumerate([[0],[0],[0,12],[0,4,7],[0,7]][intervals]):
+    m=key+j
+    t=round(R*(u+i*roll))
+    if any(n==m and abs(t-stamp*512)<R*.062 for n,stamp in seq):continue
+    note=bank.get((layer,m),bank['8',m])
+    duration=rng.choice([beat*.85,.3,beat*1.04,.04])
+    dur=min(len(note),len(y)-t+800,int(800+R*(duration+.1)))
+    env=np.exp(-np.maximum(0,(np.arange(dur)-800)/R-duration)/.033)
+    y[t-800:t-800+dur]+=note[:dur]*(env*rng.uniform(.26,1.22))
+    seq.append((m,t/512))
+   u+=beat
  # Frequency-response and noise augmentation independent of key.
  if rng.random()<.6:
   j=rng.integers(250,1510)
@@ -86,9 +107,10 @@ def make():
  return np.column_stack([logs.reshape(len(k),-1),reg,positive]).astype('f')
 
 cache=Path(sys.argv[2])
+cache=cache.with_suffix('.44100-multi.npy')
 if not cache.exists():
  data=[]
- for i in range(10500):
+ for i in range(12500):
   a=make()
   if a is not None:data.append(a)
   if i%1000==0:print('examples',i,flush=True)

@@ -68,8 +68,8 @@ export class KeyStream {
       )
       const x = this.input
       // The long-window spectral path covers all 88 keys. The attack head
-      // only arbitrates where the short window resolves neighbouring keys.
-      for (let m = 35; m <= 96; m++) {
+      // checks the upper register too, where a partial can look like a key.
+      for (let m = 35; m <= 108; m++) {
         const body = Math.max(h[6].z[m], h[8].z[m], h[10].z[m])
         if (body < Math.max(floor * 0.7, power * 0.025)) continue
         let s = 0
