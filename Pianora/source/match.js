@@ -130,3 +130,70 @@ export function groupWindow(seq, i, id, tempo, tolerance, period) {
     Math.max(24, (seq[i + 1].q - group.q) * Math.min(1, period) * 640),
   )
 }
+
+// Compare a short run of actual (including previously unmatched) inputs
+// against nearby phrases. Repeated arpeggios frequently share one key;
+// require a sequence before rewinding at speed. No candidate is generated
+// here: every anchor must be the complete set of performed pitches.
+export function follow(seq, i, keys, session, id, t) {
+  const { history, period } = session
+  history.now = t
+  const trail = (session.trail ??= [])
+  const gap = t - (trail.at(-1)?.t ?? t)
+  if (gap > 3 || gap < 0) trail.length = 0
+  trail.push({ keys, t })
+  if (trail.length > 8) trail.shift()
+  const g = seq[i]
+  if (!g || !keys.length) return i
+  const fallback = align(seq, i, keys, history, period, id)
+  if (
+    !same(g.keys, keys) &&
+    ((keys.length < g.keys.length && keys.every((k) => g.keys.includes(k))) ||
+      keys.some((m) => g.keys.some((k) => m !== k && (m - k) % 12 === 0)))
+  )
+    return i
+  const profile = profiles[id] || profiles.imported
+  const fast = gap < 0.62 && trail.length > 1
+  const last = history.at(-1)
+  const elapsed = last ? t - last.t : 0
+  const expected = last ? last.q + Math.min(5, elapsed / period) : g.q
+  let winner = i,
+    best = -Infinity
+  if (trail.length >= 3) {
+    for (
+      let j = Math.max(0, i - profile.back);
+      j < Math.min(seq.length, i + Math.max(12, profile.ahead) + 1);
+      j++
+    ) {
+      if (Math.abs(seq[j].bar - g.bar) > 2 || !same(seq[j].keys, keys)) continue
+      let n = 1,
+        change = false
+      while (
+        n < trail.length &&
+        j >= n &&
+        same(seq[j - n].keys, trail.at(-n - 1).keys)
+      ) {
+        if (!same(seq[j - n].keys, keys)) change = true
+        n++
+      }
+      if (n < 3 || !change) continue
+      const score =
+        n -
+        Math.min(2, Math.abs(seq[j].q - expected) * 0.48) -
+        Math.abs(j - i) * 0.075 -
+        (j < i && fast ? 0.9 : 0)
+      if (score > best) {
+        best = score
+        winner = j
+      }
+    }
+  }
+  if (
+    winner !== i &&
+    best >= 2.2 &&
+    (!same(g.keys, keys) || session.streak > 1)
+  )
+    return winner
+  if (fallback < i && fast && trail.length >= 2) return i
+  return fallback
+}

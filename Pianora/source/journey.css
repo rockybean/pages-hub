@@ -123,3 +123,67 @@
     grid-template-columns: repeat(4, 1fr);
   }
 }
+.notebook {
+  border-block: 1px solid #ded6c7;
+  padding-block: 10px 18px;
+  margin: 18px 0;
+}
+.days,
+.measures {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+}
+.days button {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 0;
+  display: grid;
+  gap: 6px;
+  color: #605544;
+}
+.days span {
+  height: 86px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: repeating-linear-gradient(
+    0deg,
+    #b29a7033 0 1px,
+    transparent 1px 21px
+  );
+}
+.days i {
+  width: min(35%, 22px);
+  background: #71977c;
+  border-radius: 3px 3px 0 0;
+}
+.days button[aria-pressed='true'] {
+  background: #ede6d8;
+}
+.days button[aria-pressed='true'] i {
+  background: #365b4c;
+}
+.measures {
+  flex-wrap: wrap;
+  margin-block: 16px;
+  line-height: 1.8;
+}
+.measures b {
+  font: 500 20px system-ui;
+  color: #365b4c;
+}
+.notebook table {
+  width: 100%;
+  text-align: center;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.notebook :is(td, th) {
+  border-bottom: 1px solid #ded6c7;
+  padding: 8px 1px;
+}
+.noteAnalysis p {
+  border-bottom: 1px solid #ded6c7;
+  padding-bottom: 8px;
+}

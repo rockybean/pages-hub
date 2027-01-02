@@ -1,0 +1,32 @@
+[
+  {
+    "id": "star",
+    "matched": 42,
+    "total": 42,
+    "wrong": 0,
+    "coverage": "100",
+    "pending": "0",
+    "restoredBar": 1,
+    "restoredIndex": 0
+  },
+  {
+    "id": "ode",
+    "matched": 42,
+    "total": 62,
+    "wrong": 24,
+    "coverage": "68",
+    "pending": "1",
+    "restoredBar": 11,
+    "restoredIndex": 42
+  },
+  {
+    "id": "bach",
+    "matched": 213,
+    "total": 545,
+    "wrong": 341,
+    "coverage": "20",
+    "pending": "13",
+    "restoredBar": 3,
+    "restoredIndex": 38
+  }
+]

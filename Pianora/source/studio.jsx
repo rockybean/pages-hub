@@ -1,3 +1,4 @@
+import { observation } from './practice'
 import Journey from './Journey'
 import { edition, lessonTask, lessonMode, independent } from './learning'
 import React, {
@@ -7,7 +8,7 @@ import React, {
   useRef as ref,
 } from 'react'
 import Keys from './Keys'
-import { disconnect } from './audio'
+import { disconnect, currentPhase } from './audio'
 import { set, localKey } from './storage'
 import { Coach, technique } from './Teaching'
 import { gesture, cancelVoice, Voice } from './soundscape'
@@ -27,7 +28,7 @@ import {
 } from './audio'
 import {
   groups,
-  align,
+  follow,
   classify,
   confirmed,
   breakdown,
@@ -67,6 +68,8 @@ export default function Studio({
   task: initialTask,
   phase = 0,
   savedStage,
+  savedIndex,
+  returnTo,
   recalibrate,
 }) {
   const [data, load] = state(null),
@@ -129,6 +132,8 @@ export default function Studio({
         task: initialTask,
         phase,
         savedStage,
+        savedIndex,
+        returnTo,
         recalibrate,
       }}
     />
@@ -162,6 +167,8 @@ function Player({
   task: initialTask,
   phase = 0,
   savedStage,
+  savedIndex,
+  returnTo,
   recalibrate,
 }) {
   const [screen, toggle] = state(
@@ -169,7 +176,9 @@ function Player({
         JSON.parse(localStorage.getItem(localKey('screen')) ?? 'null') ??
         (!cfg.calibrated && cfg.type !== 3 && !cfg.basic),
     ),
-    [layout, view] = state('乐谱与琴键'),
+    [layout, view] = state(
+      !screen && (cfg.calibrated || cfg.basic) ? '专注乐谱' : '乐谱与琴键',
+    ),
     [size, zoom] = state('智能'),
     [task, assign] = state(initialTask),
     [chapterStep, goStep] = state(phase),
@@ -180,6 +189,8 @@ function Player({
     [live, sounding] = state([]),
     [demoKeys, animate] = state([]),
     [compact, shrink] = state(false)
+  const [signal, updateSignal] = state(currentPhase)
+  useBus('phase', updateSignal)
   const lights = ref({})
   function color(ms, state) {
     for (const m of ms) {
@@ -238,8 +249,7 @@ function Player({
     ),
     [loop, repeat] = state(savedLoop ?? !!slow),
     [metro, tick] = state(false)
-  const [pos, move] = state(0),
-    [panel, show] = state(guided ? '本课目标' : ''),
+  const [panel, show] = state(guided ? '本课目标' : ''),
     [run, playing] = state(''),
     [notice, say] = state(''),
     [mark, paint] = state(''),
@@ -251,7 +261,6 @@ function Player({
     session = ref(),
     scroller = ref(),
     timeout = ref(),
-    cursor = ref(0),
     whole = memo(
       () =>
         groups(
@@ -264,6 +273,17 @@ function Player({
     )
   const seq = memo(() => lessonTask(whole, task), [whole, task])
   const exercise = task && task.type !== 'slice'
+  const [pos, move] = state(() =>
+    seq[savedIndex]?.bar === bar
+      ? savedIndex
+      : task
+        ? 0
+        : Math.max(
+            0,
+            seq.findIndex((g) => g.bar >= bar),
+          ),
+  )
+  const cursor = ref(pos)
   const target = seq[pos],
     test = range.mode === '考核',
     fixed = range.mode === '固定速度',
@@ -278,6 +298,8 @@ function Player({
         edition,
         task,
         savedStage: stage,
+        returnTo,
+        savedIndex: i,
         phase: chapterStep,
         skill,
         guided: false,
@@ -295,17 +317,14 @@ function Player({
       })
   }
   effect(() => {
-    const i = task ? 0 : seq.findIndex((g) => g.bar >= bar)
-    cursor.current = Math.max(0, i)
-    move(cursor.current)
-  }, [])
-  effect(() => {
     if (!target || session.current?.demo) return
     resume({
       id: work.id,
       edition,
       task,
       savedStage: stage,
+      returnTo,
+      savedIndex: pos,
       phase: chapterStep,
       skill,
       slow,
@@ -540,7 +559,10 @@ function Player({
       skill,
       course: topic?.title || lesson?.[0],
       stats: s.stats,
-      cleanLoops: s.cleanLoops,
+      cleanLoops:
+        s.prevErrors === s.errors.length && s.prevPending === s.stats.pending
+          ? s.cleanLoops
+          : 0,
       pedal: s.events.filter((e) => e.pedal != null).map((e) => e.pedal),
       coverage: s.matched.size,
       date: s.date,
@@ -550,6 +572,7 @@ function Player({
       mode: range.mode,
       source: s.source,
       seconds: Math.max(0, Math.round((performance.now() - s.start) / 1000)),
+      observations: s.observations,
       events: s.events,
       errors: s.errors,
       wrong: s.wrong,
@@ -669,6 +692,7 @@ function Player({
         s.errors.length === s.prevErrors &&
         (s.laps || !s.first)
       s.cleanLoops = clean ? s.cleanLoops + 1 : 0
+      s.trail = []
       s.laps++
       s.prevWrong = s.wrong
       s.prevPending = s.stats.pending
@@ -694,9 +718,12 @@ function Player({
       keys.length &&
       events.every(confirmed)
     ) {
-      s.history.now = events[0].t
-      const j = align(seq, i, keys, s.history, s.period, work.id)
+      const j = follow(seq, i, keys, s, work.id, events[0].t)
       for (; i < j; i++) {
+        s.observations.push(
+          observation(seq[i], breakdown(seq[i], []), '遗漏音符', i, s.laps),
+        )
+        if (seq[i].keys.length > 1) s.stats.chords++
         s.errors.push({
           bar: seq[i].bar,
           reason: '遗漏音符',
@@ -710,6 +737,9 @@ function Player({
     if (!g) return
     const result = classify(g, events)
     const parts = breakdown(g, events)
+    s.observations.push(
+      observation(g, parts, result, i, s.laps, events[0]?.delta),
+    )
     if (!test) {
       if (parts.confirmed.length) color(parts.confirmed, 'correct')
       if (parts.extra.length) color(parts.extra, 'mistake')
@@ -730,6 +760,7 @@ function Player({
       e.bar = g.bar
       e.target = g.keys
       e.verdict = result
+      e.dispatched = performance.timeOrigin + performance.now()
     }
     if (result === '待确认') s.stats.pending++
     if (result !== '待确认' && g.keys.length > 1) {
@@ -825,6 +856,7 @@ function Player({
     if (s) {
       clearTimeout(s.chord)
       s.pending = []
+      s.trail = []
       s.bins = []
       paint('')
     }
@@ -972,6 +1004,7 @@ function Player({
         pending: 0,
         pauses: 0,
       },
+      observations: [],
       events: [],
       matched: new Set(),
       hits: 0,
@@ -1267,13 +1300,24 @@ function Player({
         <div className="row">
           <button
             className="inputChoice"
+            title={screen ? '屏幕钢琴' : signal}
             onClick={() => {
               halt(true, false, true)
               show('选择钢琴')
             }}
           >
             <Icon i={screen ? 'keys' : cfg.type === 3 ? 'midi' : 'mic'} />
-            {screen ? '屏幕钢琴' : status ? '已连接' : '实体钢琴'}
+            {screen
+              ? '屏幕钢琴'
+              : status
+                ? signal === '正常监听' || signal === 'MIDI 监听中'
+                  ? '已连接'
+                  : signal === '输入音量过低'
+                    ? '音量低'
+                    : signal === '环境噪音过大'
+                      ? '噪音高'
+                      : '已连接'
+                : '实体钢琴'}
           </button>
           <I
             i="book"
@@ -1800,6 +1844,21 @@ function Player({
                   <button onClick={() => bpm(original || work.tempo)}>
                     恢复原速
                   </button>
+                  {returnTo != null &&
+                    work.lessons[returnTo] &&
+                    range.chapter !== returnTo && (
+                      <button
+                        onClick={() => {
+                          const [, from, to, hand] = work.lessons[returnTo]
+                          configure({ from, to, hand, chapter: returnTo })
+                          repeat(false)
+                          bpm(original || work.tempo)
+                          show('本课目标')
+                        }}
+                      >
+                        回到原来的课程
+                      </button>
+                    )}
                 </>
               )}
             </>

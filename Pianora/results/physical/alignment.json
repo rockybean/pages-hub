@@ -1,0 +1,92 @@
+[
+  {
+    "id": "star",
+    "targets": 42,
+    "performed": 40,
+    "inserted": 1,
+    "prior": {
+      "hit": 39,
+      "displaced": 0,
+      "extra": 0,
+      "final": 42
+    },
+    "next": {
+      "hit": 39,
+      "displaced": 0,
+      "extra": 0,
+      "final": 42
+    }
+  },
+  {
+    "id": "ode",
+    "targets": 62,
+    "performed": 59,
+    "inserted": 2,
+    "prior": {
+      "hit": 59,
+      "displaced": 0,
+      "extra": 1,
+      "final": 62
+    },
+    "next": {
+      "hit": 59,
+      "displaced": 0,
+      "extra": 1,
+      "final": 62
+    }
+  },
+  {
+    "id": "bach",
+    "targets": 545,
+    "performed": 521,
+    "inserted": 17,
+    "prior": {
+      "hit": 520,
+      "displaced": 0,
+      "extra": 0,
+      "final": 545
+    },
+    "next": {
+      "hit": 520,
+      "displaced": 0,
+      "extra": 0,
+      "final": 545
+    }
+  },
+  {
+    "id": "elise",
+    "targets": 783,
+    "performed": 749,
+    "inserted": 24,
+    "prior": {
+      "hit": 551,
+      "displaced": 24,
+      "extra": 1,
+      "final": 609
+    },
+    "next": {
+      "hit": 707,
+      "displaced": 25,
+      "extra": 3,
+      "final": 783
+    }
+  },
+  {
+    "id": "minuet",
+    "targets": 274,
+    "performed": 262,
+    "inserted": 9,
+    "prior": {
+      "hit": 261,
+      "displaced": 0,
+      "extra": 0,
+      "final": 274
+    },
+    "next": {
+      "hit": 261,
+      "displaced": 0,
+      "extra": 0,
+      "final": 274
+    }
+  }
+]

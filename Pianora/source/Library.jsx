@@ -1,3 +1,4 @@
+import { trouble, retrySection } from './practice'
 import { edition, lessonMode, rank, ranks } from './learning'
 import React, { useState } from 'react'
 import { study } from './repertoire'
@@ -256,16 +257,9 @@ export function Home(props) {
     cfg,
   } = props
   const rec = recent || works[level]
-  const issues = history.flatMap((r) =>
-    r.errors.map((e) => ({ ...e, id: r.id })),
-  )
   const weak =
     cfg.review &&
-    issues.find(
-      (e) =>
-        all.some((w) => w.id === e.id) &&
-        issues.filter((x) => x.id === e.id && x.bar === e.bar).length >= 2,
-    )
+    trouble(history).find((row) => all.some((w) => w.id === row.id))
   const w = weak && all.find((x) => x.id === weak.id)
   return (
     <>
@@ -315,6 +309,7 @@ export function Home(props) {
       </div>
       <div className="line">
         <h2>今日练习</h2>
+        {props.importButton}
         {!history.length && (
           <select
             aria-label="我的水平"
@@ -330,7 +325,7 @@ export function Home(props) {
       {w ? (
         <button
           className="entry"
-          onClick={() => open(w, { bar: weak.bar, end: weak.bar, slow: true })}
+          onClick={() => open(w, retrySection(weak, w))}
         >
           {w.title} · 巩固第 {weak.bar} 小节 · {weak.reason}
           <Icon i="arrow" />

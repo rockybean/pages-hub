@@ -64,7 +64,7 @@ node scripts/replayTeaching.js /tmp/cand/pcm
 python scripts/reportTeaching.py
 ```
 
-同集指标、原始输出与界面截图见[专项报告](https://rockybean.github.io/pages-hub/Pianora/report.html?build=teaching-1)及 [teaching](teaching)。计时受并发负载影响。没有做本版 30 分钟 iPad 真机长测。麦克风准确率仍需用未参与开发的实琴同步 MIDI 或人工标注录音复测。
+同集指标、原始输出与界面截图见[专项报告](https://rockybean.github.io/pages-hub/Pianora/report-teaching.html)及 [teaching](teaching)。计时受并发负载影响。没有做本版 30 分钟 iPad 真机长测。麦克风准确率仍需用未参与开发的实琴同步 MIDI 或人工标注录音复测。
 
 ## 回归范围与异常
 

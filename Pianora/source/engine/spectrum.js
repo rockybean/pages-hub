@@ -27,7 +27,13 @@ export class Spectrum {
         b = s[i],
         c = s[i + 1]
       if (b > a && b >= c && b > 0.00001)
-        p.push({ f: step * (i + (0.5 * (a - c)) / (a + c - 2 * b)), v: b })
+        p.push({
+          f: step * (i + (0.5 * (a - c)) / (a + c - 2 * b)),
+          v: b,
+          phase:
+            Math.atan2(out[2 * i + 1], out[2 * i]) +
+            (Math.PI * i * n) / fft.size,
+        })
     }
     return p
   }

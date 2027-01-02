@@ -1,3 +1,4 @@
+import { separate } from './engine/overlap.js'
 import { distinctNotes } from './engine/consensus.js'
 import { hz } from './engine/projection.js'
 import { decompose } from './engine/partials.js'
@@ -189,7 +190,32 @@ export class Detector {
         a: this.a,
         model: this.model,
       })
-      notes = distinctNotes(notes, raw, attack.early || [], current, onsetFrame, this.a, this.active)
+      notes = distinctNotes(
+        notes,
+        raw,
+        attack.early || [],
+        current,
+        onsetFrame,
+        this.a,
+        this.active,
+      )
+      if (!this.light)
+        notes = separate({
+          notes,
+          peaks,
+          attack,
+          a: this.a,
+          threshold,
+          model: this.model,
+          active: this.active,
+          raw,
+          other,
+          dt:
+            (Math.round(this.rate * 0.02) +
+              Math.round(age * this.rate) -
+              Math.round(this.rate * (age - 0.105))) /
+            this.rate,
+        })
       notes = notes.filter(
         (n) =>
           !(
