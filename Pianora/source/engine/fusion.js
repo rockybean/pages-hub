@@ -137,6 +137,10 @@ export class Fusion {
           if (confidence < 0.4 && !(p > 0.97 && confidence > 0.07)) continue
           if (growth < 1.18 && !(p > 0.96 && age < 0.21)) continue
         } else if (octave) {
+          // This residual fit assumes only the lower string and its octave.
+          // A third simultaneous key also contributes to the partials. In
+          // that case leave voicing to the polyphonic spectral path above.
+          if (concurrent.some((e) => e.m !== m - 12 && e.m !== m)) continue
           pair = octaveAttack(m - 12, h)
           const fit = upperResidual(m - 12, h, stream.rate)
           const supported =

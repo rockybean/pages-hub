@@ -6,7 +6,8 @@ from functools import lru_cache
 from scipy.signal import resample_poly, sosfilt, butter
 audio,out,scores,ac=map(Path,sys.argv[1:5])
 out.mkdir(exist_ok=True)
-rng=np.random.default_rng(9317112)
+second='--independent' in sys.argv
+rng=np.random.default_rng(1020321 if second else 9317112)
 R=44100
 def read(f,sec):
  return np.frombuffer(subprocess.check_output(['ffmpeg','-v','error','-threads','1','-i',str(f),'-ar',str(R),'-ac','1','-t',str(sec),'-f','f32le','-']),'<f4')
@@ -24,7 +25,8 @@ def load(k,v):
 rows=[]
 def add(kind,seq,v=10,hold=.45,noise='',weights=None):
  # seq in milliseconds, relative to 200 ms lead-in
- rate=[44100,48000][len(rows)%2]
+ if second:v={6:5,10:9,12:13}[v]
+ rate=[44100,48000][(len(rows)+int(second))%2]
  y=np.zeros(round(R*(.85+max((t for t,m in seq),default=0)/1000)))
  for j,(t,m) in enumerate(seq):
   x,offset=load(m,v)

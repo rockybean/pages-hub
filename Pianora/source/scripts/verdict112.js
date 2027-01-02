@@ -1,4 +1,4 @@
-import { classify, breakdown } from '../match.js'
+import { classify, breakdown, practiceVerdict } from '../match.js'
 import fs from 'node:fs'
 const read = (v, file) =>
   JSON.parse(fs.readFileSync('validation/' + v + '/' + file + '.json'))
@@ -36,6 +36,7 @@ for (const v of ['v111', 'v112']) {
       actual: r.keys,
       expected: r.keys,
       verdict,
+      feedback: practiceVerdict(g, events, 145, true),
       parts: breakdown(g, events),
       negative: other,
       negativeVerdict: classify({ keys: other }, events, 145),
